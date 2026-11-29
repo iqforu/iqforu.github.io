@@ -5,7 +5,7 @@
 import { GoogleAuthProvider, signInWithPopup, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch, addDoc, orderBy, limit,
-         serverTimestamp, Timestamp, getCountFromServer, onSnapshot }
+         serverTimestamp, Timestamp, getCountFromServer, onSnapshot, deleteField }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let C, db, auth, $, $$, esc, ms, fmtDT, fmtD, r2, toast;
@@ -90,7 +90,7 @@ function css() {
 }
 function top(title, back, right) {
   $('#top').classList.remove('hide'); $('#bn').classList.add('hide'); document.body.classList.remove('inexam'); document.body.classList.add('adm');
-  $('#topin').innerHTML = `${back ? '<button class="back" id="ab" type="button" aria-label="Back">←</button>' : '<img src="logo.png" alt="">'}
+  $('#topin').innerHTML = `${back ? '<button class="back" id="ab" type="button" aria-label="Back">←</button>' : '<img src="logo-s.png" alt="">'}
     <div style="min-width:0"><div class="${back ? 'ttl' : 't1'}">${esc(title)}</div>${back ? '' : '<div class="t2">IQ FOR U · Admin</div>'}</div><div class="sp"></div>${right || ''}`;
   if (back) $('#ab').onclick = () => history.back();
 }
@@ -200,8 +200,8 @@ async function edDash() {
   $('#sv').onclick = () => C.go('home'); $('#lo').onclick = logout;
   loading('Loading mocks…');
   try { await loadEx(); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
-  page(`<div class="card small">👋 <b>${esc(auth.currentUser.email)}</b> · ✏️ Editor<br>You can add &amp; edit <b>draft</b> mocks. The owner checks and publishes them.</div>
-    <div class="at" style="grid-template-columns:1fr 1fr"><button class="tl" type="button" data-a="new"><span>＋</span>New Live Mock</button><button class="tl" type="button" data-a="practice"><span>📚</span>Practice Library</button></div>
+  page(`<div class="card small">👋 <b>${esc(auth.currentUser.email)}</b> · ✏️ Editor<br>${pubOK() ? 'You can add, edit and <b>🚀 publish</b> mocks (the owner gave you publish rights).' : 'You can add &amp; edit <b>draft</b> mocks. The owner checks and publishes them.'}</div>
+    <div class="at" style="grid-template-columns:repeat(4,1fr)"><button class="tl" type="button" data-a="new"><span>＋</span>New Live Mock</button><button class="tl" type="button" data-a="practice"><span>📚</span>Practice Library</button><button class="tl" type="button" data-a="drafts"><span>📝</span>Drafts</button><button class="tl" type="button" data-a="rep"><span>🔁</span>Repeated</button></div>
     ${TEAMDOC.canPublish ? '<div class="card small">✅ The owner allowed you to <b>publish results</b>. The server calculates them – students\' mobile / Gmail stay hidden from you.</div>' : ''}
     <div class="sec">Live mocks (${EX.length})</div>
     ${EX.map(x => `<div class="xc"><div style="display:flex;gap:5px;flex-wrap:wrap">${x.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Draft</span>'}<span class="chip c-cat">${esc(x.category || 'Other')}</span>${x.resultsOut ? '<span class="chip c-free">RESULT OUT</span>' : ''}</div>
@@ -209,8 +209,8 @@ async function edDash() {
       ${x.published && TEAMDOC.canPublish ? `<div class="acts"><button class="btn sm" type="button" data-cr="${esc(x.id)}" ${Date.now() < ms(x.endAt) ? 'disabled title="Mock is still open"' : ''}>🧮 Calculate &amp; Publish now</button>
         <button class="btn ${x.autoCalc ? 'dk' : 'gh'} sm" type="button" data-ac="${esc(x.id)}">⏰ Publish on time: ${x.autoCalc ? 'ON' : 'OFF'}</button></div>
         ${x.calcReq && !x.calcReq.done ? '<div class="tiny" style="color:var(--or);font-weight:700;margin-top:6px">⏳ Requested – the server publishes within ~5 minutes.</div>' : ''}` : ''}
-      <div class="acts">${x.published ? '<span class="tiny mut">Published – only the owner can change it</span>' : `<button class="btn gh sm" type="button" data-edit="${esc(x.id)}">✏️ Edit draft</button>`}</div></div>`).join('') || '<div class="card mut">No mocks yet.</div>'}`);
-  $$('[data-a]').forEach(b => b.onclick = () => b.dataset.a === 'new' ? editMock(null) : practiceAdmin());
+      <div class="acts">${x.published && !pubOK() ? '<span class="tiny mut">Published – only the owner can change it</span>' : `<button class="btn gh sm" type="button" data-edit="${esc(x.id)}">✏️ ${x.published ? 'Edit' : 'Edit draft'}</button>`}</div></div>`).join('') || '<div class="card mut">No mocks yet.</div>'}`);
+  $$('[data-a]').forEach(b => b.onclick = () => ({ new: () => editMock(null), practice: () => practiceAdmin(), drafts: draftsView, rep: () => repView() })[b.dataset.a]());
   $$('[data-edit]').forEach(b => b.onclick = () => editMock(b.dataset.edit));
   $$('[data-cr]').forEach(b => b.onclick = async () => { const x = EX.find(e => e.id === b.dataset.cr);
     if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Publish result of ${esc(x.title)}?</h3><p class="small">The server calculates ranks and opens the result for students within ~5 minutes, with a notification.</p>`, 'Publish')) return;
@@ -235,11 +235,14 @@ async function dash() {
     <div class="tiny mut" style="margin-top:2px">Tap a box to see the students.</div>
     <div class="at">
       <button class="tl" type="button" data-a="new"><span>＋</span>New Mock</button>
-      <button class="tl" type="button" data-a="practice"><span>📚</span>Practice<em id="pdc" class="hide">0</em></button>
+      <button class="tl" type="button" data-a="practice"><span>🗂</span>Practice<em id="pdc" class="hide">0</em></button>
       <button class="tl" type="button" data-a="students"><span>👥</span>Students</button>
       <button class="tl" type="button" data-a="passes"><span>🎟</span>Passes</button>
       <button class="tl" type="button" data-a="feedback"><span>💬</span>Feedback</button>
-      <button class="tl" type="button" data-a="analysis"><span>📊</span>Analysis</button>
+      <button class="tl" type="button" data-a="rtab"><span>📊</span>Results</button>
+      <button class="tl" type="button" data-a="drafts"><span>📝</span>Drafts<em id="ddc" class="hide">0</em></button>
+      <button class="tl" type="button" data-a="notes"><span>📚</span>Notes</button>
+      <button class="tl" type="button" data-a="rep"><span>🔁</span>Repeated</button>
       <button class="tl" type="button" data-a="reports"><span>🚩</span>Reports</button>
       <button class="tl" type="button" data-a="notify"><span>🔔</span>Notify</button>
       <button class="tl" type="button" data-a="notice"><span>📢</span>Notice</button>
@@ -255,7 +258,8 @@ async function dash() {
         <button class="btn gh sm" type="button" data-edit="${esc(x.id)}">✏️ Edit</button><button class="btn gh sm" type="button" data-tools="${esc(x.id)}">🧰 Tools · Attempts</button></div></div>`).join('') || '<div class="card mut">No mocks yet. Tap <b>＋ New Mock</b>.</div>'}`);
   getCountFromServer(query(collection(db, 'pexams'), where('published', '==', false))).then(c => { const n = c.data().count, el = $('#pdc'); if (el && n) { el.textContent = n + ' draft'; el.classList.remove('hide'); } }).catch(() => {});
   $$('[data-a]').forEach(b => b.onclick = () => ({ new: () => editMock(null), practice: () => practiceAdmin(), team: teamView, students, passes: passesView, feedback: () => pick('feedback'), analysis: () => pick('analysis'),
-    reports: () => pick('reports'), notice, notify: notifyView, payments, settings })[b.dataset.a]());
+    reports: () => pick('reports'), notice, notify: notifyView, payments, settings, rtab: () => resultsTab(), drafts: draftsView, notes: notesAdmin, rep: () => repView() })[b.dataset.a]());
+  Promise.all([getCountFromServer(query(collection(db, 'pexams'), where('published', '==', false))).catch(() => null)]).then(([c]) => { const n = (c ? c.data().count : 0) + EX.filter(x => !x.published).length, el = $('#ddc'); if (el && n) { el.textContent = n; el.classList.remove('hide'); } });
   $$('[data-res]').forEach(b => b.onclick = () => resultsPage(b.dataset.res));
   $$('[data-edit]').forEach(b => b.onclick = () => editMock(b.dataset.edit));
   $$('[data-tools]').forEach(b => b.onclick = () => tools(b.dataset.tools));
@@ -342,7 +346,7 @@ async function editMock(id, copy) {
   mark('edit', [id, copy || null]);
   const x = id ? EX.find(e => e.id === id) : (copy || null);
   top(id ? 'Edit Mock' : 'New Mock', id && ROLE === 'owner' ? () => tools(id) : dash);
-  if (id && ROLE !== 'owner' && x && x.published) { toast('Only the owner can edit a published mock.', 'info'); return dash(); }
+  if (id && !pubOK() && x && x.published) { toast('Only the owner (or a team member with 🚀 Publish rights) can edit a published mock.', 'info'); return dash(); }
   loading();
   let tsv = '';
   const srcId = id || (copy && copy.srcId);
@@ -374,7 +378,7 @@ async function editMock(id, copy) {
     <input type="file" id="fpdf" accept="application/pdf,.pdf" class="hide"><input type="file" id="fxl" accept=".xlsx,.xls,.csv" class="hide">
     <label class="l" for="qs">Questions (Excel format · 8 columns: Section | Topic | Question | A | B | C | D | Answer) – you can also copy from Excel &amp; paste here</label>
     <textarea class="inp tsv" id="qs" spellcheck="false" placeholder="Maths\tRatio\tThe ratio of ...\t10\t20\t30\t40\tB">${esc(tsv)}</textarea><div id="pv"></div>
-    ${ROLE !== 'owner' ? '<div class="tiny mut" style="margin-top:8px">💾 Saved as <b>Draft</b> – the owner will check and publish.</div><input type="checkbox" id="pb" class="hide">' : `<label class="sw"><input type="checkbox" id="pb" ${x && x.published && !copy ? 'checked' : ''}> Published (students can see it)</label>
+    ${!pubOK() ? '<div class="tiny mut" style="margin-top:8px">💾 Saved as <b>Draft</b> – the owner will check and publish.</div><input type="checkbox" id="pb" class="hide">' : `<label class="sw"><input type="checkbox" id="pb" ${x && x.published && !copy ? 'checked' : ''}> Published (students can see it)</label>
     ${x && x.notifiedAt && !copy ? '<div class="tiny mut" style="margin-top:4px">🔔 Students were already told about this mock.</div>' : `<label class="sw"><input type="checkbox" id="ntf" checked> 🔔 Tell students when published (“New mock” now + “LIVE now” at open time)</label>`}`}
     ${x && x.createdBy ? `<div class="tiny mut" style="margin-top:4px">✏️ Added by ${esc(x.createdBy)}</div>` : ''}
     <button class="btn dk block" id="sv" type="button" style="margin-top:14px">💾 Save Mock</button><div id="sm"></div></div>`);
@@ -417,14 +421,18 @@ async function editMock(id, copy) {
         published: $('#pb').checked, resultsOut: id ? !!x.resultsOut : false, resultsHold: id ? !!x.resultsHold : false, calcAt: id && x.calcAt ? x.calcAt : null, updatedAt: serverTimestamp(),
         sets: +$('#qset').value > 1 ? +$('#qset').value : 1, shuffleOpts: +$('#qset').value > 1 && $('#qso').checked, autoCalc: $('#aco').checked,
         notifiedAt: id && x.notifiedAt ? x.notifiedAt : null, liveNote: id && x.liveNote ? x.liveNote : null, resultNote: id && x.resultNote ? x.resultNote : null,
-        createdBy: x && x.createdBy && !copy ? x.createdBy : (ROLE === 'owner' ? '' : auth.currentUser.email) });
+        createdBy: x && x.createdBy && !copy ? x.createdBy : (ROLE === 'owner' ? '' : auth.currentUser.email),
+        ...($('#pb').checked && !(x && x.published && !copy) ? { pubBy: auth.currentUser.email, pubAt: serverTimestamp() } : {}) });
       b.set(doc(db, 'exams', eid, 'paper', 'main'), { questions: paper });
       b.set(doc(db, 'keys', eid), { ans: key });
       await b.commit();
-      if (ROLE === 'owner') try {
-        const ex2 = { id: eid, title, startAt: Timestamp.fromDate(sa), count: qs.length, duration, access, liveNote: id && x.liveNote };
+      if (pubOK()) try {
+        const ex2 = { id: eid, title, startAt: Timestamp.fromDate(sa), count: qs.length, duration, access, liveNote: id && x.liveNote, soonNote: id && x.soonNote };
         if ($('#pb').checked && $('#ntf') && $('#ntf').checked) await announceMock(ex2);
-        else if (id && x.liveNote && ms(x.startAt) !== sa.getTime()) await updateDoc(doc(db, 'notices', x.liveNote), { at: Timestamp.fromDate(sa), pushed: false });   // open time changed
+        else if (id && x.liveNote && ms(x.startAt) !== sa.getTime()) {   // open time changed → move "LIVE now" + "30 min" reminders
+          await updateDoc(doc(db, 'notices', x.liveNote), { at: Timestamp.fromDate(sa), pushed: false });
+          if (x.soonNote) await updateDoc(doc(db, 'notices', x.soonNote), { at: Timestamp.fromMillis(sa.getTime() - 30 * 60000), pushed: sa.getTime() - 30 * 60000 < Date.now() });
+        }
       } catch (e) { toast('Saved, but notification failed: ' + errText(e), 'err'); }
       msg(m, 'Saved ✓' + (id && x.calcAt ? ' Answer key / cancelled questions changed? Go to Results → Re-calculate.' : ''), 'ok');
       await loadEx(); setTimeout(() => { if (ROLE !== 'owner') return replace(dash); if (id && history.state && history.state.adm === 'edit') history.back(); else replace(() => tools(eid)); }, 700);
@@ -889,6 +897,7 @@ async function calculate(x, publish) {
     for (let i = 0; i < uids.length; i += 50) await Promise.all(uids.slice(i, i + 50).map(async u => { try { const s = await getDoc(doc(db, 'users', u)); prof[u] = s.exists() ? s.data() : {}; } catch (e) { prof[u] = {}; } }));
     const atts = as.docs.map(d => { const a = d.data(); return { uid: d.id, a: Object.assign({}, a, { startedAt: ms(a.startedAt), savedAt: ms(a.savedAt), submittedAt: a.submittedAt ? ms(a.submittedAt) : 0 }) }; });
     const { rows, secs, QS, n, high, avg, merit } = calcCore(X2, key, qs, atts, prof);
+    const secAvg = Object.fromEntries(secs.map(k => [k, n ? r2(rows.reduce((t, r) => t + r.secs[k].score, 0) / n) : 0]));   // v7: class average per section (My Performance)
     // students see only the Top 50 + their own rank. Total count & ranks above 100 stay hidden unless "Show total participants" is ON.
     const showTotal = !!(await readPub()).showTotal, nPub = showTotal ? { n } : {};
     for (let i = 0; i < rows.length; i += 400) {
@@ -898,13 +907,14 @@ async function calculate(x, publish) {
       await b.commit();
       msg(m, `Calculating… ${Math.min(i + 400, rows.length)} / ${rows.length} students saved`, 'info');
     }
-    await setDoc(doc(db, 'results', x.id), { title: X2.title, total: X2.total, ...nPub, high, avg, sections: secs, key, cancelled: can, calcAt: serverTimestamp(),
+    await setDoc(doc(db, 'results', x.id), { title: X2.title, total: X2.total, ...nPub, high, avg, secAvg, sections: secs, key, cancelled: can, calcAt: serverTimestamp(),
       merit });
     await setDoc(doc(db, 'adminresults', x.id), { title: X2.title, total: X2.total, n, high, avg, sections: secs, calcAt: serverTimestamp(),
       qstats: qs.map(q => Object.assign({ id: q.id }, QS[q.id])),
       all: rows.map(r => ({ uid: r.uid, roll: r.roll, set: (X2.sets || 1) > 1 ? 'ABCD'[C.examSet({ id: x.id, sets: X2.sets }, r.uid)] : '', rank: r.rank, name: r.name, state: r.state, email: r.email, mobile: r.mobile, score: r.score, acc: r.acc, cor: r.cor, wrong: r.wrong, skip: r.skip, mins: r.mins, submitted: r.submitted,
         secs: Object.fromEntries(secs.map(s => [s, { score: r.secs[s].score }])) })) });
-    await updateDoc(doc(db, 'exams', x.id), publish ? { calcAt: serverTimestamp(), resultsOut: true, resultsHold: false } : { calcAt: serverTimestamp() });
+    const sum = { rn: n, ravg: avg, rhigh: high };   // v7: summary for the 📊 Results tab
+    await updateDoc(doc(db, 'exams', x.id), publish ? { calcAt: serverTimestamp(), resultsOut: true, resultsHold: false, ...sum } : { calcAt: serverTimestamp(), ...sum });
     // 🔔 "Result out" – only to students who wrote this mock; at the result time (or now when publishing)
     try {
       const when = publish || !X2.resultAt || ms(X2.resultAt) < Date.now() ? Timestamp.now() : X2.resultAt;
@@ -965,7 +975,10 @@ async function allStudents(per0) {
       && (!q || [u.name, u.mobile, u.email, u.state, u.roll].some(v => String(v || '').toLowerCase().includes(q))));
     // newest first (students who joined before the joined-time update have no time → at the end)
     F.sort(sort === 'name' ? (a, b) => String(a.name || '').localeCompare(String(b.name || '')) : (a, b) => ms(b.createdAt) - ms(a.createdAt) || ms(b.updatedAt) - ms(a.updatedAt));
-    $('#tb').innerHTML = F.map((u, i) => `<tr data-u="${esc(u.uid)}" style="cursor:pointer"><td>${i + 1}</td><td style="white-space:nowrap">${esc(u.roll || '—')}</td><td><b>${esc(u.name || '')}</b>${u.hideName ? ' 🔒' : ''}</td><td>${esc(u.state || u.district || '')}</td><td>${esc(u.mobile || '')}</td><td>${esc(u.email || '')}</td><td style="white-space:nowrap">${esc(jt(u))}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">No students.</td></tr>';
+    const LIM = draw.lim || 200;
+    $('#tb').innerHTML = F.slice(0, LIM).map((u, i) => `<tr data-u="${esc(u.uid)}" style="cursor:pointer"><td>${i + 1}</td><td style="white-space:nowrap">${esc(u.roll || '—')}</td><td><b>${esc(u.name || '')}</b>${u.hideName ? ' 🔒' : ''}</td><td>${esc(u.state || u.district || '')}</td><td>${esc(u.mobile || '')}</td><td>${esc(u.email || '')}</td><td style="white-space:nowrap">${esc(jt(u))}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">No students.</td></tr>';
+    if (F.length > LIM) $('#tb').insertAdjacentHTML('beforeend', `<tr><td colspan="7" class="center"><button class="btn gh sm" id="more" type="button">Show ${Math.min(200, F.length - LIM)} more (${F.length - LIM} left)</button></td></tr>`);
+    if ($('#more')) $('#more').onclick = () => { draw.lim = LIM + 200; draw(); };
     $('#fc').textContent = `${F.length} of ${L.length} students`;
     $$('[data-u]').forEach(r => r.onclick = () => student(r.dataset.u));
   };
@@ -978,7 +991,7 @@ async function allStudents(per0) {
       <button class="btn gh sm" id="xl" type="button">⬇ Excel (CSV)</button><button class="btn dk sm" id="pr" type="button">🖨 Print / PDF</button></div>
       <div class="tiny mut" style="margin-top:6px">🔒 This list has mobile numbers &amp; Gmails – keep the Excel / PDF private. Tap a student to Give Pass / Reset / Block. “—” = joined before join-time was recorded.</div></div>
     <div class="tbl"><table><tr><th>#</th><th>Roll No.</th><th>Name</th><th>State</th><th>Mobile</th><th>Gmail</th><th>Joined</th></tr><tbody id="tb"></tbody></table></div>`);
-  $('#fq').oninput = draw; $('#fs').onchange = e => { st = e.target.value; draw(); }; $('#fp').onchange = e => { per = e.target.value; draw(); }; $('#fo').onchange = e => { sort = e.target.value; draw(); };
+  $('#fq').oninput = () => { draw.lim = 200; draw(); }; $('#fs').onchange = e => { st = e.target.value; draw(); }; $('#fp').onchange = e => { per = e.target.value; draw(); }; $('#fo').onchange = e => { sort = e.target.value; draw(); };
   draw();
   $('#xl').onclick = () => csv('IQFORU_students.csv', [['#', 'Roll No.', 'Name', 'State', 'Mobile', 'Gmail', 'Joined', 'Updated']].concat(F.map((u, i) => [i + 1, u.roll || '', u.name || '', u.state || u.district || '', u.mobile || '', u.email || '', jt(u), u.updatedAt ? fmtJ(u.updatedAt) : ''])));
   $('#pr').onclick = () => {
@@ -1019,6 +1032,7 @@ async function student(uid) {
     const s = await getDoc(doc(db, 'users', uid)); u = s.exists() ? s.data() : {};
     blocked = (await getDoc(doc(db, 'blocked', uid))).exists();
     const ps = await getDoc(doc(db, 'passes', uid)); pass = ps.exists() ? ps.data() : null;
+    try { const ph = await getDoc(doc(db, 'photos', uid)); u._ph = ph.exists() ? ph.data().d : ''; } catch (e) {}
     await Promise.all(EX.filter(x => Date.now() >= ms(x.startAt)).map(async x => {
       const a = await getDoc(doc(db, 'attempts', x.id, 'u', uid)); if (!a.exists()) return;
       const r = await getDoc(doc(db, 'myresults', x.id, 'u', uid));
@@ -1026,10 +1040,11 @@ async function student(uid) {
     }));
   } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   rows.sort((p, q) => ms(q.x.startAt) - ms(p.x.startAt));
-  page(`<div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="width:44px;height:44px;border-radius:50%;background:var(--y);border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:18px">${esc((u.name || '?')[0].toUpperCase())}</div>
+  page(`<div class="card"><div style="display:flex;gap:10px;align-items:center">${u._ph ? `<img src="${esc(u._ph)}" alt="" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:1.5px solid var(--ink)">` : `<div style="width:44px;height:44px;border-radius:50%;background:var(--y);border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:18px">${esc((u.name || '?')[0].toUpperCase())}</div>`}
       <div><b style="font-size:16px">${esc(u.name)}</b><div class="tiny mut">${esc(u.state)} · joined ${esc(fmtJ(u.createdAt))}${u.updatedAt ? ' · updated ' + esc(fmtD(u.updatedAt)) : ''}</div></div>${blocked ? '<span class="chip c-live" style="margin-left:auto">BLOCKED</span>' : '<span class="chip c-free" style="margin-left:auto">Active</span>'}</div>
       <div class="small" style="margin-top:10px;line-height:1.7">🎫 Roll No. <b>${esc(u.roll || '—')}</b><br>📱 ${esc(u.mobile || '')}<br>✉ ${esc(u.email || '')}</div>
-      <label class="sw"><input type="checkbox" id="hn" ${u.hideName ? 'checked' : ''}> 🔒 Hide name in merit lists / Top 10 (shows “IQ Student 🔒”)</label></div>
+      <label class="sw"><input type="checkbox" id="hn" ${u.hideName ? 'checked' : ''}> 🔒 Hide name in merit lists / Top 10 (shows “IQ Student 🔒”)</label>
+      ${u._ph ? '<button class="btn red sm" id="rph" type="button" style="margin-top:8px">🖼 Remove profile photo</button>' : ''}</div>
     <div class="card" style="${passOn(pass) ? 'border:1.5px solid var(--ink);background:var(--y2)' : ''}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>🎟 Monthly Pass</b><div class="small">${passTxt(pass)}</div>${pass && pass.note ? `<div class="tiny mut">Note: ${esc(pass.note)}</div>` : ''}</div>
       <button class="btn dk sm" id="gp" type="button">🎁 ${passOn(pass) ? 'Extend pass' : 'Give Pass'}</button>${pass ? '<button class="btn red sm" id="rp" type="button">Remove pass</button>' : ''}</div></div>
     <div class="tbl"><table><tr><th>Mock</th><th>Status</th><th class="n">Score</th><th class="n">Rank</th><th></th></tr>
@@ -1037,6 +1052,8 @@ async function student(uid) {
     <button class="btn ${blocked ? 'dk' : 'red'} block" id="bl" type="button" style="margin-top:12px">${blocked ? '✅ Unblock student' : '⛔ Block student'}</button>`);
   $$('[data-rs]').forEach(b => b.onclick = async () => { if (!await C.confirmBox('<h3 style="margin:0">Reset this attempt?</h3><p class="small">The student can write this mock again.</p>', 'Reset')) return; try { await resetAttempt(b.dataset.rs, uid); toast('Reset ✓', 'ok'); replace(() => student(uid)); } catch (e) { toast(errText(e), 'err'); } });
   $('#gp').onclick = () => givePass(uid, u, pass);
+  if ($('#rph')) $('#rph').onclick = async () => { if (!await C.confirmBox('<h3 style="margin:0">Remove this photo?</h3><p class="small">Use it for a wrong / unsuitable photo. The student can upload another one.</p>', 'Remove')) return;
+    try { await deleteDoc(doc(db, 'photos', uid)); toast('Photo removed', 'ok'); replace(() => student(uid)); } catch (e) { toast(errText(e), 'err'); } };
   $('#hn').onchange = async e => { try { await updateDoc(doc(db, 'users', uid), { hideName: e.target.checked }); toast(e.target.checked ? 'Name hidden ✓ – applies from the next Calculate' : 'Name visible ✓', 'ok'); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
   if ($('#rp')) $('#rp').onclick = async () => { if (!await C.confirmBox(`<h3 style="margin:0">Remove ${esc(u.name)}'s pass?</h3><p class="small">🎟 Pass mocks will be locked for this student again.</p>`, 'Remove')) return;
     try { await deleteDoc(doc(db, 'passes', uid)); toast('Pass removed', 'ok'); replace(() => student(uid)); } catch (e) { toast(errText(e), 'err'); } };
@@ -1107,13 +1124,17 @@ async function announceMock(x) {
   const aud = needsPass(x) ? 'pass' : 'all', start = ms(x.startAt), soon = start > Date.now();
   await notice2({ kind: 'mock', aud, exam: x.id, link: '#/tests', title: '📢 New mock: ' + x.title,
     body: `${soon ? 'Opens ' + fmtDT(x.startAt) : 'LIVE now'} · ${x.count} questions · ${x.duration} min · ${needsPass(x) ? '🎟 Monthly Pass' : '🆓 FREE'}` });
-  let live = x.liveNote || null;
+  let live = x.liveNote || null, soonId = x.soonNote || null;
+  if (start - 30 * 60000 > Date.now()) {   // v7: ⏰ reminder 30 minutes before it opens
+    const nt = { kind: 'soon', aud, exam: x.id, link: '#/tests', title: '⏰ Starts in 30 minutes: ' + x.title, body: `Opens at ${new Date(start).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true })} · ${x.count} questions · ${x.duration} min. Get ready! 📚`, at: Timestamp.fromMillis(start - 30 * 60000), pushed: false };
+    if (soonId) await setDoc(doc(db, 'notices', soonId), nt); else soonId = (await addDoc(collection(db, 'notices'), nt)).id;
+  }
   if (soon) {
     const nt = { kind: 'live', aud, exam: x.id, link: '#/start/' + x.id, title: '⏰ ' + x.title + ' is LIVE now', body: 'The test is open. Tap to start – all the best! 💪', at: Timestamp.fromMillis(start), pushed: false };
     if (live) await setDoc(doc(db, 'notices', live), nt); else live = (await addDoc(collection(db, 'notices'), nt)).id;
   }
-  await updateDoc(doc(db, 'exams', x.id), { notifiedAt: serverTimestamp(), liveNote: live });
-  x.notifiedAt = Date.now(); x.liveNote = live;
+  await updateDoc(doc(db, 'exams', x.id), { notifiedAt: serverTimestamp(), liveNote: live, soonNote: soonId });
+  x.notifiedAt = Date.now(); x.liveNote = live; x.soonNote = soonId;
 }
 async function notifyView() {
   mark('notify');
@@ -1188,10 +1209,11 @@ const pYears = P => (P.cayears && P.cayears.length ? P.cayears : [2026]).map(Num
 const pName = (g, s) => g === 'ca' ? (MONTHS[+s.split('-')[1] - 1] || s) + ' ' + s.split('-')[0] : s;
 const defMin = n => n <= 30 ? 20 : n <= 50 ? 30 : n <= 100 ? 60 : Math.round(n * 0.6);
 const owner = () => ROLE === 'owner';
+const pubOK = () => owner() || !!TEAMDOC.canPubMock;   // v7: owner, or team member allowed to publish mocks
 const pFreeN = P => { const n = parseInt(P.pfree, 10); return n >= 0 ? n : 3; };   // ⚙️ Settings → Free mocks per subject (default 3)
 const isFreeP = (x, P) => x.access === 'free' || x.no <= pFreeN(P);
 // published practice mocks are listed in settings/pindex (students read the whole library with ONE read)
-const pEntry = (id, d) => ({ id, g: d.g, s: d.s, no: d.no, ch: d.ch || '', c: d.count, d: d.duration, m: d.mark, n: d.neg, a: d.access, t: d.title });
+const pEntry = (id, d) => Object.assign({ id, g: d.g, s: d.s, no: d.no, ch: d.ch || '', c: d.count, d: d.duration, m: d.mark, n: d.neg, a: d.access, t: d.title }, d.arch ? { x: 1 } : {});   // x = old set (after ✂️ Re-split)
 async function pIndexPatch(changes) {   // changes: { id: data | null }
   const s = await getDoc(doc(db, 'settings', 'pindex')); let L = s.exists() ? (s.data().list || []) : [];
   Object.entries(changes).forEach(([id, d]) => { L = L.filter(e => e.id !== id); if (d && d.published) L.push(pEntry(id, d)); });
@@ -1212,9 +1234,9 @@ async function practiceAdmin(g) {
   try { L = (await getDocs(query(collection(db, 'pexams'), where('g', '==', g)))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   const subs = g === 'ca' ? pYears(P).flatMap(y => MONTHS.map((m, i) => y + '-' + String(i + 1).padStart(2, '0'))) : pSubjects(g, P);
   page(`<div class="tabs">${Object.keys(PG).map(k => `<button type="button" data-g="${k}" class="${k === g ? 'on' : ''}">${PG[k].e} ${PG[k].n}</button>`).join('')}</div>
-    <div class="card small">Each subject: <b>${pFreeN(P) === 1 ? 'Mock 1' : 'first ' + pFreeN(P) + ' mocks'} = FREE</b> (change in ⚙️ Settings), others need the Monthly Pass. ${owner() ? 'Drafts from your team wait here until you <b>Publish</b>.' : 'You save mocks as <b>Draft</b>; the owner checks and publishes.'}
+    <div class="card small">Each subject: <b>${pFreeN(P) === 1 ? 'Mock 1' : 'first ' + pFreeN(P) + ' mocks'} = FREE</b> (change in ⚙️ Settings), others need the Monthly Pass. ${pubOK() ? 'Drafts from your team wait here (and in 📝 Drafts) until you <b>Publish</b>.' : 'You save mocks as <b>Draft</b>; the owner checks and publishes.'}
       ${owner() ? '<button class="link tiny" id="rbi" type="button" style="margin-left:6px">🔄 Repair student list</button>' : ''}</div>
-    ${subs.map(s => { const M = L.filter(x => x.s === s), pub = M.filter(x => x.published).length, dr = M.length - pub;
+    ${subs.map(s => { const M = L.filter(x => x.s === s && !x.arch), pub = M.filter(x => x.published).length, dr = M.length - pub;
       return `<button type="button" class="xc" data-s="${esc(s)}" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px"><b style="flex:1">${esc(pName(g, s))}</b><span class="tiny mut">${pub} published${dr ? ` · <b style="color:var(--or)">${dr} draft</b>` : ''}</span><span>›</span></button>`; }).join('')}
     ${g !== 'ca' && owner() ? '<div class="tiny mut" style="margin-top:6px">＋ Add subjects in ⚙️ Settings → 📚 Practice subjects.</div>' : ''}`);
   $$('[data-g]').forEach(b => b.onclick = () => replace(() => practiceAdmin(b.dataset.g)));
@@ -1225,31 +1247,36 @@ async function practiceSubject(g, s) {
   mark('psubj', [g, s]);
   top(pName(g, s), () => practiceAdmin(g)); loading();
   let L = [];
+  let OLD = [];
   try { L = (await getDocs(query(collection(db, 'pexams'), where('g', '==', g), where('s', '==', s)))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.no - b.no); }
   catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  OLD = L.filter(x => x.arch); L = L.filter(x => !x.arch);   // ✂️ old set after a re-split (kept as backup)
   const next = (L.reduce((m, x) => Math.max(m, x.no), 0) || 0) + 1, P = await readPub();
-  page(`<div class="impb" style="grid-template-columns:repeat(3,1fr)"><button class="btn dk sm" id="pn" type="button">＋ New mock</button><button class="btn gh sm" id="pbx" type="button">📊 Bulk Excel</button><button class="btn gh sm" id="pqb" type="button">🗂 Question Bank</button></div>
+  page(`<div class="impb" style="grid-template-columns:repeat(${owner() ? 4 : 3},1fr)"><button class="btn dk sm" id="pn" type="button">＋ New mock</button><button class="btn gh sm" id="pbx" type="button">📊 Bulk Excel</button><button class="btn gh sm" id="pqb" type="button">🗂 Question Bank</button>${owner() ? '<button class="btn gh sm" id="prs" type="button">✂️ Re-split</button>' : ''}</div>
+    ${OLD.length && owner() ? `<div class="msg info" style="margin-top:0">🗄 Old set: <b>${OLD.length}</b> mocks kept as backup (students still see their old scores). <button class="btn gh sm" id="pro" type="button">↩ Restore old set</button></div>` : ''}
     ${L.map(x => `<div class="xc"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>Mock ${x.no}</b>${x.ch ? `<span class="tiny mut">${esc(x.ch)}</span>` : ''}
         ${isFreeP(x, P) ? '<span class="chip c-free">FREE</span>' : '<span class="chip c-pass">🎟 PASS</span>'}${x.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Draft</span>'}</div>
       <div class="meta"><span>${x.count} Q · ${x.duration} min · +${x.mark} / −${x.neg}</span>${x.createdBy ? `<span>✏️ ${esc(x.createdBy)}</span>` : ''}</div>
       <div class="acts"><button class="btn gh sm" type="button" data-pe="${esc(x.id)}">✏️ Edit</button><button class="btn gh sm" type="button" data-pv="${esc(x.id)}">👁 Preview</button>
-        ${owner() ? `<button class="btn ${x.published ? 'gh' : ''} sm" type="button" data-pp="${esc(x.id)}">${x.published ? 'Hide' : '✅ Publish'}</button><button class="btn red sm" type="button" data-pd="${esc(x.id)}">🗑</button>` : ''}</div></div>`).join('') || '<div class="card mut">No mocks yet. Tap <b>＋ New mock</b>, <b>📊 Bulk Excel</b> or <b>🗂 Question Bank</b>.</div>'}
-    ${owner() && L.some(x => !x.published) ? '<button class="btn block" id="pall" type="button" style="margin-top:8px">✅ Publish all drafts</button>' : ''}`);
+        ${pubOK() ? `<button class="btn ${x.published ? 'gh' : ''} sm" type="button" data-pp="${esc(x.id)}">${x.published ? 'Hide' : '✅ Publish'}</button>` : ''}${owner() ? `<button class="btn red sm" type="button" data-pd="${esc(x.id)}">🗑</button>` : ''}</div></div>`).join('') || '<div class="card mut">No mocks yet. Tap <b>＋ New mock</b>, <b>📊 Bulk Excel</b> or <b>🗂 Question Bank</b>.</div>'}
+    ${pubOK() && L.some(x => !x.published) ? '<button class="btn block" id="pall" type="button" style="margin-top:8px">✅ Publish all drafts</button>' : ''}`);
+  if ($('#prs')) $('#prs').onclick = () => reSplit(g, s, L);
+  if ($('#pro')) $('#pro').onclick = () => reSplitRestore(g, s, L, OLD);
   $('#pn').onclick = () => pEdit(null, { g, s, no: next });
   $('#pbx').onclick = () => pBulk(g, s, L);
   $('#pqb').onclick = () => pBank(g, s, L);
-  $$('[data-pe]').forEach(b => b.onclick = () => { const x = L.find(z => z.id === b.dataset.pe); if (!owner() && x.published) return toast('Only the owner can edit a published mock.', 'info'); pEdit(x.id, x); });
+  $$('[data-pe]').forEach(b => b.onclick = () => { const x = L.find(z => z.id === b.dataset.pe); if (!pubOK() && x.published) return toast('Only the owner (or a team member with 🚀 Publish rights) can edit a published mock.', 'info'); pEdit(x.id, x); });
   $$('[data-pv]').forEach(b => b.onclick = () => pPreview(b.dataset.pv, L.find(z => z.id === b.dataset.pv)));
   $$('[data-pp]').forEach(b => b.onclick = async () => { const x = L.find(z => z.id === b.dataset.pp);
     try { await updateDoc(doc(db, 'pexams', x.id), { published: !x.published, updatedAt: serverTimestamp() }); x.published = !x.published; await pIndexPatch({ [x.id]: x }); toast(x.published ? 'Published ✓ Students can see it' : 'Hidden ✓', 'ok'); replace(() => practiceSubject(g, s)); }
     catch (e) { toast(errText(e), 'err'); } });
   $$('[data-pd]').forEach(b => b.onclick = async () => { const x = L.find(z => z.id === b.dataset.pd);
     if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Delete Mock ${x.no}?</h3><p class="small">Questions and answers of this practice mock will be deleted.</p>`, 'Delete')) return;
-    try { const bt = writeBatch(db); bt.delete(doc(db, 'pexams', x.id, 'paper', 'main')); bt.delete(doc(db, 'pexams', x.id, 'akey', 'main')); bt.delete(doc(db, 'pexams', x.id)); await bt.commit(); await pIndexPatch({ [x.id]: null }); toast('Deleted', 'ok'); replace(() => practiceSubject(g, s)); }
+    try { const bt = writeBatch(db); bt.delete(doc(db, 'pexams', x.id, 'paper', 'main')); bt.delete(doc(db, 'pexams', x.id, 'akey', 'main')); bt.delete(doc(db, 'pexams', x.id)); await bt.commit(); await pIndexPatch({ [x.id]: null }); try { await qhForget(g, s, x.id); } catch (e2) {} toast('Deleted', 'ok'); replace(() => practiceSubject(g, s)); }
     catch (e) { toast(errText(e), 'err'); } });
   if ($('#pall')) $('#pall').onclick = async () => {
     const D = L.filter(x => !x.published); if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Publish ${D.length} drafts?</h3><p class="small">Check the questions first (👁 Preview).</p>`, 'Publish')) return;
-    try { const bt = writeBatch(db); D.forEach(x => { bt.update(doc(db, 'pexams', x.id), { published: true, updatedAt: serverTimestamp() }); x.published = true; }); await bt.commit();
+    try { const bt = writeBatch(db); D.forEach(x => { bt.update(doc(db, 'pexams', x.id), { published: true, updatedAt: serverTimestamp(), pubBy: auth.currentUser.email }); x.published = true; }); await bt.commit();
       await pIndexPatch(Object.fromEntries(D.map(x => [x.id, x]))); toast(`✓ ${D.length} mocks published`, 'ok'); replace(() => practiceSubject(g, s)); } catch (e) { toast(errText(e), 'err'); }
   };
 }
@@ -1276,8 +1303,9 @@ async function pEdit(id, x) {
     <input type="file" id="fpdf" accept="application/pdf,.pdf" class="hide"><input type="file" id="fxl" accept=".xlsx,.xls,.csv" class="hide">
     <label class="l" for="qs">Questions (Section | Topic | Question | A | B | C | D | Answer | Explanation – last column optional)</label>
     <textarea class="inp tsv" id="qs" spellcheck="false">${esc(tsv)}</textarea><div id="pv"></div>
-    ${owner() ? `<label class="sw"><input type="checkbox" id="pb" ${x.published ? 'checked' : ''}> Published (students can see it)</label>` : '<div class="tiny mut" style="margin-top:8px">💾 Saved as <b>Draft</b> – the owner will check and publish.</div>'}
-    <button class="btn dk block" id="sv" type="button" style="margin-top:14px">💾 ${owner() ? 'Save' : 'Save Draft'}</button><div id="sm"></div></div>`);
+    ${pubOK() ? `<label class="sw"><input type="checkbox" id="pb" ${x.published ? 'checked' : ''}> Published (students can see it)</label>` : '<div class="tiny mut" style="margin-top:8px">💾 Saved as <b>Draft</b> – the owner will check and publish.</div>'}
+    <div class="tiny mut" style="margin-top:6px">🔁 Questions already in another mock of this subject go to the <b>Repeated</b> folder (you can still add them from there).</div>
+    <button class="btn dk block" id="sv" type="button" style="margin-top:14px">💾 ${pubOK() ? 'Save' : 'Save Draft'}</button><div id="sm"></div></div>`);
   const preview = () => { const { qs, errs } = toQuestions($('#qs').value), ans = { A: 0, B: 0, C: 0, D: 0 }; qs.forEach(q => ans[q.ans]++);
     $('#pv').innerHTML = `<div class="msg ${errs.length ? 'err' : (qs.length ? 'ok' : 'info')}"><b>${qs.length}</b> questions · ${qs.filter(q => q.exp).length} explanations · Answers A${ans.A} B${ans.B} C${ans.C} D${ans.D}${qs.length && !$('#du').value ? ` · ⏱ ${defMin(qs.length)} min (auto)` : ''}${errs.length ? '<br>' + errs.slice(0, 8).map(esc).join('<br>') : ''}</div>`; return { qs, errs }; };
   $('#qs').oninput = preview; $('#du').oninput = preview; preview(); importButtons(preview);
@@ -1287,11 +1315,20 @@ async function pEdit(id, x) {
     if (!qs.length || errs.length) return msg(m, 'Fix the questions first (see the red box).');
     if (qs.length > 100) return msg(m, `A practice mock can have at most <b>100</b> questions (now ${qs.length}). To split many questions into mocks, go back and use <b>🗂 Question Bank</b>.`);
     if (!(mark2 > 0) || neg < 0) return msg(m, 'Check + Mark and − Neg.');
-    const duration = parseInt($('#du').value, 10) || defMin(qs.length), pubd = owner() ? $('#pb').checked : false, nid = id || pid(x.g, x.s, no);
-    const meta = { title: pName(x.g, x.s) + ' · Mock ' + no, g: x.g, s: x.s, no, ch: $('#pch').value.trim(), duration, mark: mark2, neg, access: $('#ac').value, published: pubd, createdBy: x.createdBy || auth.currentUser.email };
+    const duration = parseInt($('#du').value, 10) || defMin(qs.length), pubd = pubOK() ? $('#pb').checked : false, nid = id || pid(x.g, x.s, no);
     $('#sv').disabled = true;
-    try { const b = writeBatch(db); const d = pWrite(b, nid, meta, qs); await b.commit(); if (owner()) await pIndexPatch({ [nid]: d });
-      msg(m, 'Saved ✓', 'ok'); setTimeout(() => replace(() => practiceSubject(x.g, x.s)), 600); }
+    try {
+      // 🔁 repeated questions (already in another mock of this subject) → Repeated folder
+      const H = await qhGet(x.g, x.s), keep = [], dup = [], seen = new Set();
+      qs.forEach(q => { const h = qh(q.q), at = H.m[h]; if ((at && !at.startsWith(nid + '#')) || seen.has(h)) dup.push({ q, at: seen.has(h) ? 'same list' : at }); else { seen.add(h); keep.push(q); } });
+      if (!keep.length) { $('#sv').disabled = false; return msg(m, `All ${qs.length} questions are already in other mocks of this subject. Nothing saved – see 🔁 Repeated folder.`); }
+      if (dup.length && !await C.confirmBox(`<h3 style="margin:0 0 6px">🔁 ${dup.length} repeated question${dup.length > 1 ? 's' : ''}</h3><p class="small">They are already in other mocks of ${esc(pName(x.g, x.s))}. They will go to the <b>Repeated</b> folder and this mock is saved with <b>${keep.length}</b> questions.</p>`, 'Continue')) { $('#sv').disabled = false; return; }
+      const meta = { title: pName(x.g, x.s) + ' · Mock ' + no, g: x.g, s: x.s, no, ch: $('#pch').value.trim(), duration: parseInt($('#du').value, 10) || defMin(keep.length), mark: mark2, neg, access: $('#ac').value, published: pubd, createdBy: x.createdBy || auth.currentUser.email,
+        ...(pubd && !x.published ? { pubBy: auth.currentUser.email } : {}) };
+      const b = writeBatch(db); const d = pWrite(b, nid, meta, keep); repAdd(b, x.g, x.s, dup, 'Mock ' + no); await b.commit();
+      if (pubOK()) await pIndexPatch({ [nid]: d });
+      try { await qhSet(x.g, x.s, { [nid]: { no, qs: keep } }, true); } catch (e2) {}
+      msg(m, 'Saved ✓' + (dup.length ? ` · ${dup.length} repeated → 🔁 Repeated folder` : ''), 'ok'); setTimeout(() => replace(() => practiceSubject(x.g, x.s)), 900); }
     catch (e) { $('#sv').disabled = false; msg(m, esc(errText(e))); }
   };
 }
@@ -1316,26 +1353,31 @@ function pBulk(g, s, L) {
   const o = C.sheet(`<h3 style="margin:0 0 4px">📊 Bulk Excel – many mocks</h3><div class="small mut">Columns: <b>Mock No | Chapter | Question | A | B | C | D | Answer | Explanation</b> (explanation optional). Choose the .xlsx file or copy all rows from Excel and paste.</div>
     <button class="btn gh block" id="bxf" type="button" style="margin-top:8px">📁 Choose Excel file</button><input type="file" id="bxi" accept=".xlsx,.xls,.csv" class="hide">
     <textarea class="inp tsv" id="bxt" rows="6" placeholder="Mock No\tChapter\tQuestion\tA\tB\tC\tD\tAnswer\tExplanation" style="margin-top:8px"></textarea>
-    <div class="g3"><div><label class="l">− Neg</label><input class="inp" id="bxn" type="number" step="0.05" value="0.25"></div><div><label class="l">Minutes</label><input class="inp" id="bxd" type="number" placeholder="auto"></div><div><label class="l">&nbsp;</label>${owner() ? '<label class="sw" style="margin:0"><input type="checkbox" id="bxp"> Publish</label>' : '<div class="tiny mut">Draft</div>'}</div></div>
+    <div class="g3"><div><label class="l">− Neg</label><input class="inp" id="bxn" type="number" step="0.05" value="0.25"></div><div><label class="l">Minutes</label><input class="inp" id="bxd" type="number" placeholder="auto"></div><div><label class="l">&nbsp;</label>${pubOK() ? '<label class="sw" style="margin:0"><input type="checkbox" id="bxp"> Publish</label>' : '<div class="tiny mut">Draft</div>'}</div></div>
     <div id="bxm"></div><button class="btn dk block" id="bxg" type="button" style="margin-top:10px">🔍 Check</button>`);
   let rows = null;
   o.querySelector('#bxf').onclick = () => o.querySelector('#bxi').click();
   o.querySelector('#bxi').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { rows = await excelRows(f); o.querySelector('#bxt').value = ''; o.querySelector('#bxm').innerHTML = `<div class="msg ok">${esc(f.name)} – ${rows.length} rows read</div>`; } catch (er) { toast(er.message || String(er), 'err'); } };
   o.querySelector('#bxg').onclick = async () => {
-    const R0 = rows || parseTSV(o.querySelector('#bxt').value), { out, errs } = bulkRows(R0), by = {};
+    const R0 = rows || parseTSV(o.querySelector('#bxt').value), { out: out0, errs } = bulkRows(R0), by = {};
+    // 🔁 repeated questions (already in this subject / twice in the file) → Repeated folder
+    let H = { m: {} }; try { H = await qhGet(g, s); } catch (e) {}
+    const seenB = new Set(), dupB = [], out = [];
+    out0.forEach(q => { const h = qh(q.q); if (H.m[h] || seenB.has(h)) dupB.push({ q, at: H.m[h] || 'same list' }); else { seenB.add(h); out.push(q); } });
     out.forEach(q => (by[q.no] = by[q.no] || []).push(q));
     const nos = Object.keys(by).map(Number).sort((a, b) => a - b), clash = nos.filter(n => L.some(x => x.no === n));
     const box = o.querySelector('#bxm');
     if (!out.length) return box.innerHTML = `<div class="msg err">No questions found.${errs.length ? '<br>' + errs.slice(0, 6).map(esc).join('<br>') : ''}</div>`;
-    box.innerHTML = `<div class="msg ${errs.length ? 'err' : 'ok'}">✓ ${out.length} questions → <b>${nos.length} mocks</b> (${nos.map(n => 'Mock ' + n + ': ' + by[n].length + 'Q').join(', ')})${errs.length ? '<br>⚠ ' + errs.length + ' rows skipped: ' + errs.slice(0, 4).map(esc).join(' · ') : ''}${clash.length ? `<br>⚠ Mock ${clash.join(', ')} already exist – they will be <b>skipped</b>.` : ''}</div>`;
+    box.innerHTML = `<div class="msg ${errs.length ? 'err' : 'ok'}">✓ ${out.length} questions → <b>${nos.length} mocks</b> (${nos.map(n => 'Mock ' + n + ': ' + by[n].length + 'Q').join(', ')})${errs.length ? '<br>⚠ ' + errs.length + ' rows skipped: ' + errs.slice(0, 4).map(esc).join(' · ') : ''}${clash.length ? `<br>⚠ Mock ${clash.join(', ')} already exist – they will be <b>skipped</b>.` : ''}${dupB.length ? `<br>🔁 <b>${dupB.length}</b> repeated questions → Repeated folder` : ''}</div>`;
     const bt = o.querySelector('#bxg'); bt.textContent = `✨ Create ${nos.length - clash.length} mocks`;
     bt.onclick = async () => {
-      bt.disabled = true; const neg = Number(o.querySelector('#bxn').value) || 0, dm = parseInt(o.querySelector('#bxd').value, 10), pub = owner() && o.querySelector('#bxp') && o.querySelector('#bxp').checked, idx = {};
+      bt.disabled = true; const neg = Number(o.querySelector('#bxn').value) || 0, dm = parseInt(o.querySelector('#bxd').value, 10), pub = pubOK() && o.querySelector('#bxp') && o.querySelector('#bxp').checked, idx = {}, made = {};
       try { let b = writeBatch(db), n = 0;
         for (const no of nos) { if (clash.includes(no)) continue; const qs = by[no], id = pid(g, s, no);
-          idx[id] = pWrite(b, id, { title: pName(g, s) + ' · Mock ' + no, g, s, no, ch: qs[0].ch, duration: dm || defMin(qs.length), mark: 1, neg, access: 'pass', published: pub, createdBy: auth.currentUser.email }, qs);
+          idx[id] = pWrite(b, id, { title: pName(g, s) + ' · Mock ' + no, g, s, no, ch: qs[0].ch, duration: dm || defMin(qs.length), mark: 1, neg, access: 'pass', published: pub, createdBy: auth.currentUser.email }, qs); made[id] = { no, qs };
           if (++n % 120 === 0) { await b.commit(); b = writeBatch(db); } }
-        await b.commit(); if (pub) await pIndexPatch(idx);
+        await b.commit(); await repSave(g, s, dupB, 'Bulk Excel'); if (pub) await pIndexPatch(idx);
+        try { await qhSet(g, s, made); } catch (e2) {}
         o.remove(); toast(`✓ ${Object.keys(idx).length} mocks created${pub ? ' & published' : ' as drafts'}`, 'ok'); replace(() => practiceSubject(g, s)); }
       catch (e) { bt.disabled = false; toast(errText(e), 'err'); }
     };
@@ -1358,11 +1400,11 @@ function pBank(g, s, L) {
     <div class="g2" style="margin-top:8px"><button class="btn gh" id="qbf" type="button">📊 Excel file</button><button class="btn gh" id="qbpdf" type="button">📄 PDF file</button></div>
     <input type="file" id="qbi" accept=".xlsx,.xls,.csv" class="hide"><input type="file" id="qbpi" accept="application/pdf,.pdf" class="hide">
     <textarea class="inp tsv" id="qbt" rows="6" style="margin-top:8px" placeholder="Or paste here: copied from Excel, or questions like&#10;1. Question…&#10;(a) … (b) … (c) … (d) …&#10;Ans: b"></textarea>
-    <label class="l">Make mocks of</label><div class="tagc one" id="qbs">${[30, 50, 100].map(n => `<button type="button" data-n="${n}" class="${n === 50 ? 'on' : ''}">${n} Q</button>`).join('')}</div>
-    <div class="g3"><div><label class="l">Start at Mock No.</label><input class="inp" id="qbno" type="number" value="${nextNo}"></div><div><label class="l">− Neg</label><input class="inp" id="qbn" type="number" step="0.05" value="0.25"></div><div><label class="l">&nbsp;</label>${owner() ? '<label class="sw" style="margin:0"><input type="checkbox" id="qbp"> Publish</label>' : '<div class="tiny mut">Draft</div>'}</div></div>
+    <label class="l">Make mocks of</label><div class="tagc one" id="qbs">${[15, 20, 25, 30, 50, 100].map(n => `<button type="button" data-n="${n}" class="${n === 20 ? 'on' : ''}">${n} Q</button>`).join('')}</div>
+    <div class="g3"><div><label class="l">Start at Mock No.</label><input class="inp" id="qbno" type="number" value="${nextNo}"></div><div><label class="l">− Neg</label><input class="inp" id="qbn" type="number" step="0.05" value="0.25"></div><div><label class="l">&nbsp;</label>${pubOK() ? '<label class="sw" style="margin:0"><input type="checkbox" id="qbp"> Publish</label>' : '<div class="tiny mut">Draft</div>'}</div></div>
     <label class="sw"><input type="checkbox" id="qbc" checked> Chapter name = Topic column</label>
     <div id="qbm"></div><button class="btn dk block" id="qbg" type="button" style="margin-top:10px">🔍 Check questions</button>`);
-  let size = 50, rows = null;
+  let size = 20, rows = null;
   o.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { size = +b.dataset.n; o.querySelectorAll('[data-n]').forEach(z => z.classList.toggle('on', z === b)); o.querySelector('#qbg').textContent = '🔍 Check questions'; o.querySelector('#qbg').onclick = check; });
   o.querySelector('#qbf').onclick = () => o.querySelector('#qbi').click();
   const got = (f, from) => { const bad = rows.filter(q => problems(q).length).length; o.querySelector('#qbt').value = '';
@@ -1381,20 +1423,20 @@ function pBank(g, s, L) {
     const box = o.querySelector('#qbm'), list = rows || toQuestions(tx).qs, bad = rows ? rows.filter(q => problems(q).length) : toQuestions(tx).errs;
     const good = (rows ? list.filter(q => !problems(q).length) : list);
     box.innerHTML = '<div class="msg info">Checking duplicates with existing mocks…</div>';
-    const seen = new Set(); let dupOld = 0, dupNew = 0;
-    try { for (const x of L) { const p = await getDoc(doc(db, 'pexams', x.id, 'paper', 'main')); (p.exists() ? p.data().questions : []).forEach(q => seen.add(normQ(q.q))); } } catch (e) {}
-    const oldSet = new Set(seen), fin = [];
-    good.forEach(q => { const k = normQ(q.q); if (oldSet.has(k)) { dupOld++; return; } if (seen.has(k)) { dupNew++; return; } seen.add(k); fin.push(q); });
+    let H = { m: {} }; try { H = await qhGet(g, s); } catch (e) {}
+    const seen = new Set(), dupL = []; let dupOld = 0, dupNew = 0; const fin = [];
+    good.forEach(q => { const k = qh(q.q); if (H.m[k]) { dupOld++; dupL.push({ q, at: H.m[k] }); return; } if (seen.has(k)) { dupNew++; dupL.push({ q, at: 'same list' }); return; } seen.add(k); fin.push(q); });
     const n = Math.floor(fin.length / size), left = fin.length - n * size, start = parseInt(o.querySelector('#qbno').value, 10) || nextNo;
-    box.innerHTML = `<div class="msg ${n ? 'ok' : 'err'}"><b>${fin.length}</b> questions ready · ⚠ ${dupNew} repeated in this list · ⚠ ${dupOld} already in old mocks · ${bad.length} with errors (skipped)<br>→ <b>${n} mocks</b> of ${size} Q (Mock ${start}–${start + n - 1})${left ? ` · ${left} questions left for the next time` : ''}</div>`;
+    box.innerHTML = `<div class="msg ${n ? 'ok' : 'err'}"><b>${fin.length}</b> questions ready · 🔁 ${dupNew} repeated in this list · 🔁 ${dupOld} already in old mocks (→ Repeated folder) · ${bad.length} with errors (skipped)<br>→ <b>${n} mocks</b> of ${size} Q (Mock ${start}–${start + n - 1})${left ? ` · ${left} questions left for the next time` : ''}</div>`;
     const bt = o.querySelector('#qbg'); if (!n) return; bt.textContent = `✨ Create ${n} mocks`;
     bt.onclick = async () => {
-      bt.disabled = true; const neg = Number(o.querySelector('#qbn').value) || 0, pub = owner() && o.querySelector('#qbp') && o.querySelector('#qbp').checked, idx = {}, useCh = o.querySelector('#qbc').checked;
+      bt.disabled = true; const neg = Number(o.querySelector('#qbn').value) || 0, pub = pubOK() && o.querySelector('#qbp') && o.querySelector('#qbp').checked, idx = {}, made = {}, useCh = o.querySelector('#qbc').checked;
       try { let b = writeBatch(db);
         for (let i = 0; i < n; i++) { const no = start + i, qs = fin.slice(i * size, (i + 1) * size).map(q => Object.assign({}, q, { sec: s })), id = pid(g, s, no);
-          idx[id] = pWrite(b, id, { title: pName(g, s) + ' · Mock ' + no, g, s, no, ch: useCh ? (qs[0].topic || '') : '', duration: defMin(size), mark: 1, neg, access: 'pass', published: pub, createdBy: auth.currentUser.email }, qs);
+          idx[id] = pWrite(b, id, { title: pName(g, s) + ' · Mock ' + no, g, s, no, ch: useCh ? (qs[0].topic || '') : '', duration: defMin(size), mark: 1, neg, access: 'pass', published: pub, createdBy: auth.currentUser.email }, qs); made[id] = { no, qs };
           if ((i + 1) % 120 === 0) { await b.commit(); b = writeBatch(db); } }
-        await b.commit(); if (pub) await pIndexPatch(idx);
+        await b.commit(); await repSave(g, s, dupL, 'Question Bank'); if (pub) await pIndexPatch(idx);
+        try { await qhSet(g, s, made); } catch (e2) {}
         o.remove(); toast(`✓ ${n} mocks created${pub ? ' & published' : ' as drafts'}`, 'ok'); replace(() => practiceSubject(g, s)); }
       catch (e) { bt.disabled = false; toast(errText(e), 'err'); }
     };
@@ -1409,16 +1451,18 @@ async function teamView() {
   let T = [];
   try { T = (await getDocs(collection(db, 'team'))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   page(`<div class="card"><b>✏️ Editors</b><div class="small mut" style="margin:2px 0 8px">Editors log in at <b>${esc(location.host)}/#/admin</b> with their <b>own Gmail</b> (Google) and set their <b>own 8-digit code</b>. They can add &amp; edit <b>draft</b> mocks only. You check and publish.</div>
-      <div class="tbl"><table><tr><th>Gmail</th><th>Name</th><th>Code set</th><th>✅ Results</th><th></th></tr>${T.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.name || '')}</td><td>${t.hash ? '✓' : '—'}</td><td><label class="sw" style="margin:0"><input type="checkbox" data-cp="${esc(t.id)}" ${t.canPublish ? 'checked' : ''}> can publish</label></td><td><button class="btn red sm" type="button" data-rm="${esc(t.id)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="5" class="mut">No editors yet.</td></tr>'}</table></div>
-      <div class="tiny mut" style="margin-top:6px">✅ <b>can publish</b> = this editor can press <b>Calculate &amp; Publish now</b> and turn on <b>Publish on time</b> for live mocks. The server calculates – the editor never sees students' mobile / Gmail.</div>
+      <div class="tbl"><table><tr><th>Gmail</th><th>Name</th><th>Code set</th><th>🚀 Mocks</th><th>✅ Results</th><th></th></tr>${T.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.name || '')}</td><td>${t.hash ? '✓' : '—'}</td><td><label class="sw" style="margin:0"><input type="checkbox" data-cm="${esc(t.id)}" ${t.canPubMock ? 'checked' : ''}> can publish</label></td><td><label class="sw" style="margin:0"><input type="checkbox" data-cp="${esc(t.id)}" ${t.canPublish ? 'checked' : ''}> can publish</label></td><td><button class="btn red sm" type="button" data-rm="${esc(t.id)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="6" class="mut">No editors yet.</td></tr>'}</table></div>
+      <div class="tiny mut" style="margin-top:6px">🚀 <b>Mocks · can publish</b> = this editor can publish live &amp; practice mocks (and send the “new mock” notification). Untick any time – it stops immediately. Only you can delete a published mock.</div>
+      <div class="tiny mut" style="margin-top:4px">✅ <b>Results · can publish</b> = this editor can press <b>Calculate &amp; Publish now</b> and turn on <b>Publish on time</b> for live mocks. The server calculates – the editor never sees students' mobile / Gmail.</div>
       <div class="g2" style="margin-top:10px"><div><label class="l" for="te">Friend's Gmail</label><input class="inp" id="te" type="email" placeholder="friend@gmail.com"></div><div><label class="l" for="tn">Name</label><input class="inp" id="tn" maxlength="40" placeholder="Ravi"></div></div>
       <button class="btn dk block" id="ta" type="button" style="margin-top:10px">＋ Add editor</button><div id="tm"></div></div>
-    <div class="card small"><b>Editor can:</b> ✅ create / edit draft mocks (live &amp; practice), import Excel / PDF, preview<br><b>Editor cannot:</b> ❌ publish · students data · passes · results · notifications · settings · payments · team</div>`);
+    <div class="card small"><b>Editor can:</b> ✅ create / edit draft mocks (live &amp; practice), import Excel / PDF, preview<br><b>Editor cannot:</b> ❌ publish (unless you tick 🚀) · delete published mocks · students data · passes · results · notifications · settings · payments · team</div>`);
   $('#ta').onclick = async () => { const e = $('#te').value.trim().toLowerCase(), n = $('#tn').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return msg($('#tm'), 'Enter a valid Gmail.');
     if (e === (auth.currentUser.email || '').toLowerCase()) return msg($('#tm'), 'That is your own owner Gmail.');
     try { await setDoc(doc(db, 'team', e), { name: n, addedAt: serverTimestamp(), hash: '' }); toast('Editor added ✓ Ask them to open ' + location.host + '/#/admin', 'ok'); replace(teamView); } catch (er) { msg($('#tm'), esc(errText(er))); } };
   $$('[data-cp]').forEach(c => c.onchange = async () => { try { await updateDoc(doc(db, 'team', c.dataset.cp), { canPublish: c.checked }); toast(c.checked ? '✓ Can publish results' : 'Result permission removed', 'ok'); } catch (e) { c.checked = !c.checked; toast(errText(e), 'err'); } });
+  $$('[data-cm]').forEach(c => c.onchange = async () => { try { await updateDoc(doc(db, 'team', c.dataset.cm), { canPubMock: c.checked }); toast(c.checked ? '🚀 Can publish mocks' : 'Mock publish permission removed', 'ok'); } catch (e) { c.checked = !c.checked; toast(errText(e), 'err'); } });
   $$('[data-rm]').forEach(b => b.onclick = async () => { if (!await C.confirmBox(`<h3 style="margin:0">Remove ${esc(b.dataset.rm)}?</h3><p class="small">Their access stops immediately.</p>`, 'Remove')) return;
     try { await deleteDoc(doc(db, 'team', b.dataset.rm)); toast('Removed', 'ok'); replace(teamView); } catch (e) { toast(errText(e), 'err'); } });
 }
@@ -1644,5 +1688,351 @@ async function payments() {
   $('#pcsv').onclick = () => csv('IQFORU_payments.csv', [['Date', 'Name', 'Roll No.', 'Mobile', 'Gmail', 'Plan', 'Days', 'Amount', 'Status', 'Mode', 'Payment ID', 'Order ID', 'Valid till']].concat(L.map(x => [fmtDT(x.paidAt || x.at), x.name || '', x.roll || '', x.mobile || '', x.email || '', x.planName || '', x.days || '', x.amount, x.status, x.mode || '', x.pid || '', x.id, x.until ? fmtJ(x.until) : ''])));
 }
 
-Object.assign(VIEWS, { practice: g => practiceAdmin(g), psubj: practiceSubject, pedit: pEdit, team: teamView, notify: notifyView, dash, pick, edit: editMock, tools, preview: previewMock, attempts, results: resultsPage, students, allStudents, student,
+
+// ================================================================ v7 · 🔁 question fingerprints per subject (repeated-question check)
+// qhash/{g_s}: { m: { fingerprint: 'pid#mockNo#qNo' } } – built once from the subject's mocks, then kept up to date.
+const qh = t => { const s = normQ(t); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return 'h' + (h >>> 0).toString(36) + s.length.toString(36); };
+const qhId = (g, s) => (g + '_' + s).replace(/[^\w-]+/g, '_').slice(0, 120);
+async function qhGet(g, s, rebuild) {
+  const ref = doc(db, 'qhash', qhId(g, s));
+  if (!rebuild) { const d = await getDoc(ref); if (d.exists()) return { ref, m: d.data().m || {} }; }
+  const L = (await getDocs(query(collection(db, 'pexams'), where('g', '==', g), where('s', '==', s)))).docs.filter(d => !d.data().arch), m = {};
+  for (let i = 0; i < L.length; i += 10) await Promise.all(L.slice(i, i + 10).map(async d => {
+    const p = await getDoc(doc(db, 'pexams', d.id, 'paper', 'main'));
+    (p.exists() ? p.data().questions : []).forEach((q, j) => { const h = qh(q.q); if (!m[h]) m[h] = d.id + '#' + d.data().no + '#' + (j + 1); });
+  }));
+  await setDoc(ref, { m, g, s, at: serverTimestamp() });
+  return { ref, m };
+}
+// made: { pid: { no, qs } } · replaceOld: forget the old questions of these mocks first (edit)
+async function qhSet(g, s, made, replaceOld) {
+  const H = await qhGet(g, s), upd = {};
+  if (replaceOld) Object.keys(made).forEach(id => Object.entries(H.m).forEach(([h, v]) => { if (String(v).startsWith(id + '#')) upd['m.' + h] = deleteField(); }));
+  Object.entries(made).forEach(([id, o]) => o.qs.forEach((q, j) => { const h = qh(q.q); if (!H.m[h] || String(H.m[h]).startsWith(id + '#')) upd['m.' + h] = id + '#' + o.no + '#' + (j + 1); }));
+  if (Object.keys(upd).length) await updateDoc(H.ref, upd);
+}
+async function qhForget(g, s, id) {
+  const H = await qhGet(g, s), upd = {};
+  Object.entries(H.m).forEach(([h, v]) => { if (String(v).startsWith(id + '#')) upd['m.' + h] = deleteField(); });
+  if (Object.keys(upd).length) await updateDoc(H.ref, upd);
+}
+const repDoc = (g, s, d, src) => ({ g, s, q: { sec: d.q.sec || s, topic: d.q.topic || '', q: d.q.q, o: d.q.o, ans: d.q.ans || '', exp: d.q.exp || '' }, dupOf: d.at || '', src: src || '', by: auth.currentUser.email, at: serverTimestamp() });
+function repAdd(b, g, s, dup, src) { dup.forEach(d => b.set(doc(collection(db, 'repq')), repDoc(g, s, d, src))); }
+async function repSave(g, s, dup, src) { for (let i = 0; i < dup.length; i += 400) { const b = writeBatch(db); dup.slice(i, i + 400).forEach(d => b.set(doc(collection(db, 'repq')), repDoc(g, s, d, src))); await b.commit(); } }
+const dupTxt = v => !v ? '' : v === 'same list' ? 'twice in the same list' : (([, no, qn]) => `Mock ${no} · Q${qn}`)(String(v).split('#'));
+
+// ================================================================ v7 · 📝 DRAFTS (live + practice, one place)
+async function draftsView() {
+  mark('drafts');
+  top('📝 Drafts', dash); loading('Loading drafts…');
+  let D = [];
+  try {
+    await loadEx();
+    const P = (await getDocs(query(collection(db, 'pexams'), where('published', '==', false)))).docs.map(d => ({ id: d.id, kind: 'p', ...d.data() })).filter(x => !x.arch);
+    D = EX.filter(x => !x.published).map(x => Object.assign({ kind: 'l' }, x)).concat(P);
+    await Promise.all(D.map(async x => { try {
+      const k = await getDoc(x.kind === 'l' ? doc(db, 'keys', x.id) : doc(db, 'pexams', x.id, 'akey', 'main')), a = k.exists() ? k.data().ans || {} : {};
+      x.miss = Math.max(0, (x.count || 0) - Object.values(a).filter(v => /^[ABCD]$/.test(v)).length); } catch (e) { x.miss = null; } }));
+  } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  D.sort((a, b) => (ms(b.updatedAt) || 0) - (ms(a.updatedAt) || 0));
+  const name = x => x.kind === 'l' ? x.title : pName(x.g, x.s) + ' · Mock ' + x.no;
+  page(`<div class="card small">All mocks that students can <b>not</b> see yet – live and practice. ${pubOK() ? 'Check (👁 Preview) and press <b>🚀 Publish</b>.' : 'The owner (or a team member with 🚀 rights) publishes them.'}</div>
+    ${D.length && pubOK() ? `<div style="display:flex;gap:8px;align-items:center;margin:4px 0 8px"><label class="sw" style="margin:0;flex:1"><input type="checkbox" id="dall"> Select all</label><button class="btn sm" id="dpub" type="button">🚀 Publish selected</button></div>` : ''}
+    ${D.map((x, i) => `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pubOK() ? `<input type="checkbox" data-sel="${i}" style="width:20px;height:20px">` : ''}${x.kind === 'l' ? '<span class="chip c-live">🔴 LIVE MOCK</span>' : `<span class="chip c-cat">📚 Practice · ${esc(PG[x.g] ? PG[x.g].n : x.g)}</span>`}
+        ${x.miss === 0 ? '<span class="chip c-free">✓ All answers</span>' : x.miss ? `<span class="chip c-paid">⚠ ${x.miss} answer${x.miss > 1 ? 's' : ''} missing</span>` : ''}</div>
+      <h3>${esc(name(x))}</h3><div class="meta"><span>${x.count || 0} Q · ${x.duration || '–'} min</span>${x.kind === 'l' ? `<span>🗓 ${esc(fmtDT(x.startAt))}</span>` : ''}<span>✏️ ${esc(x.createdBy || 'Owner')}</span>${x.updatedAt ? `<span>🕘 ${esc(fmtJ(x.updatedAt))}</span>` : ''}</div>
+      <div class="acts"><button class="btn gh sm" type="button" data-dv="${i}">👁 Preview</button><button class="btn gh sm" type="button" data-de="${i}">✏️ Edit</button>
+        ${pubOK() ? `<button class="btn sm" type="button" data-dp="${i}">🚀 Publish</button>` : ''}${owner() ? `<button class="btn red sm" type="button" data-dd="${i}">🗑 Delete</button>` : ''}</div></div>`).join('') || '<div class="card center mut">No drafts. Everything is published 👍</div>'}`);
+  const pubOne = async (x, tell) => {
+    if (x.kind === 'l') {
+      await updateDoc(doc(db, 'exams', x.id), { published: true, pubBy: auth.currentUser.email, pubAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      if (tell && Date.now() < ms(x.endAt)) { try { await announceMock(x); } catch (e) { toast('Published, but the notification failed: ' + errText(e), 'err'); } }
+    } else {
+      await updateDoc(doc(db, 'pexams', x.id), { published: true, pubBy: auth.currentUser.email, updatedAt: serverTimestamp() }); x.published = true;
+    }
+  };
+  const ask = async L => {
+    const miss = L.filter(x => x.miss), lives = L.filter(x => x.kind === 'l');
+    const o = C.sheet(`<h3 style="margin:0 0 6px">🚀 Publish ${L.length} mock${L.length > 1 ? 's' : ''}?</h3><div class="small">${L.map(x => '• ' + esc(name(x))).slice(0, 8).join('<br>')}${L.length > 8 ? '<br>…' : ''}</div>
+      ${miss.length ? `<div class="msg err">⚠ ${miss.length} mock(s) have questions without an answer. Students will see them, but those questions cannot be marked correctly.</div>` : ''}
+      ${lives.some(x => Date.now() > ms(x.endAt)) ? '<div class="msg info">One live mock is already closed – students will only see it in Results.</div>' : ''}
+      ${lives.length ? '<label class="sw"><input type="checkbox" id="dtl" checked> 🔔 Tell students (new mock now + 30-min reminder + “LIVE now”)</label>' : ''}
+      <div class="g2" style="margin-top:12px"><button class="btn gh" id="dno" type="button">Cancel</button><button class="btn dk" id="dyes" type="button">🚀 Publish</button></div>`);
+    return new Promise(res => { o.querySelector('#dno').onclick = () => { o.remove(); res(null); }; o.querySelector('#dyes').onclick = () => { const t = o.querySelector('#dtl'); o.remove(); res({ tell: t ? t.checked : false }); }; });
+  };
+  const publish = async L => {
+    const a = await ask(L); if (!a) return;
+    try { for (const x of L) await pubOne(x, a.tell);
+      const P = L.filter(x => x.kind === 'p'); if (P.length) await pIndexPatch(Object.fromEntries(P.map(x => [x.id, x])));
+      toast(`🚀 ${L.length} published ✓`, 'ok'); await loadEx(); replace(draftsView); }
+    catch (e) { toast(errText(e), 'err'); }
+  };
+  $$('[data-dv]').forEach(b => b.onclick = () => { const x = D[+b.dataset.dv]; x.kind === 'l' ? previewMock(x.id) : pPreview(x.id, x); });
+  $$('[data-de]').forEach(b => b.onclick = () => { const x = D[+b.dataset.de]; x.kind === 'l' ? editMock(x.id) : pEdit(x.id, x); });
+  $$('[data-dp]').forEach(b => b.onclick = () => publish([D[+b.dataset.dp]]));
+  if ($('#dall')) $('#dall').onchange = e => $$('[data-sel]').forEach(c => c.checked = e.target.checked);
+  if ($('#dpub')) $('#dpub').onclick = () => { const L = $$('[data-sel]').filter(c => c.checked).map(c => D[+c.dataset.sel]); if (!L.length) return toast('Tick the drafts to publish.', 'info'); publish(L); };
+  $$('[data-dd]').forEach(b => b.onclick = async () => { const x = D[+b.dataset.dd];
+    if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Delete draft?</h3><p class="small">${esc(name(x))} – questions and answers will be deleted.</p>`, 'Delete')) return;
+    try { const bt = writeBatch(db);
+      if (x.kind === 'l') { bt.delete(doc(db, 'exams', x.id, 'paper', 'main')); bt.delete(doc(db, 'keys', x.id)); bt.delete(doc(db, 'exams', x.id)); }
+      else { bt.delete(doc(db, 'pexams', x.id, 'paper', 'main')); bt.delete(doc(db, 'pexams', x.id, 'akey', 'main')); bt.delete(doc(db, 'pexams', x.id)); }
+      await bt.commit(); if (x.kind === 'p') { try { await qhForget(x.g, x.s, x.id); } catch (e2) {} }
+      toast('Deleted', 'ok'); await loadEx(); replace(draftsView); } catch (e) { toast(errText(e), 'err'); } });
+}
+
+// ================================================================ v7 · ✂️ RE-SPLIT a subject's practice mocks (emergency tool, owner only)
+async function reSplit(g, s, L) {
+  if (!L.length) return toast('No mocks to re-split.', 'info');
+  const o = C.sheet(`<h3 style="margin:0 0 4px">✂️ Re-split · ${esc(pName(g, s))}</h3>
+    <div class="small mut">Use only when really needed. The questions of all <b>${L.length}</b> mocks are joined (Mock 1 → last) and cut again into new mocks. The old set is kept as a <b>backup</b>: students keep their old scores, and you can <b>restore</b> it.</div>
+    <div id="rsl" class="msg info">Reading ${L.length} mocks…</div>
+    <label class="l">New mock size</label><div class="tagc one" id="rsz">${[15, 20, 25, 30, 50].map(n => `<button type="button" data-n="${n}" class="${n === 20 ? 'on' : ''}">${n} Q</button>`).join('')}</div>
+    <input class="inp" id="rsc" type="number" min="5" max="100" placeholder="or type any size (5–100)" style="margin-top:6px">
+    <label class="sw"><input type="checkbox" id="rsh"> 🔀 Shuffle the questions (otherwise the same order)</label>
+    <label class="sw"><input type="checkbox" id="rpb" checked> Publish the new mocks now</label>
+    <div id="rsm"></div><button class="btn dk block" id="rsg" type="button" style="margin-top:10px" disabled>🔍 Preview</button>`);
+  let Q = [], size = 20, dupN = 0;
+  try {
+    const all = [];
+    for (let i = 0; i < L.length; i += 10) await Promise.all(L.slice(i, i + 10).map(async x => {
+      const [p, k] = await Promise.all([getDoc(doc(db, 'pexams', x.id, 'paper', 'main')), getDoc(doc(db, 'pexams', x.id, 'akey', 'main'))]);
+      const qs = p.exists() ? p.data().questions : [], K = k.exists() ? k.data() : {};
+      all.push({ no: x.no, qs: qs.map(q => ({ sec: q.sec, topic: q.topic || '', q: q.q, o: q.o, ans: (K.ans || {})[q.id] || '', exp: (K.exp || {})[q.id] || '' })) });
+    }));
+    all.sort((a, b) => a.no - b.no); const seen = new Set();
+    all.forEach(m => m.qs.forEach(q => { const h = qh(q.q); if (seen.has(h)) { dupN++; return; } seen.add(h); Q.push(q); }));
+    o.querySelector('#rsl').className = 'msg ok'; o.querySelector('#rsl').innerHTML = `✓ <b>${Q.length}</b> questions from ${L.length} mocks${dupN ? ` · ${dupN} repeated ones left out` : ''}`;
+    o.querySelector('#rsg').disabled = false;
+  } catch (e) { o.querySelector('#rsl').className = 'msg err'; o.querySelector('#rsl').textContent = errText(e); return; }
+  const sz = () => { const c = parseInt(o.querySelector('#rsc').value, 10); return c >= 5 && c <= 100 ? c : size; };
+  o.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { size = +b.dataset.n; o.querySelector('#rsc').value = ''; o.querySelectorAll('[data-n]').forEach(z => z.classList.toggle('on', z === b)); prev(); });
+  const prev = () => { const n = sz(), m = Math.ceil(Q.length / n), last = Q.length - (m - 1) * n;
+    o.querySelector('#rsm').innerHTML = `<div class="msg ok">${Q.length} questions → <b>${m} mocks</b> × ${n} Q${last !== n ? ` (last mock: ${last} Q)` : ''}<br>Now: ${L.length} mocks. Mock 1–${Math.min(3, m)} will be the free ones.</div>`;
+    const bt = o.querySelector('#rsg'); bt.textContent = `✂️ Re-split into ${m} mocks`; bt.onclick = go; };
+  o.querySelector('#rsc').oninput = prev; o.querySelector('#rsg').onclick = prev;
+  const go = async () => {
+    const n = sz(), m = Math.ceil(Q.length / n), pub = o.querySelector('#rpb').checked;
+    if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Re-split ${esc(pName(g, s))}?</h3><p class="small">${L.length} mocks → <b>${m} new mocks</b> of ${n} Q. Students start the new mocks fresh; their old scores stay under “old set”. You can restore later.</p>`, 'Re-split')) return;
+    const bt = o.querySelector('#rsg'); bt.disabled = true; bt.textContent = '⏳ Working… do not close';
+    try {
+      const list = o.querySelector('#rsh').checked ? Q.slice().sort(() => Math.random() - 0.5) : Q, set = 'rs' + Date.now(), f = L[0], idx = {};
+      let b = writeBatch(db), w = 0; const flush = async () => { if (w) { await b.commit(); b = writeBatch(db); w = 0; } };
+      for (const x of L) { b.update(doc(db, 'pexams', x.id), { arch: true, archSet: set, updatedAt: serverTimestamp() }); if (x.published) idx[x.id] = Object.assign({}, x, { arch: true }); else idx[x.id] = null; if (++w >= 400) await flush(); }
+      await flush();
+      for (let i = 0; i < m; i++) { const qs = list.slice(i * n, (i + 1) * n), no = i + 1, id = pid(g, s, no);
+        const d = pWrite(b, id, { title: pName(g, s) + ' · Mock ' + no, g, s, no, ch: '', duration: defMin(qs.length), mark: f.mark || 1, neg: f.neg ?? 0.25, access: 'pass', published: pub, createdBy: auth.currentUser.email, split: set }, qs);
+        idx[id] = d; w += 3; if (w >= 390) await flush(); }
+      await flush();
+      await pIndexPatch(idx);
+      try { await qhGet(g, s, true); } catch (e) {}
+      o.remove(); toast(`✂️ Done – ${m} new mocks${pub ? ' published' : ' as drafts'}. Old set kept as backup.`, 'ok'); replace(() => practiceSubject(g, s));
+    } catch (e) { bt.disabled = false; bt.textContent = 'Try again'; toast(errText(e), 'err'); }
+  };
+}
+async function reSplitRestore(g, s, L, OLD) {
+  const set = (L.find(x => x.split) || {}).split, back = set ? OLD.filter(x => x.archSet === set) : OLD;
+  if (!back.length) return toast('Nothing to restore.', 'info');
+  if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Restore the old set?</h3><p class="small"><b>${back.length}</b> old mocks come back. The current <b>${L.length}</b> mocks go to the backup (students' scores are kept).</p>`, 'Restore')) return;
+  try { let b = writeBatch(db), w = 0; const idx = {}, rset = 'rb' + Date.now();
+    for (const x of L) { b.update(doc(db, 'pexams', x.id), { arch: true, archSet: rset }); idx[x.id] = x.published ? Object.assign({}, x, { arch: true }) : null; if (++w >= 400) { await b.commit(); b = writeBatch(db); w = 0; } }
+    for (const x of back) { b.update(doc(db, 'pexams', x.id), { arch: false, split: rset }); idx[x.id] = x.published ? Object.assign({}, x, { arch: false }) : null; if (++w >= 400) { await b.commit(); b = writeBatch(db); w = 0; } }
+    await b.commit(); await pIndexPatch(idx); try { await qhGet(g, s, true); } catch (e) {}
+    toast('↩ Old set restored ✓', 'ok'); replace(() => practiceSubject(g, s)); }
+  catch (e) { toast(errText(e), 'err'); }
+}
+
+// ================================================================ v7 · 🔁 REPEATED QUESTIONS folder (subject-wise)
+async function repView(key) {
+  mark('rep', [key || null]);
+  top('🔁 Repeated questions', key ? () => repView() : dash); loading();
+  let R = [];
+  try { R = (await getDocs(collection(db, 'repq'))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  const by = {}; R.forEach(r => { (by[r.g + '|' + r.s] = by[r.g + '|' + r.s] || []).push(r); });
+  if (!key) {
+    page(`<div class="card small">When you add questions that are <b>already in another mock</b> of the same subject, the app keeps them here instead of repeating them. Open a subject, tick questions and <b>➕ Make a mock</b> if you still want them (or delete).</div>
+      ${Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([k, L]) => { const [g, s] = k.split('|'); return `<button type="button" class="xc" data-k="${esc(k)}" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px"><b style="flex:1">${esc(pName(g, s))} <span class="tiny mut">· ${esc(PG[g] ? PG[g].n : g)}</span></b><span class="chip c-paid">${L.length}</span><span>›</span></button>`; }).join('') || '<div class="card center mut">No repeated questions. 👍</div>'}`);
+    $$('[data-k]').forEach(b => b.onclick = () => repView(b.dataset.k));
+    return;
+  }
+  const [g, s] = key.split('|'), L = (by[key] || []).sort((a, b) => (ms(b.at) || 0) - (ms(a.at) || 0));
+  page(`<div class="card small"><b>${esc(pName(g, s))}</b> · ${L.length} repeated question${L.length === 1 ? '' : 's'}. “Already in” shows where the same question is.</div>
+    ${L.length ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px"><label class="sw" style="margin:0;flex:1"><input type="checkbox" id="rall"> Select all</label>
+      <button class="btn sm" id="rmk" type="button">➕ Make a mock</button><button class="btn red sm" id="rdl" type="button">🗑 Delete</button></div>` : ''}
+    ${L.map((r, i) => `<div class="card" style="padding:10px 12px"><div style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-r="${i}" style="width:20px;height:20px;margin-top:2px"><div style="flex:1;min-width:0">
+      <div class="tiny" style="color:var(--or);font-weight:800">🔁 Already in: ${esc(dupTxt(r.dupOf) || '–')}</div>
+      <div class="small" style="font-weight:700;margin:3px 0;white-space:pre-wrap">${esc(r.q.q)}</div>
+      <div class="tiny">${(r.q.o || []).map((t, j) => `<span style="${'ABCD'[j] === r.q.ans ? 'color:var(--ok);font-weight:800' : ''}">(${'ABCD'[j]}) ${esc(t)}${'ABCD'[j] === r.q.ans ? ' ✓' : ''}</span>`).join(' &nbsp; ')}</div>
+      <div class="tiny mut" style="margin-top:3px">${esc(r.src || '')} · ${esc(r.by || '')}${r.at ? ' · ' + esc(fmtJ(r.at)) : ''}</div></div></div></div>`).join('') || '<div class="card center mut">Empty.</div>'}`);
+  const sel = () => $$('[data-r]').filter(c => c.checked).map(c => L[+c.dataset.r]);
+  if ($('#rall')) $('#rall').onchange = e => $$('[data-r]').forEach(c => c.checked = e.target.checked);
+  if ($('#rdl')) $('#rdl').onclick = async () => { const S = sel(); if (!S.length) return toast('Tick the questions first.', 'info');
+    if (!await C.confirmBox(`<h3 style="margin:0">Delete ${S.length} question(s)?</h3>`, 'Delete')) return;
+    try { for (let i = 0; i < S.length; i += 400) { const b = writeBatch(db); S.slice(i, i + 400).forEach(r => b.delete(doc(db, 'repq', r.id))); await b.commit(); } toast('Deleted', 'ok'); replace(() => repView(key)); } catch (e) { toast(errText(e), 'err'); } };
+  if ($('#rmk')) $('#rmk').onclick = async () => { const S = sel(); if (!S.length) return toast('Tick the questions first.', 'info');
+    if (S.length > 100) return toast('A practice mock can have at most 100 questions. Tick 100 or less.', 'err');
+    const bad = S.filter(r => !/^[ABCD]$/.test(r.q.ans || '')).length;
+    let next = 1; try { const M = (await getDocs(query(collection(db, 'pexams'), where('g', '==', g), where('s', '==', s)))).docs.map(d => d.data()).filter(x => !x.arch); next = (M.reduce((m, x) => Math.max(m, x.no || 0), 0) || 0) + 1; } catch (e) {}
+    const o = C.sheet(`<h3 style="margin:0 0 6px">➕ New mock from ${S.length} question${S.length > 1 ? 's' : ''}</h3><div class="small">${esc(pName(g, s))} · <b>Mock ${next}</b> · ${defMin(S.length)} min</div>
+      ${bad ? `<div class="msg err">⚠ ${bad} question(s) have no answer.</div>` : ''}
+      ${pubOK() ? '<label class="sw"><input type="checkbox" id="mkp" checked> 🚀 Publish now</label>' : '<div class="tiny mut" style="margin-top:8px">Saved as a draft – the owner publishes it.</div>'}
+      <div class="g2" style="margin-top:12px"><button class="btn gh" id="mkn" type="button">Cancel</button><button class="btn dk" id="mky" type="button">➕ Create mock</button></div>`);
+    o.querySelector('#mkn').onclick = () => o.remove();
+    o.querySelector('#mky').onclick = async () => { const pub = pubOK() && o.querySelector('#mkp') && o.querySelector('#mkp').checked, id = pid(g, s, next);
+      try { const b = writeBatch(db), qs = S.map(r => r.q);
+        const d = pWrite(b, id, { title: pName(g, s) + ' · Mock ' + next, g, s, no: next, ch: '', duration: defMin(qs.length), mark: 1, neg: 0.25, access: 'pass', published: pub, createdBy: auth.currentUser.email, ...(pub ? { pubBy: auth.currentUser.email } : {}) }, qs);
+        S.forEach(r => b.delete(doc(db, 'repq', r.id))); await b.commit();
+        if (pub) await pIndexPatch({ [id]: d }); try { await qhSet(g, s, { [id]: { no: next, qs } }); } catch (e2) {}
+        o.remove(); toast(`✓ Mock ${next} created${pub ? ' & published' : ' as draft'}`, 'ok'); replace(() => repView(key)); }
+      catch (e) { toast(errText(e), 'err'); } };
+  };
+}
+
+// ================================================================ v7 · 📊 RESULTS tab – all mocks + analysis in one place (owner)
+function trendSvg(P) {   // P: [{ v: avg %, n: attempted, l: label }]
+  const W = 640, H = 170, l = 34, r = 12, t = 16, b = 34, n = P.length, X = i => l + (n === 1 ? (W - l - r) / 2 : i * (W - l - r) / (n - 1)), Y = v => t + (100 - Math.max(0, Math.min(100, v))) * (H - t - b) / 100;
+  const mx = Math.max(1, ...P.map(p => p.n)), bw = Math.min(26, (W - l - r) / Math.max(1, n) * 0.5);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Average score trend">
+    ${[0, 50, 100].map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E7E8EC"/><text x="${l - 5}" y="${Y(v) + 3}" text-anchor="end" font-size="10" fill="#6B7280">${v}%</text>`).join('')}
+    ${P.map((p, i) => `<rect x="${X(i) - bw / 2}" y="${H - b - p.n / mx * (H - t - b) * 0.55}" width="${bw}" height="${p.n / mx * (H - t - b) * 0.55}" fill="#FDE68A" rx="3"/><text x="${X(i)}" y="${H - b - p.n / mx * (H - t - b) * 0.55 - 3}" text-anchor="middle" font-size="9" fill="#92400E">${p.n}</text>`).join('')}
+    ${n > 1 ? `<polyline points="${P.map((p, i) => X(i) + ',' + Y(p.v)).join(' ')}" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
+    ${P.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="#0F172A"/><text x="${X(i)}" y="${Y(p.v) - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">${Math.round(p.v)}%</text><text x="${X(i)}" y="${H - 12}" text-anchor="middle" font-size="9.5" fill="#6B7280">${esc(p.l)}</text>`).join('')}</svg>`;
+}
+function barsSvg(B) {   // B: [{ l, v }]
+  const W = 640, H = 150, l = 8, r = 8, t = 16, b = 26, n = B.length, mx = Math.max(1, ...B.map(x => x.v)), w = (W - l - r) / n;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Marks distribution">${B.map((x, i) => { const h = x.v / mx * (H - t - b);
+    return `<rect x="${l + i * w + 3}" y="${H - b - h}" width="${w - 6}" height="${h}" rx="3" fill="${i < 3 ? '#FCA5A5' : i < 6 ? '#FDE68A' : '#86EFAC'}"/><text x="${l + i * w + w / 2}" y="${H - b - h - 3}" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">${x.v || ''}</text><text x="${l + i * w + w / 2}" y="${H - 9}" text-anchor="middle" font-size="9.5" fill="#6B7280">${x.l}</text>`; }).join('')}</svg>`;
+}
+async function resultsTab(id) {
+  mark('rtab', [id || null]);
+  top('📊 Results', dash); loading('Loading results…');
+  try { await loadEx(); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  const done = EX.filter(x => x.calcAt).sort((a, b) => ms(b.startAt) - ms(a.startAt));
+  if (!done.length) { page('<div class="card center mut">No results yet. After a mock closes, press <b>🧮 Calculate</b> (or turn on ⏰ Publish on time).</div>'); return; }
+  // old results (before v7) have no summary on the mock → read once and save it
+  await Promise.all(done.filter(x => x.rn == null).slice(0, 40).map(async x => { try { const r = await getDoc(doc(db, 'adminresults', x.id)); if (!r.exists()) return; const R = r.data();
+    x.rn = R.n || 0; x.ravg = R.avg || 0; x.rhigh = R.high || 0; await updateDoc(doc(db, 'exams', x.id), { rn: x.rn, ravg: x.ravg, rhigh: x.rhigh }); } catch (e) {} }));
+  if (!id || !done.find(x => x.id === id)) id = done[0].id;
+  const x = EX.find(e => e.id === id);
+  let R = null, P = [], K = {};
+  try { const [r, p, k] = await Promise.all([getDoc(doc(db, 'adminresults', id)), getDoc(doc(db, 'exams', id, 'paper', 'main')), getDoc(doc(db, 'keys', id))]);
+    R = r.exists() ? r.data() : null; P = p.exists() ? p.data().questions : []; K = k.exists() ? k.data().ans || {} : {}; }
+  catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  const pct = (v, t) => t ? Math.round(v / t * 100) : 0, tot = x2 => x2.total || x2.count * (x2.mark || 1);
+  const trend = done.slice(0, 12).reverse().map((e, i) => ({ v: pct(e.ravg || 0, tot(e)), n: e.rn || 0, l: 'M' + (done.length - Math.min(12, done.length) + i + 1) }));
+  let body = '<div class="card center mut">This mock has no calculated result.</div>';
+  if (R) {
+    const all = R.all || [], N = all.length, T = R.total || tot(x), reg = (C.getPub() || {}).regCount || 0;
+    const low = N ? Math.min(...all.map(t => t.score)) : 0, avgMin = N ? Math.round(all.reduce((s, t) => s + (t.mins || 0), 0) / N) : 0, avgAcc = N ? Math.round(all.reduce((s, t) => s + (t.acc || 0), 0) / N) : 0;
+    const B = Array.from({ length: 10 }, (_, i) => ({ l: i * 10 + '–' + (i * 10 + 10), v: 0 })); all.forEach(t => { const p = Math.max(0, Math.min(99.99, t.score / T * 100)); B[Math.floor(p / 10)].v++; });
+    const secs = R.sections || [], secRow = k => { const vals = all.map(t => t.secs && t.secs[k] ? t.secs[k].score : 0), av = vals.length ? r2(vals.reduce((a, b) => a + b, 0) / vals.length) : 0, st = P.filter(q => q.sec === k).length * (x.mark || 1);
+      return `<div class="sbar"><div class="t"><b>${esc(k)}</b><span>avg ${av} / ${st} · <b>${pct(av, st)}%</b></span></div><div class="tr"><i style="width:${Math.max(0, Math.min(100, pct(av, st)))}%"></i></div></div>`; };
+    const Q = (R.qstats || []).map((s2, i) => { const q = P.find(z => z.id === s2.id) || {}, ans = (s2.A || 0) + (s2.B || 0) + (s2.C || 0) + (s2.D || 0), k = K[s2.id];
+      const top = ['A', 'B', 'C', 'D'].sort((a, b) => (s2[b] || 0) - (s2[a] || 0))[0];
+      const alert = k && top !== k && (s2[top] || 0) >= Math.max(3, ans * 0.3) && (s2[top] || 0) > (s2[k] || 0) * 1.5;
+      return { no: i + 1, q, s: s2, k, top, alert, cor: pct(s2.c || 0, N || 1), wr: pct(ans - (s2.c || 0), N || 1), sk: pct(s2.s || 0, N || 1) }; });
+    const AL = Q.filter(o => o.alert), HARD = Q.slice().sort((a, b) => a.cor - b.cor).slice(0, 10);
+    const qCard = o => `<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>Q${o.no} · ${esc(o.q.sec || '')}</b><b style="color:${o.cor < 30 ? 'var(--no)' : 'var(--ok)'}">${o.cor}% correct</b></div>
+      <div class="small" style="margin:3px 0">${esc((o.q.q || '').slice(0, 160))}${(o.q.q || '').length > 160 ? '…' : ''}</div>
+      <div class="bar2"><i style="width:${o.cor}%;background:var(--ok)"></i><i style="width:${o.wr}%;background:var(--no)"></i><i style="width:${o.sk}%;background:#C9CDD4"></i></div>
+      <div class="tiny mut" style="margin-top:4px">Key <b>${o.k || '?'}</b> · chosen: A ${o.s.A || 0} · B ${o.s.B || 0} · C ${o.s.C || 0} · D ${o.s.D || 0} · skipped ${o.s.s || 0}</div></div>`;
+    body = `<div class="ast six" style="margin-top:4px"><div><b>${N}</b><small>Attempted${reg ? ' · ' + pct(N, reg) + '% of ' + reg : ''}</small></div><div><b>${R.avg}</b><small>Average / ${T}</small></div><div><b>${R.high}</b><small>Highest</small></div></div>
+      <div class="ast six" style="margin-top:8px"><div><b>${low}</b><small>Lowest</small></div><div><b>${avgAcc}%</b><small>Avg accuracy</small></div><div><b>${avgMin}m</b><small>Avg time</small></div></div>
+      ${AL.length ? `<div class="sec" style="color:var(--no)">⚠ Check the answer key (${AL.length})</div><div class="msg err" style="margin-top:0">Most students chose a <b>different</b> answer for these questions. The key may be wrong – fix it in <b>Reports</b> / <b>Edit</b> and Calculate again.</div>${AL.map(o => qCard(o).replace('% correct</b>', `% correct · most chose <b>${o.top}</b></b>`)).join('')}` : ''}
+      <div class="sec">📊 Marks distribution (% of ${T})</div><div class="card">${barsSvg(B)}</div>
+      ${secs.length ? `<div class="sec">📚 Section-wise average</div><div class="card">${secs.map(secRow).join('')}</div>` : ''}
+      <div class="sec">🧠 10 hardest questions</div>${HARD.map(qCard).join('')}
+      <div class="sec">🏆 Top 10</div><div class="tbl"><table><tr><th>Rank</th><th>Roll</th><th>Name</th><th>State</th><th class="n">Score</th><th class="n">Acc.</th><th class="n">Min</th></tr>
+        ${all.slice().sort((a, b) => a.rank - b.rank).slice(0, 10).map(t => `<tr><td>${t.rank}</td><td>${esc(t.roll || '')}</td><td><b>${esc(t.name)}</b></td><td>${esc(t.state || '')}</td><td class="n"><b>${t.score}</b></td><td class="n">${t.acc}%</td><td class="n">${t.mins}</td></tr>`).join('')}</table></div>
+      <div class="acts" style="margin-top:10px"><button class="btn dk sm" id="rfull" type="button">📋 Full result · CSV · Publish</button><button class="btn gh sm" id="rrs" type="button">📄 Response sheets</button><button class="btn gh sm" id="rt10" type="button">🏆 Top 10 image</button><button class="btn gh sm" id="ran" type="button">🔎 All questions</button></div>`;
+  }
+  page(`<div class="card"><b class="small">📈 Average score (line) &amp; students (bars) – last ${trend.length} mocks</b>${trendSvg(trend)}</div>
+    <div class="tbl"><table><tr><th>Mock</th><th>Date</th><th class="n">Students</th><th class="n">Avg</th><th class="n">Top</th><th>Status</th></tr>
+      ${done.map(e => `<tr data-x="${esc(e.id)}" style="cursor:pointer;${e.id === id ? 'background:var(--y2)' : ''}"><td><b>${esc(e.title)}</b></td><td style="white-space:nowrap">${esc(fmtD(e.startAt))}</td><td class="n">${e.rn ?? '–'}</td><td class="n">${e.ravg != null ? pct(e.ravg, tot(e)) + '%' : '–'}</td><td class="n">${e.rhigh ?? '–'}</td><td>${resOpen(e) ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Not yet</span>'}</td></tr>`).join('')}</table></div>
+    <label class="l" for="rsel2">Analysis of</label><select class="inp" id="rsel2" style="font-weight:700">${done.map(e => `<option value="${esc(e.id)}" ${e.id === id ? 'selected' : ''}>${esc(e.title)} · ${esc(fmtD(e.startAt))}</option>`).join('')}</select>
+    ${body}`);
+  $$('[data-x]').forEach(r => r.onclick = () => replace(() => resultsTab(r.dataset.x)));
+  $('#rsel2').onchange = e => replace(() => resultsTab(e.target.value));
+  if ($('#rfull')) $('#rfull').onclick = () => resultsPage(id);
+  if ($('#rrs')) $('#rrs').onclick = () => responseSheets(x);
+  if ($('#rt10')) $('#rt10').onclick = () => top10Image(x, R);
+  if ($('#ran')) $('#ran').onclick = () => analysisView(id);
+}
+
+// ================================================================ v7 · 📚 NOTES STORE (owner) – PDFs in Firebase Storage
+let STOR = null;
+async function storage() {
+  if (STOR) return STOR;
+  const m = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js'), P = C.getPub() || {};
+  STOR = { m, s: P.bucket ? m.getStorage(db.app, P.bucket) : m.getStorage(db.app) };
+  return STOR;
+}
+async function pdfPages(file) {
+  try { const lib = await loadLib(LIBS.pdf); lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const d = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; return d.numPages; } catch (e) { return 0; }
+}
+const NSUBS = () => { const P = C.getPub() || {}; return [...new Set(['gs', 'sci', 'apt'].flatMap(g => pSubjects(g, P)).concat(['Current Affairs', 'Previous Papers', 'Other']))]; };
+async function notesAdmin() {
+  mark('notesAdmin');
+  top('📚 Notes Store', dash); loading();
+  const P = await readPub();
+  let L = [];
+  try { L = (await getDocs(collection(db, 'notes'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.sub || '').localeCompare(b.sub || '') || (ms(b.at) || 0) - (ms(a.at) || 0)); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  const on = !!P.notesOn;
+  page(`<div class="card" style="${on ? '' : 'border:1.5px solid var(--or)'}"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${on ? '✅ Notes Store is ON' : '⏳ Notes Store is OFF'}</b><label class="sw" style="margin:0"><input type="checkbox" id="non" ${on ? 'checked' : ''}> ON</label></div>
+      <div class="small mut" style="margin-top:4px">${on ? 'Students see the notes below in the 📚 Notes tab.' : 'Students see “Notes coming soon”. Turn ON after the one-time setup: <b>Blaze plan + budget alert → Storage (US-CENTRAL1) → Storage rules → CORS</b> (see the v7 guide).'}</div>
+      <label class="l" for="nbk">Storage bucket (Firebase console → Storage → top: gs://…)</label><input class="inp" id="nbk" value="${esc(P.bucket || '')}" placeholder="gs://iqforu-mock.firebasestorage.app">
+      <button class="btn gh sm" id="nbs" type="button" style="margin-top:6px">💾 Save bucket</button></div>
+    <div class="card"><b>➕ Upload notes (PDF)</b>
+      <label class="l" for="nti">Title</label><input class="inp" id="nti" maxlength="80" placeholder="History – Ancient India (Part 1)">
+      <div class="g2"><div><label class="l" for="nsu">Subject</label><select class="inp" id="nsu">${NSUBS().map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
+        <div><label class="l" for="nty">Type</label><select class="inp" id="nty"><option value="free">🆓 Free (all logged-in students)</option><option value="paid">🔒 Paid (Pass or buy)</option></select></div></div>
+      <div class="g2"><div><label class="l" for="npr">Price (₹) – paid only</label><input class="inp" id="npr" type="number" min="1" value="29"></div><div><label class="l">&nbsp;</label><label class="sw" style="margin:0"><input type="checkbox" id="npb" checked> Publish now</label></div></div>
+      <label class="l" for="nfi">PDF file (max 40 MB · best 2–20 MB)</label><input class="inp" id="nfi" type="file" accept="application/pdf,.pdf">
+      <div id="nup"></div><button class="btn dk block" id="ngo" type="button" style="margin-top:10px">⬆ Upload</button></div>
+    <div class="sec">Notes (${L.length})</div>
+    ${L.map((n, i) => `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap">${n.free ? '<span class="chip c-free">FREE</span>' : `<span class="chip c-pass">🔒 ₹${n.price}</span>`}${n.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Hidden</span>'}<span class="chip c-cat">${esc(n.sub || '')}</span></div>
+      <h3>${esc(n.title)}</h3><div class="meta"><span>${n.pages ? n.pages + ' pages · ' : ''}${(n.size / 1048576).toFixed(1)} MB</span><span>🕘 ${esc(fmtJ(n.at))}</span><span id="nb${i}">${n.free ? '' : '🛒 …'}</span></div>
+      <div class="acts"><button class="btn gh sm" type="button" data-no="${i}">👁 Open</button><button class="btn gh sm" type="button" data-ne="${i}">✏️ Edit</button><button class="btn gh sm" type="button" data-np="${i}">${n.published ? 'Hide' : '✅ Publish'}</button><button class="btn red sm" type="button" data-nd="${i}">🗑</button></div></div>`).join('') || '<div class="card center mut">No notes yet.</div>'}`);
+  L.forEach((n, i) => { if (n.free) return; getCountFromServer(collection(db, 'nbuys', n.id, 'u')).then(c => { const el = $('#nb' + i); if (el) el.textContent = '🛒 ' + c.data().count + ' bought'; }).catch(() => { const el = $('#nb' + i); if (el) el.textContent = ''; }); });
+  $('#non').onchange = async e => { try { await savePub({ notesOn: e.target.checked }); toast(e.target.checked ? '✅ Notes Store ON – students can see the notes' : 'Notes Store OFF', 'ok'); replace(notesAdmin); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
+  $('#nbs').onclick = async () => { const v = $('#nbk').value.trim(); if (v && !/^gs:\/\/[a-z0-9._-]+$/i.test(v)) return toast('Bucket looks like gs://name.firebasestorage.app', 'err'); try { await savePub({ bucket: v }); STOR = null; toast('Saved ✓', 'ok'); } catch (e) { toast(errText(e), 'err'); } };
+  $('#nty').onchange = () => { $('#npr').disabled = $('#nty').value === 'free'; }; $('#nty').onchange();
+  $('#ngo').onclick = async () => {
+    const f = $('#nfi').files[0], title = $('#nti').value.trim(), free = $('#nty').value === 'free', price = Math.round(Number($('#npr').value)), box = $('#nup');
+    if (!title) return msg(box, 'Enter a title.'); if (!f) return msg(box, 'Choose the PDF file.');
+    if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return msg(box, 'Only PDF files.');
+    if (f.size > 40 * 1048576) return msg(box, `File is ${(f.size / 1048576).toFixed(1)} MB. Max 40 MB – compress it first.`);
+    if (!free && !(price >= 1)) return msg(box, 'Enter the price.');
+    $('#ngo').disabled = true;
+    try {
+      const { m, s } = await storage(), id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), path = 'notes/' + id + '/notes.pdf', pages = await pdfPages(f);
+      const task = m.uploadBytesResumable(m.ref(s, path), f, { contentType: 'application/pdf' });
+      await new Promise((res, rej) => task.on('state_changed', sn => { box.innerHTML = `<div class="msg info">⬆ Uploading… <b>${Math.round(sn.bytesTransferred / sn.totalBytes * 100)}%</b> (${(sn.bytesTransferred / 1048576).toFixed(1)} / ${(sn.totalBytes / 1048576).toFixed(1)} MB) – keep this page open</div>`; }, rej, res));
+      await setDoc(doc(db, 'notes', id), { title, sub: $('#nsu').value, free, price: free ? 0 : price, size: f.size, pages, path, published: $('#npb').checked, at: serverTimestamp(), v: Date.now(), by: auth.currentUser.email });
+      toast('✓ Notes uploaded', 'ok'); replace(notesAdmin);
+    } catch (e) { $('#ngo').disabled = false; msg(box, esc(/storage\/|bucket|CORS|unauthorized/i.test(String(e.code || e.message)) ? 'Upload failed – finish the Storage setup (Blaze, Storage, rules, bucket name). ' + (e.code || e.message) : errText(e))); }
+  };
+  $$('[data-no]').forEach(b => b.onclick = () => C.openNote(L[+b.dataset.no]));
+  $$('[data-np]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.np]; try { await updateDoc(doc(db, 'notes', n.id), { published: !n.published }); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
+  $$('[data-ne]').forEach(b => b.onclick = () => { const n = L[+b.dataset.ne];
+    const o = C.sheet(`<h3 style="margin:0 0 6px">✏️ Edit notes</h3><label class="l">Title</label><input class="inp" id="eti" maxlength="80" value="${esc(n.title)}">
+      <div class="g2"><div><label class="l">Subject</label><select class="inp" id="esu">${[...new Set([n.sub].concat(NSUBS()))].map(s => `<option ${s === n.sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      <div><label class="l">Type</label><select class="inp" id="ety"><option value="free" ${n.free ? 'selected' : ''}>🆓 Free</option><option value="paid" ${n.free ? '' : 'selected'}>🔒 Paid</option></select></div></div>
+      <label class="l">Price (₹)</label><input class="inp" id="epr" type="number" min="1" value="${n.price || 29}">
+      <label class="l">Replace PDF (optional)</label><input class="inp" id="efi" type="file" accept="application/pdf,.pdf"><div id="emsg"></div>
+      <button class="btn dk block" id="esv" type="button" style="margin-top:12px">💾 Save</button>`);
+    o.querySelector('#esv').onclick = async () => { const free = o.querySelector('#ety').value === 'free', price = Math.round(Number(o.querySelector('#epr').value)), f = o.querySelector('#efi').files[0];
+      if (!free && !(price >= 1)) return msg(o.querySelector('#emsg'), 'Enter the price.');
+      try { const upd = { title: o.querySelector('#eti').value.trim() || n.title, sub: o.querySelector('#esu').value, free, price: free ? 0 : price };
+        if (f) { if (f.size > 40 * 1048576) return msg(o.querySelector('#emsg'), 'Max 40 MB.'); const { m, s } = await storage(); msg(o.querySelector('#emsg'), '⬆ Uploading…', 'info');
+          await m.uploadBytes(m.ref(s, n.path), f, { contentType: 'application/pdf' }); Object.assign(upd, { size: f.size, pages: await pdfPages(f), v: Date.now() }); }
+        await updateDoc(doc(db, 'notes', n.id), upd); o.remove(); toast('Saved ✓', 'ok'); replace(notesAdmin); } catch (e) { msg(o.querySelector('#emsg'), esc(errText(e))); } };
+  });
+  $$('[data-nd]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.nd];
+    if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Delete “${esc(n.title)}”?</h3><p class="small">The PDF is deleted. Students who bought it lose access.</p>`, 'Delete')) return;
+    try { try { const { m, s } = await storage(); await m.deleteObject(m.ref(s, n.path)); } catch (e2) {} await deleteDoc(doc(db, 'notes', n.id)); toast('Deleted', 'ok'); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
+}
+
+Object.assign(VIEWS, { drafts: draftsView, rep: repView, rtab: resultsTab, notesAdmin, practice: g => practiceAdmin(g), psubj: practiceSubject, pedit: pEdit, team: teamView, notify: notifyView, dash, pick, edit: editMock, tools, preview: previewMock, attempts, results: resultsPage, students, allStudents, student,
   feedbackView, analysisView, reportsView, notice, settings, payments, passes: passesView });

@@ -296,7 +296,8 @@ table.mt tr.me td{background:var(--y2);font-weight:800}
 .mtabs button.on{color:var(--ink);border-color:var(--y);background:#FFFDF0}
 .grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gc{position:relative;min-width:0;overflow:hidden;overflow-wrap:anywhere;text-align:left;border-radius:14px;padding:12px 11px 26px;border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font:inherit;color:var(--ink)}
-.gc span{font-size:26px;display:block}.gc b{font-size:15px;display:block;margin-top:4px}.gc small{font-size:11px;color:var(--ink2);display:block;line-height:1.35;margin-top:2px}
+.gc{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}.gc>*{width:100%}.gc>.gi{width:46px}
+.gc .gi{display:grid;width:46px;height:46px;font-size:23px;border-radius:12px;margin-bottom:10px}.gc .gi .ic{font-size:1em}.gc b{font-size:15px;display:block;margin-top:0;line-height:1.25;overflow-wrap:normal;word-break:normal}.gc small{font-size:11px;color:var(--ink2);display:block;line-height:1.35;margin-top:2px}
 .gc i{position:absolute;left:11px;bottom:7px;font-style:normal;font-size:11px;font-weight:800}
 .g1{background:#FFF6B3}.g2{background:#DCFCE7}.g3{background:#E0E7FF}.g4{background:#FFE4E6}.g5{background:#FFEDD5;grid-column:1/-1}
 /* v5.1 home big cards · graphs · roll watermark */
@@ -429,6 +430,64 @@ body.inexam #app,.nocopy{-webkit-user-select:none;user-select:none;-webkit-touch
   div#pp>*{grid-column:1/-1}div#pp>.mk{grid-column:auto}
   .grp>.gc{grid-column:auto!important}
 }
+
+
+/* v7 colour tweak (preview): yellow + icon tiles one shade darker */
+:root{--y:#EAB308;--cy:#FCE9A8;--y2:#FCE9A8}
+.k1{background:#FECACA;color:#B91C1C}.k2{background:#C7D2FE;color:#3730A3}.k3{background:#BBF7D0;color:#166534}.k4{background:#FBCFE8;color:#9D174D}
+.k5{background:#FDE68A;color:#92400E}.k6{background:#A5F3FC;color:#155E75}.k7{background:#DDD6FE;color:#5B21B6}.k8{background:#FED7AA;color:#9A3412}
+.ib{border-color:rgba(15,23,42,.5)}
+.qlk .ib{background:#FDE68A}
+
+/* ===== v7 student UI ===== */
+.avt img,.pf .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.top .avt{overflow:hidden;padding:0}.pf .av{overflow:hidden}
+.phb{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:20px;padding:3px 11px;font:inherit;font-size:12px;font-weight:700;margin:0 3px;cursor:pointer}
+.perf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.perf>div{background:var(--cy);border:1px solid var(--bd);border-radius:14px;padding:9px 8px;text-align:center;min-width:0}
+.perf small{display:block;font-size:11px;font-weight:700;color:var(--mut)}.perf b{display:block;font-size:22px;font-weight:900;line-height:1.2}.perf i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--mut);overflow-wrap:anywhere}
+.perf i.up{color:#15803D}.perf i.dn{color:#B91C1C}
+.sbar2 .t{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-top:9px;flex-wrap:wrap}.sbar2 .tr{position:relative;height:9px;border-radius:6px;background:#EEF0F3;margin-top:4px}
+.sbar2 .tr i{display:block;height:100%;background:#EAB308;border-radius:6px}.sbar2 .tr u{position:absolute;top:-3px;width:3px;height:15px;background:var(--ink);border-radius:2px;margin-left:-1px}
+.rvo button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:9px 9px;border-radius:10px;margin-top:6px;font:inherit;font-size:14px;background:#fff;border:1.5px solid var(--line);color:var(--ink);cursor:pointer}
+.rvo button:active{background:var(--y2)}.rvo button.k{background:var(--ok2);border-color:var(--ok);font-weight:700}.rvo button.k i{background:var(--ok);border-color:var(--ok);color:#fff}
+.rvo button.x{background:#FEE2E2;border-color:var(--no)}.rvo button.x i{background:var(--no);border-color:var(--no);color:#fff}
+details.faq{background:var(--cy);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px}details.faq summary{font-weight:800;cursor:pointer;font-size:14.5px}details.faq div{margin-top:6px;line-height:1.55}
+.ncard{width:100%;text-align:left}
+body.noscroll{overflow:hidden}
+.nrd{position:fixed;inset:0;z-index:90;background:#E5E7EB;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+.nrd .nh{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+.nrd .nh b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}.nrd .nh .tiny{color:#CBD5E1}
+.nrd .back{background:transparent;border:0;color:#fff;font-size:20px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}
+.nrd .zb{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FACC15;font-size:22px;font-weight:900;cursor:pointer}
+.nrd .nb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}
+.npg{position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden;min-height:120px}.npg canvas{display:block}
+.npg em{position:absolute;right:8px;bottom:6px;font-style:normal;font-size:11px;font-weight:800;color:#94A3B8}
+.npg .nlg{position:absolute;right:8px;top:8px;width:34px;opacity:.35;pointer-events:none}
+.nwm{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none;overflow:hidden}
+.nwm span{transform:rotate(-28deg);font-size:15px;font-weight:800;color:rgba(15,23,42,.10);white-space:nowrap}
+@media print{.nrd{display:none!important}}
+/* ===== v7 light animations – HOME page only (never on exam page). Played once when Home opens. ===== */
+@keyframes hfu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hpop{0%{opacity:0;transform:scale(.86)}70%{opacity:1;transform:scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes hpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}60%{box-shadow:0 0 0 7px rgba(220,38,38,0)}}
+@keyframes hfill{from{width:0}}
+@keyframes hflt{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes hring{0%,100%{transform:none}20%{transform:scale(1.12)}40%{transform:none}}
+#hm.an>*{animation:hfu .45s cubic-bezier(.2,.7,.3,1) both}
+#hm.an>*:nth-child(2){animation-delay:.06s}#hm.an>*:nth-child(3){animation-delay:.12s}#hm.an>*:nth-child(4){animation-delay:.18s}
+#hm.an>*:nth-child(5){animation-delay:.24s}#hm.an>*:nth-child(6){animation-delay:.3s}#hm.an>*:nth-child(7){animation-delay:.36s}
+#hm.an>*:nth-child(n+8){animation-delay:.42s}
+#hm.an .q4>*{animation:hpop .45s both}#hm.an .q4>:nth-child(1){animation-delay:.2s}#hm.an .q4>:nth-child(2){animation-delay:.27s}
+#hm.an .q4>:nth-child(3){animation-delay:.34s}#hm.an .q4>:nth-child(4){animation-delay:.41s}
+#hm .s6.an>button{animation:hpop .4s both}#hm .s6.an>button:nth-child(2){animation-delay:.05s}#hm .s6.an>button:nth-child(3){animation-delay:.1s}
+#hm .s6.an>button:nth-child(4){animation-delay:.15s}#hm .s6.an>button:nth-child(5){animation-delay:.2s}#hm .s6.an>button:nth-child(6){animation-delay:.25s}
+#hm .s6.an .pb b{animation:hfill .9s .35s ease-out both}
+#hm .lvb{animation:hpulse 1.8s ease-out infinite}
+#hm .lvt .ib{animation:hring 2.4s ease-in-out infinite}
+#hm .hb svg.bk{animation:hflt 4s ease-in-out infinite}
+#hm .q4>*,#hm .s6 button,#hm .qlk>*,#hm .btn,#hm .hb .pl button{transition:transform .12s ease}
+#hm .q4>*:active,#hm .s6 button:active,#hm .qlk>*:active,#hm .btn:active,#hm .hb .pl button:active{transform:scale(.95)}
+@media(prefers-reduced-motion:reduce){#hm,#hm *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -450,7 +509,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
          createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail,
          sendEmailVerification, updatePassword, EmailAuthProvider, reauthenticateWithCredential }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, serverTimestamp, orderBy, limit }
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, orderBy, limit }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp(firebaseConfig);
@@ -565,8 +624,8 @@ function setNav(k) {
   $('#bnp').innerHTML = `<span>${ic('profile')}</span>${USER ? 'Profile' : 'Login'}`;
 }
 function topMain() {
-  $('#topin').innerHTML = `<button class="mb" id="mnu" type="button" aria-label="Menu">${ic('menu')}</button><img src="logo.png" alt=""><div style="min-width:0"><div class="t1">${esc(NAME)}</div><div class="t2">${USER && PROFILE ? 'Hi, ' + esc(first(PROFILE.name)) : 'Mocks · Notes · PYQs'}</div></div><div class="sp"></div>
-    ${USER ? (PROFILE ? `<button class="bell" id="bel" type="button" aria-label="Notifications">${ic('bell')}<b id="bellc" class="hide"></b></button><button class="avt" type="button" id="tav" aria-label="Profile">${esc((PROFILE.name || '?')[0].toUpperCase())}</button>` : '') : '<button class="btn sm dk" id="tl" type="button">Login</button>'}`;
+  $('#topin').innerHTML = `<button class="mb" id="mnu" type="button" aria-label="Menu">${ic('menu')}</button><img src="logo-s.png" alt=""><div style="min-width:0"><div class="t1">${esc(NAME)}</div><div class="t2">${USER && PROFILE ? 'Hi, ' + esc(first(PROFILE.name)) : 'Mocks · Notes · PYQs'}</div></div><div class="sp"></div>
+    ${USER ? (PROFILE ? `<button class="bell" id="bel" type="button" aria-label="Notifications">${ic('bell')}<b id="bellc" class="hide"></b></button><button class="avt" type="button" id="tav" aria-label="Profile">${avHtml()}</button>` : '') : '<button class="btn sm dk" id="tl" type="button">Login</button>'}`;
   if ($('#tl')) $('#tl').onclick = () => go('login');
   $('#mnu').onclick = drawer; if ($('#tav')) $('#tav').onclick = () => go('profile');
   if ($('#bel')) { $('#bel').onclick = () => go('inbox'); bell(); }
@@ -607,6 +666,8 @@ async function route() {
     case 'inbox': return USER ? inboxView() : go('login');
     case 'payments': return USER ? myPayments() : go('login');
     case 'notes': return notesView();
+    case 'faq': return faqView();
+    case 'revise': return USER ? (a ? reviseRun(a, b) : reviseList()) : needLogin('#/revise');
     case 'pass': return USER ? (profile(), buyPass()) : needLogin('#/pass');
     case 'start': return USER ? instructions(a) : needLogin('#/start/' + a);
     case 'admin': return openAdmin();
@@ -620,11 +681,12 @@ async function route() {
 // ================================================================ auth state
 onAuthStateChanged(auth, async u => {
   if (REGISTERING) { USER = u; return; }
-  USER = u; PROFILE = null; BLOCKED = false; ATT = {}; UNL = {}; MYR = {}; PASS = null;
+  USER = u; PROFILE = null; BLOCKED = false; ATT = {}; UNL = {}; MYR = {}; PASS = null; OWN = null; PRV = null; PHOTO = '';
   if (u) {
     try { const s = await getDoc(doc(db, 'users', u.uid)); const d = s.exists() ? s.data() : null; OLDP = d || {}; PROFILE = d && d.name && d.mobile && d.state ? d : null; } catch (e) { PROFILE = null; }
     try { const b = await getDoc(doc(db, 'blocked', u.uid)); BLOCKED = b.exists(); } catch (e) {}
     await loadPass();
+    loadPhoto();
   }
   AUTH_READY = true;
   if (u && PROFILE && NEXT) { const n = NEXT; NEXT = null; if (location.hash === n) route(); else location.hash = n; return; }
@@ -826,6 +888,11 @@ async function inboxView() {
 // ---- 📲 phone notifications (Firebase Cloud Messaging). Works after the admin adds the key in Admin → Settings.
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {   // v7: app opened from the phone cache → a new version was downloaded in the background
+  if (!e.data || e.data.t !== 'iq-updated') return;
+  const show = () => { if (X && !X.done) return setTimeout(show, 30000); const o = sheet(`<div class="center"><div style="font-size:30px">✨</div><b>New version of ${esc(NAME)} is ready</b><div class="small mut" style="margin:4px 0 10px">Tap to update (takes 2 seconds).</div><button class="btn dk block" type="button" id="upd1">Update now</button></div>`); o.querySelector('#upd1').onclick = () => location.reload(); };
+  show();
+});
 const SWREG = ('serviceWorker' in navigator && location.protocol === 'https:')
   ? navigator.serviceWorker.register('firebase-messaging-sw.js?c=' + encodeURIComponent(btoa(JSON.stringify({ apiKey: firebaseConfig.apiKey, projectId: firebaseConfig.projectId, messagingSenderId: firebaseConfig.messagingSenderId, appId: firebaseConfig.appId })))).catch(() => null)
   : Promise.resolve(null);
@@ -897,7 +964,7 @@ pubReady.then(() => { setTimeout(() => { if (USER && PROFILE && PUB.vapidKey && 
 // settings/pindex.list = published practice mocks [{id,g,s,no,ch,c,d,m,n,a,t}]  (one read for the whole library)
 // pexams/{id}/paper/main = questions · pexams/{id}/akey/main = answers (+ explanations), readable after the first attempt
 // pattempts/{id}/u/{uid} = first attempt (Top 10) · ptries/{id}/u/{uid} = re-attempt · pstats/{uid}.m = my progress
-const PG = { gs: { n: 'General Studies', i: 'book', k: 'k5', c: 'g1' }, sci: { n: 'General Science', i: 'flask', k: 'k3', c: 'g2' }, apt: { n: 'Aptitude', i: 'calc', k: 'k2', c: 'g3' }, ca: { n: 'Current Affairs', i: 'news', k: 'k4', c: 'g4' }, mix: { n: 'Combined Mocks', i: 'target', k: 'k1', c: 'g5' } };
+const PG = { gs: { n: 'General Studies', i: 'landmark', k: 'k5', c: 'g1' }, sci: { n: 'General Science', i: 'atom', k: 'k3', c: 'g2' }, apt: { n: 'Aptitude', i: 'brain', k: 'k2', c: 'g3' }, ca: { n: 'Current Affairs', i: 'mega', k: 'k4', c: 'g4' }, mix: { n: 'Combined Mocks', i: 'trophy', k: 'k1', c: 'g5' } };
 Object.values(PG).forEach(g => { g.e = `<span class="ib ${g.k}" style="width:1.7em;height:1.7em;font-size:.85em">${ic(g.i)}</span>`; });
 const DEF_SUBJ = { gs: ['History', 'Geography', 'Polity', 'Economics', 'Art & Culture', 'EVS'], sci: ['Physics', 'Chemistry', 'Biology'], apt: ['Maths', 'Reasoning', 'Computer'], mix: ['OSSSC Full Mock', 'SSC Full Mock', 'Railway Full Mock'] };
 const SUBJ_IC = { History: ['landmark', 'k8'], Geography: ['globe', 'k3'], Polity: ['scale', 'k2'], Economics: ['coins', 'k5'], 'Art & Culture': ['palette', 'k4'], EVS: ['leaf', 'k3'], Physics: ['atom', 'k6'], Chemistry: ['flask', 'k7'], Biology: ['dna', 'k3'], Maths: ['calc', 'k7'], Reasoning: ['brain', 'k4'], Computer: ['monitor', 'k6'], 'OSSSC Full Mock': ['target', 'k1'], 'SSC Full Mock': ['target', 'k1'], 'Railway Full Mock': ['target', 'k1'] };
@@ -906,16 +973,16 @@ const subjList = g => g === 'ca' ? [] : ((PUB.psubj && PUB.psubj[g] && PUB.psubj
 const caYears = () => (PUB.cayears && PUB.cayears.length ? PUB.cayears : [2026]).map(Number).sort((a, b) => b - a);
 const subjName = (g, s) => g === 'ca' ? (MONTHS[+s.split('-')[1] - 1] || s) + ' ' + s.split('-')[0] : s;
 const subjIc = (g, s) => { const [i, k] = g === 'ca' ? ['news', 'k4'] : SUBJ_IC[s] || [PG[g].i, PG[g].k]; return `<span class="ib ${k}" style="width:1.7em;height:1.7em;font-size:.85em">${ic(i)}</span>`; };
-let PIDX = null, PSTATS = null, PCHIP = null, PIDX_AT = 0;
+let PIDX = null, PIDX_ALL = null, PSTATS = null, PCHIP = null, PIDX_AT = 0;
 async function loadPIdx(force) {
   if (PIDX && !force && Date.now() - PIDX_AT < 60000) return PIDX;   // auto refresh: new mocks appear without reloading
-  try { const s = await getDoc(doc(db, 'settings', 'pindex')); PIDX = s.exists() ? (s.data().list || []) : []; PIDX_AT = Date.now(); } catch (e) { if (!PIDX) PIDX = []; }
+  try { const s = await getDoc(doc(db, 'settings', 'pindex')); PIDX_ALL = s.exists() ? (s.data().list || []) : []; PIDX = PIDX_ALL.filter(e => !e.x); PIDX_AT = Date.now(); } catch (e) { if (!PIDX) { PIDX = []; PIDX_ALL = []; } }   // x = old set after ✂️ re-split (kept for old scores)
   return PIDX;
 }
 async function loadPStats() {
   if (!USER) return (PSTATS = {});
   if (PSTATS) return PSTATS;
-  try { const s = await getDoc(doc(db, 'pstats', USER.uid)); PSTATS = s.exists() ? (s.data().m || {}) : {}; } catch (e) { PSTATS = {}; }
+  try { const s = await getDoc(doc(db, 'pstats', USER.uid)); PSTATS = s.exists() ? (s.data().m || {}) : {}; PRV = s.exists() ? (s.data().rv || {}) : {}; } catch (e) { PSTATS = {}; PRV = PRV || {}; }
   return PSTATS;
 }
 const freeN = () => { const n = parseInt(PUB.pfree, 10); return n >= 0 ? n : 3; };   // Admin → Settings → Free mocks per subject
@@ -939,7 +1006,7 @@ async function practice(g, s) {
   if (!$('#pp')) return;
   const n = g => PIDX.filter(e => e.g === g).length;
   const recent = Object.entries(PSTATS).sort((a, b) => b[1].at - a[1].at).slice(0, 3);
-  $('#pp').innerHTML = pTabs('practice') + `<div class="grp">${Object.keys(PG).map(k => `<button type="button" class="gc ${PG[k].c}" data-g="${k}"><span>${PG[k].e}</span><b>${PG[k].n}</b><small>${k === 'ca' ? caYears()[0] + ' · month-wise' : subjList(k).join(' · ')}</small><i>${n(k)} mocks</i></button>`).join('')}</div>
+  $('#pp').innerHTML = pTabs('practice') + `<div class="grp">${Object.keys(PG).map(k => `<button type="button" class="gc ${PG[k].c}" data-g="${k}"><span class="gi ib ${PG[k].k}">${ic(PG[k].i)}</span><b>${PG[k].n}</b><small>${k === 'ca' ? caYears()[0] + ' · month-wise' : subjList(k).join(' · ')}</small><i>${n(k)} mock${n(k) === 1 ? '' : 's'}</i></button>`).join('')}</div>
     <div class="cont" style="margin-top:12px"><span class="ib k6">${ic('ticket')}</span><div style="flex:1">${passActive() ? '<b>Monthly Pass active</b> – all practice mocks are open for you ✓' : 'Every subject: <b>' + freeTxt() + '</b>.<br>Monthly Pass → <b>all practice mocks</b> + Live mocks'}</div></div>
     ${recent.length ? `<div class="sec">Recently practised</div>${recent.map(([id, r]) => { const e = PIDX.find(z => z.id === id); return e ? `<button type="button" class="subj" data-open="${esc(id)}"><div class="ic">${subjIc(e.g, e.s)}</div><div style="flex:1;text-align:left"><b>${esc(subjName(e.g, e.s))} · Mock ${e.no}</b><div class="tiny mut">${r.s}/${r.t} · ${pPct(r)}% · ${esc(agoTxt(r.at))}</div></div><div class="rt">Review ›</div></button>` : ''; }).join('')}` : ''}
     ${footHtml()}`;
@@ -1064,7 +1131,7 @@ async function pResult(id, which) {
   topBack('Practice result', null);
   shell(`<div class="wrapw fade" id="pr"><div class="card center mut">Loading your result…</div></div>`, 'tests');
   await Promise.all([loadPIdx(), loadPStats()]);
-  const e = PIDX.find(z => z.id === id); if (!e) { toast('Practice mock not found.', 'err'); return go('practice'); }
+  const e = PIDX_ALL.find(z => z.id === id); if (!e) { toast('Practice mock not found.', 'err'); return go('practice'); }
   topBack('Practice result', 'practice/' + e.g + '/' + encodeURIComponent(e.s));
   let paper, key = {}, exp = {}, att = null;
   try {
@@ -1088,7 +1155,7 @@ async function pResult(id, which) {
   };
   $('#pr').innerHTML = `<div class="pres"><div class="tiny" style="font-weight:800">${esc(subjName(e.g, e.s))} · Mock ${e.no}${which === 'r' ? ' · Re-attempt' : ''}</div><div class="big">${r.s}<small>/${r.t}</small></div>
       <div class="small">${pct}% · ${secs != null ? Math.floor(secs / 60) + ' min · ' : ''}✅ ${r.cor} ❌ ${r.wrong} ⏭ ${r.skip} · Accuracy ${r.acc}%</div></div>
-    <div class="pbtn"><button class="btn gh" type="button" id="pra">🔁 Re-attempt</button><button class="btn gh" type="button" id="prt">🏆 Top 10</button>${next ? `<button class="btn" type="button" id="prn">Next: Mock ${next.no} →</button>` : `<button class="btn" type="button" id="prb">More mocks →</button>`}</div>
+    <div class="pbtn"><button class="btn gh" type="button" id="pra">🔁 Re-attempt</button><button class="btn gh" type="button" id="prt">🏆 Top 10</button>${r.wrong ? `<button class="btn gh" type="button" onclick="location.hash='#/revise/p/${esc(id)}'">🔁 Revise ${r.wrong}</button>` : ''}${next ? `<button class="btn" type="button" id="prn">Next: Mock ${next.no} →</button>` : `<button class="btn" type="button" id="prb">More mocks →</button>`}</div>
     <div class="tabs" style="margin-top:12px">${[['all', 'All ' + paper.length], ['wrong', '❌ Wrong ' + r.wrong], ['skip', '⏭ Skipped ' + r.skip], ['right', '✅ Correct ' + r.cor]].map(([k, l]) => `<button type="button" data-f="${k}" class="${k === filt ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div id="rv" class="nocopy"></div>${wmHtml()}${footHtml()}`;
   draw();
@@ -1100,7 +1167,7 @@ async function pResult(id, which) {
 }
 async function pTop(id) {
   await Promise.all([loadPIdx(), loadPStats()]);
-  const e = PIDX.find(z => z.id === id); if (!e) return go('practice');
+  const e = PIDX_ALL.find(z => z.id === id); if (!e) return go('practice');
   topBack('🏆 Top 10', 'presult/' + id);
   shell(`<div class="wrapw fade" id="pt"><div class="card center mut">Loading…</div></div>`, 'tests');
   let T = [];
@@ -1116,13 +1183,14 @@ async function pTop(id) {
 // Results → Practice tab
 async function pResults() {
   await Promise.all([loadPIdx(), loadPStats()]);
-  const E = Object.entries(PSTATS).map(([id, r]) => ({ id, r, e: PIDX.find(z => z.id === id) })).filter(o => o.e);
+  const E = Object.entries(PSTATS).map(([id, r]) => ({ id, r, e: PIDX_ALL.find(z => z.id === id) })).filter(o => o.e);
   if (!E.length) return `<div class="empty"><div class="ic">${ic('practice')}</div><b>No practice yet</b><br><span class="small">Every subject: ${freeTxt()} – start now!</span><br><br><button class="btn" type="button" data-go="practice">Open Practice Library →</button></div>`;
   const tq = E.reduce((t, o) => t + o.e.c, 0), avg = Math.round(E.reduce((t, o) => t + pPct(o.r), 0) / E.length);
   const by = {}; E.forEach(o => { const k = o.e.g + '|' + o.e.s; (by[k] = by[k] || []).push(pPct(o.r)); });
   const subs = Object.entries(by).map(([k, v]) => { const [g, s] = k.split('|'); return { g, s, p: Math.round(v.reduce((a, b) => a + b, 0) / v.length), n: v.length }; }).sort((a, b) => b.p - a.p);
   const weak = subs.length > 1 ? subs[subs.length - 1] : null;
   return `<div class="stats"><div><b>${E.length}</b><small>Mocks done</small></div><div><b>${avg}%</b><small>Avg score</small></div><div><b>${tq}</b><small>Questions</small></div></div>
+    <button class="btn block" type="button" data-go="revise" style="margin:10px 0 4px">🔁 Revise wrong questions</button>
     ${E.length > 1 ? `<div class="gph"><b class="small">📈 Last ${Math.min(10, E.length)} practice mocks (%)</b>${lineSvg(E.slice().sort((a, b) => a.r.at - b.r.at).slice(-10).map((o, i) => ({ v: pPct(o.r), l: (o.e.s.slice(0, 4)) + o.e.no })), '#4F46E5')}</div>` : ''}
     <div class="sec">📊 Subject-wise accuracy</div>${subs.map(o => `<div class="small" style="display:flex;justify-content:space-between"><span>${subjIc(o.g, o.s)} ${esc(subjName(o.g, o.s))} <span class="tiny mut">(${o.n})</span></span><b>${o.p}%</b></div><div class="prog2" style="width:100%;margin:4px 0 10px"><i style="width:${o.p}%;background:${o.p >= 70 ? 'var(--ok)' : o.p >= 45 ? 'var(--ink)' : 'var(--no)'}"></i></div>`).join('')}
     ${weak && weak.p < 60 ? `<div class="note">💡 Weak: <b>${esc(subjName(weak.g, weak.s))}</b> – practise it next.</div>` : ''}
@@ -1160,12 +1228,14 @@ function linkOf(k) {
 }
 
 // ================================================================ HOME
+let HANIM = false;
 async function home() {
   topMain();
   shell(`<div class="wrapw fade" id="hm"><div class="card center mut">Loading tests…</div></div>`, 'home');
   try { await Promise.all([loadExams(), pubReady]); }
   catch (e) { $('#hm').innerHTML = `<div class="msg err">${esc(errText(e))}</div><button class="btn gh" style="margin-top:10px" type="button" onclick="location.reload()">↻ Retry</button>`; return; }
-  renderHome();
+  HANIM = true; $('#hm').classList.add('an'); renderHome();
+  setTimeout(() => { const h = $('#hm'); if (h) h.classList.remove('an'); }, 1400);   // play the entry animation only once (Home re-draws every 30 s)
   if (USER && PROFILE) loadNotes().then(celebrate);
 }
 function renderHome() {
@@ -1199,7 +1269,7 @@ function renderHome() {
   homeSubjects();
   $$('#hm [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-soon]').forEach(b => b.onclick = () => toast(b.dataset.soon + ' – coming soon!', 'info'));
-  $('#hnt').onclick = () => openLink('notes', 'Notes'); $('#hpy').onclick = () => openLink('pyq', 'PYQs'); $('#hbn').onclick = buyNotes;
+  $('#hnt').onclick = () => PUB.notesOn ? go('notes') : openLink('notes', 'Notes'); $('#hpy').onclick = () => openLink('pyq', 'PYQs'); $('#hbn').onclick = buyNotes;
   if ($('#hr')) $('#hr').onclick = () => go('register');
   if ($('#hs')) $('#hs').onclick = () => { const s = st(hero); if (s === 'live' || s === 'resume') { if (locked(hero) && s === 'live') return payInfo(hero.id); go('start/' + hero.id); } else go('tests'); };
 }
@@ -1209,6 +1279,7 @@ function openLink(k, label) { const u = lnk(k); if (u) window.open(u, '_blank', 
 const qTile = (k, icn, cls, label) => { const u = lnk(k); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><span class="ib ${cls}">${ic(icn)}</span>${label}</a>` : `<button type="button" data-soon="${label}"><span class="ib ${cls}">${ic(icn)}</span>${label}</button>`; };
 const qLink = (k, icn, cls, label) => { const u = lnk(k); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><span class="ib ${cls}">${ic(icn)}</span>${label}</a>` : `<button type="button" data-soon="${label}"><span class="ib ${cls}">${ic(icn)}</span>${label}</button>`; };
 function buyNotes() {
+  if (PUB.notesOn) return go('notes');
   const o = sheet(`<div style="text-align:center;font-weight:900;font-size:17px">${ic('cart')} Buy Notes</div><div class="small mut center" style="margin:2px 0 12px">Choose what you need</div>
     <button type="button" class="nl" id="bn1"><span class="ib k5">${ic('book')}</span><span><b>Single Notes</b><small>Subject-wise notes PDF</small></span><span class="ar">${ic('chev')}</span></button>
     <button type="button" class="nl" id="bn2"><span class="ib k4">${ic('combo')}</span><span><b>Combo Pack</b><small>All notes at one price</small></span><span class="ar">${ic('chev')}</span></button>`);
@@ -1222,7 +1293,8 @@ async function homeSubjects() {
   const cnt = (g, n) => (PIDX || []).filter(e => e.g === g && e.s === n), done = L => L.filter(e => PSTATS && PSTATS[e.id]).length;
   const L = S.map(([g, n]) => ({ g, n, t: cnt(g, n).length, d: done(cnt(g, n)) })).sort((a, b) => b.t - a.t).slice(0, 6);   // always 6: subjects with mocks first, others show 'Soon'
   if (!L.length) return;
-  $('#hsub').innerHTML = `<div class="sec">Your subjects <button type="button" data-go="practice">See all ›</button></div><div class="s6">${L.map(x => `<button type="button" data-ps="${x.g}|${esc(x.n)}">${subjIc(x.g, x.n)}<span>${esc(x.n)}</span><small>${x.t ? x.d + '/' + x.t : 'Soon'}</small><div class="pb"><b style="width:${x.t ? Math.round(x.d / x.t * 100) : 0}%"></b></div></button>`).join('')}</div>`;
+  $('#hsub').innerHTML = `<div class="sec">Your subjects <button type="button" data-go="practice">See all ›</button></div><div class="s6${HANIM ? ' an' : ''}">${L.map(x => `<button type="button" data-ps="${x.g}|${esc(x.n)}">${subjIc(x.g, x.n)}<span>${esc(x.n)}</span><small>${x.t ? x.d + '/' + x.t : 'Soon'}</small><div class="pb"><b style="width:${x.t ? Math.round(x.d / x.t * 100) : 0}%"></b></div></button>`).join('')}</div>`;
+  HANIM = false;
   $$('#hsub [data-ps]').forEach(b => b.onclick = () => { const [g, n] = b.dataset.ps.split('|'); go('practice/' + g + '/' + encodeURIComponent(n)); });
   $$('#hsub [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 }
@@ -1230,12 +1302,12 @@ async function homeSubjects() {
 function drawer() {
   const d = document.createElement('div'); d.className = 'drw';
   const it = (k, l, a) => `<button type="button" class="dl" data-d="${a}">${ic(k)}${l}</button>`;
-  d.innerHTML = `<div class="p">${USER && PROFILE ? `<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><span class="avt" style="width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--y);font-weight:900;display:grid;place-items:center;font-size:17px">${esc((PROFILE.name || '?')[0].toUpperCase())}</span><div><b>${esc(PROFILE.name)}</b><div class="tiny mut">${esc(PROFILE.roll || '')} · ${esc(PROFILE.state || '')}</div></div></div>
+  d.innerHTML = `<div class="p">${USER && PROFILE ? `<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><span class="avt" style="width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--y);font-weight:900;display:grid;place-items:center;font-size:17px;overflow:hidden">${avHtml()}</span><div><b>${esc(PROFILE.name)}</b><div class="tiny mut">${esc(PROFILE.roll || '')} · ${esc(PROFILE.state || '')}</div></div></div>
       <div class="card" style="padding:10px;font-size:13px">${ic('ticket')} ${passActive() ? `<b>Pass active</b><div class="tiny mut">${PASS.until == null ? 'No expiry' : 'till ' + esc(fmtD(PASS.until))}</div>` : '<b>No pass</b> · <button type="button" class="link" data-d="pass">Get Pass</button>'}</div>`
-      : `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><img src="logo.png" style="width:40px;border-radius:50%"><b>${esc(NAME)}</b></div><button class="btn dk block" type="button" data-d="login">Login / Register</button>`}
+      : `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><img src="logo-s.png" style="width:40px;border-radius:50%"><b>${esc(NAME)}</b></div><button class="btn dk block" type="button" data-d="login">Login / Register</button>`}
     ${it('live', 'Live Mocks', 'tests')}${it('practice', 'Practice Mocks', 'practice')}${it('results', 'My Results', 'results')}${it('notes', 'Notes &amp; PYQs', 'notes')}
-    ${USER ? it('receipt', 'My Payments', 'payments') + it('bell', 'Notifications', 'inbox') : ''}${isStandalone() ? '' : it('install', 'Install App', '!install')}
-    ${it('mail', 'Contact us', 'page/contact')}${it('shield', 'Terms &amp; Privacy', 'page/terms')}${USER ? it('logout', 'Logout', '!logout') : ''}</div>`;
+    ${USER ? it('refresh', 'Revise mistakes', 'revise') + it('receipt', 'My Payments', 'payments') + it('bell', 'Notifications', 'inbox') : ''}${isStandalone() ? '' : it('install', 'Install App', '!install')}
+    ${it('help', 'Help &amp; FAQ', 'faq')}${it('mail', 'Contact us', 'page/contact')}${it('shield', 'Terms &amp; Privacy', 'page/terms')}${USER ? it('logout', 'Logout', '!logout') : ''}</div>`;
   document.body.appendChild(d);
   d.onclick = e => { if (e.target === d) d.remove(); };
   d.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { d.remove(); const a = b.dataset.d;
@@ -1244,14 +1316,20 @@ function drawer() {
     go(a); });
 }
 // Notes tab
-function notesView() {
+async function notesView() {
   topMain(); $('#topin').querySelector('.t2').textContent = 'Notes & PYQs';
+  try { await pubReady; } catch (e) {}
   const row = (k, icn, cls, t, d) => `<button type="button" class="nl" data-l="${k}|${t}"><span class="ib ${cls}">${ic(icn)}</span><span><b>${t}</b><small>${d}</small></span><span class="ar">${ic('chev')}</span></button>`;
-  shell(`<div class="wrapw fade"><div class="sec" style="margin-top:4px">Notes &amp; PYQs</div>
-    ${row('tg', 'free', 'k3', 'Free Notes', 'One-liners · short notes PDF')}${row('notes', 'cart', 'k5', 'Buy Notes', 'Subject-wise premium notes')}${row('combo', 'combo', 'k4', 'Combo Pack', 'All notes at one price')}${row('pyq', 'pyq', 'k2', 'Previous Year Papers', 'OSSSC · SSC · Railway')}
+  const on = !!PUB.notesOn;
+  shell(`<div class="wrapw fade">${on ? `<div class="sec" style="margin-top:4px">📚 Notes Store <span class="tiny mut">read inside the app</span></div>
+      ${!USER ? '<div class="note" style="margin-bottom:8px">Login to read notes. Free notes open for every registered student.</div>' : ''}<div id="nst"><div class="card center mut">Loading notes…</div></div>`
+      : `<div class="card" style="margin-top:6px"><div style="display:flex;gap:10px;align-items:center"><span class="ib k5" style="width:44px;height:44px;font-size:21px">${ic('book')}</span><div><b>📚 Notes Store – coming soon</b><div class="small mut">Read notes inside the app, with Pass or buy single notes.</div></div></div></div>`}
+    <div class="sec"${on ? '' : ' style="margin-top:12px"'}>More</div>
+    ${on ? '' : row('tg', 'free', 'k3', 'Free Notes', 'One-liners · short notes PDF') + row('notes', 'cart', 'k5', 'Buy Notes', 'Subject-wise premium notes') + row('combo', 'combo', 'k4', 'Combo Pack', 'All notes at one price')}${row('pyq', 'pyq', 'k2', 'Previous Year Papers', 'OSSSC · SSC · Railway')}
     <div class="sec">Follow us</div><div class="qlk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}${qLink('yt', 'yt', 'cyt', 'YouTube')}</div></div>${footHtml()}`, 'notes');
   $$('[data-l]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.l.split('|'); openLink(k, t); });
   $$('[data-soon]').forEach(b => b.onclick = () => toast(b.dataset.soon + ' – coming soon!', 'info'));
+  if (on) notesStore();
 }
 const tileLink = (k, ic, label) => { const u = linkOf(k); return u ? `<a class="tl" href="${esc(u)}" target="_blank" rel="noopener"><span>${ic}</span>${label}</a>` : `<button class="tl" type="button" data-soon="${label}"><span>${ic}</span>${label}<em>SOON</em></button>`; };
 const maskMail = m => { const [a, b] = String(m || '').split('@'); return b ? a.slice(0, 2) + '•••••@' + b : m; };
@@ -1262,19 +1340,6 @@ function lineSvg(P, color) {
   const pts = P.map((p, i) => `${X(i)},${Y(p.v)}`).join(' ');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress graph">${grid}${n > 1 ? `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
     ${P.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="${color}"/><text x="${X(i)}" y="${Y(p.v) - 7}" text-anchor="middle" font-size="9" font-weight="700" fill="#111318">${Math.round(p.v)}</text><text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="8.5" fill="#6B7280">${esc(p.l)}</text>`).join('')}</svg>`;
-}
-// 📊 Results → Live: tests taken · best score · best rank + score graph
-async function liveProgress() {
-  const done = EXAMS.filter(x => ATT[x.id] && st(x) !== 'resume').sort((a, b) => ms(a.startAt) - ms(b.startAt));
-  if (!done.length) return '';
-  let best = null, rank = null; const P = [];
-  await Promise.all(done.filter(resOpen).slice(-12).map(async x => {
-    if (!(x.id in MYR)) { try { const s = await getDoc(doc(db, 'myresults', x.id, 'u', USER.uid)); MYR[x.id] = s.exists() ? s.data() : null; } catch (e) { MYR[x.id] = null; } }
-  }));
-  done.filter(resOpen).slice(-12).forEach((x, i) => { const m = MYR[x.id]; if (!m) return;
-    const p = x.total ? m.score / x.total * 100 : 0; if (best === null || p > best) best = p; if (rank === null || m.rank < rank) rank = m.rank; P.push({ v: p, l: 'M' + (i + 1) }); });
-  return `<div class="stats" style="margin-top:0"><div><b>${done.length}</b><small>Tests taken</small></div><div><b>${best === null ? '–' : Math.round(best) + '%'}</b><small>Best score</small></div><div><b>${rank === null ? '–' : rankTxt(rank)}</b><small>Best rank</small></div></div>
-    ${P.length ? `<div class="gph"><b class="small">📈 My score in live mocks (%)</b>${lineSvg(P, '#111318')}</div>` : ''}<div style="height:12px"></div>`;
 }
 async function homeStats() {
   const done = EXAMS.filter(x => ATT[x.id] && st(x) !== 'resume');
@@ -1458,7 +1523,7 @@ function completeView() {
 function profile() {
   topBack('My Profile', 'home'); $('#topin').innerHTML = `<div class="ttl" style="font-size:18px">My Profile</div>`;
   const pwd = isPwdUser(USER);
-  shell(`<div class="pf"><div class="av">${esc((PROFILE.name || '?')[0].toUpperCase())}</div><div style="font-weight:800;font-size:17px;margin-top:8px">${esc(PROFILE.name)}</div>
+  shell(`<div class="pf"><div class="av" id="pfav">${avHtml()}</div><div style="margin-top:6px"><button type="button" class="phb" id="phc">📷 ${PHOTO ? 'Change photo' : 'Add photo'}</button>${PHOTO ? '<button type="button" class="phb" id="phr">Remove</button>' : ''}</div><div style="font-weight:800;font-size:17px;margin-top:8px">${esc(PROFILE.name)}</div>
       <div class="small" style="color:#BFC3CC">${esc(PROFILE.state)} · +91 ${esc(PROFILE.mobile)}</div>${PROFILE.roll ? `<div style="margin-top:6px"><span class="chip" style="background:var(--y);color:var(--ink);font-weight:900">${ic('ticket')} Roll No. ${esc(PROFILE.roll)}</span></div>` : '<div class="tiny" style="color:#BFC3CC;margin-top:4px">🎫 Roll number will be given in a few minutes</div>'}<div class="tiny" style="color:#BFC3CC">${esc(USER.email || '')}${pwd ? (USER.emailVerified ? ' · ✓ verified' : ' · not verified') : ''}</div></div>
     <div class="wrapw fade">
       ${pwd && !USER.emailVerified ? `<div class="banner v"><b>📧 Verify your Gmail (optional)</b><br><span class="small">We sent a link to <b>${esc(maskMail(USER.email))}</b>. Tapping it once helps you reset your password if you forget it. Tests work without it.</span>
@@ -1468,10 +1533,12 @@ function profile() {
         <button type="button" data-go="edit">${ic('profile')}Edit profile<span class="ar">›</span></button>
         ${pwd ? `<button type="button" data-go="password">${ic('key')}Change password<span class="ar">›</span></button>` : ''}
         <button type="button" data-go="results">${ic('results')}My results<span class="ar">›</span></button>
+        <button type="button" data-go="revise">${ic('refresh')}Revise mistakes<span class="ar">›</span></button>
         <button type="button" data-go="inbox">${ic('bell')}Notifications<span class="ar">›</span></button>
         ${isStandalone() ? '' : `<button type="button" id="pin">${ic('install')}Install IQ FOR U app<span class="ar">›</span></button>`}
         <button type="button" id="pmy">${ic('receipt')}My payments<span class="ar">›</span></button>
         ${IG ? `<a href="${esc(IG)}" target="_blank" rel="noopener">${ic('ig', 'cig')}Follow on Instagram<span class="ar">›</span></a>` : ''}
+        <button type="button" data-go="faq">${ic('help')}Help &amp; FAQ<span class="ar">›</span></button>
         <button type="button" data-go="page/contact">${ic('mail')}Contact us<span class="ar">›</span></button>
       </div>
       <div class="tiny mut" style="font-weight:800;margin:4px 4px 6px">ABOUT</div>
@@ -1481,10 +1548,11 @@ function profile() {
         <button type="button" data-go="page/privacy">${ic('lock')}Privacy Policy<span class="ar">›</span></button>
       </div>
       <button class="btn red block" id="lo" type="button">Logout</button>
-      <div class="center tiny" style="margin-top:14px;color:#A0A4AC">v6.2 · <a href="#/admin">Admin login</a></div>
+      <div class="center tiny" style="margin-top:14px;color:#A0A4AC">v7.0 · <a href="#/admin">Admin login</a></div>
     </div>`, 'profile');
   $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $('#pmy').onclick = () => go('payments'); if ($('#pbuy')) $('#pbuy').onclick = () => buyPass();
+  $('#phc').onclick = pickPhoto; if ($('#phr')) $('#phr').onclick = removePhoto;
   if ($('#pfree')) $('#pfree').onclick = freeTab;
   if ($('#pin')) $('#pin').onclick = installApp;
   if ($('#vr')) {
@@ -1881,18 +1949,31 @@ function printSheets(pages) {
 }
 async function shareScore(x) {
   const R = RS.R, M = RS.M, c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
-  g.fillStyle = '#FFE51F'; g.fillRect(0, 0, 1080, 1350);
-  g.fillStyle = '#111318'; g.fillRect(60, 380, 960, 700);
-  const logo = new Image(); logo.src = 'logo.png'; await new Promise(r => { logo.onload = r; logo.onerror = r; });
-  try { g.drawImage(logo, 390, 60, 300, 300); } catch (e) {}
-  g.textAlign = 'center'; g.fillStyle = '#FFE51F'; g.font = '900 54px Inter, sans-serif'; g.fillText('MY SCORE', 540, 470);
-  g.fillStyle = '#fff'; g.font = '900 170px Inter, sans-serif'; g.fillText(String(M.score), 540, 660);
-  g.fillStyle = '#BFC3CC'; g.font = '600 44px Inter, sans-serif'; g.fillText('out of ' + R.total, 540, 725);
-  g.fillStyle = '#FFE51F'; g.font = '900 86px Inter, sans-serif'; g.fillText('Rank ' + rankTxt(M.rank, R) + (showN(R) ? ' / ' + R.n : ''), 540, 860);
-  g.fillStyle = '#fff'; g.font = '700 42px Inter, sans-serif'; g.fillText('Accuracy ' + M.acc + '%', 540, 940);
-  g.fillStyle = '#BFC3CC'; g.font = '600 36px Inter, sans-serif'; g.fillText(x.title.length > 44 ? x.title.slice(0, 43) + '…' : x.title, 540, 1020);
-  g.fillStyle = '#111318'; g.font = '900 50px Inter, sans-serif'; g.fillText(NAME + ' · ' + TAG, 540, 1170);
-  g.font = '700 40px Inter, sans-serif'; g.fillText((IG_HANDLE ? '@' + IG_HANDLE + ' · ' : '') + location.host, 540, 1240);
+  const img = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+  const [logo, ph] = await Promise.all([img('logo.png'), PHOTO ? img(PHOTO) : null]);
+  const rr = (x0, y0, w, h, r) => { g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, r); g.arcTo(x0 + w, y0 + h, x0, y0 + h, r); g.arcTo(x0, y0 + h, x0, y0, r); g.arcTo(x0, y0, x0 + w, y0, r); g.closePath(); };
+  const fit = (t, max, font) => { g.font = font; if (g.measureText(t).width <= max) return t; while (t.length > 3 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = '#0F172A'; g.fillRect(0, 0, 1080, 300);
+  if (logo) { g.save(); g.beginPath(); g.arc(150, 150, 85, 0, Math.PI * 2); g.clip(); g.drawImage(logo, 65, 65, 170, 170); g.restore(); }
+  g.textAlign = 'left'; g.fillStyle = '#FACC15'; g.font = '900 72px Inter, sans-serif'; g.fillText(NAME, 270, 150);
+  g.fillStyle = '#FFFFFF'; g.font = '700 38px Inter, sans-serif'; g.fillText('Mocks for All Competitive Exams', 272, 205);
+  // student
+  const cx = 540, cy = 395; g.fillStyle = '#FACC15'; g.beginPath(); g.arc(cx, cy, 118, 0, Math.PI * 2); g.fill();
+  if (ph) { g.save(); g.beginPath(); g.arc(cx, cy, 108, 0, Math.PI * 2); g.clip(); g.drawImage(ph, cx - 108, cy - 108, 216, 216); g.restore(); }
+  else { g.fillStyle = '#0F172A'; g.beginPath(); g.arc(cx, cy, 108, 0, Math.PI * 2); g.fill(); g.fillStyle = '#FACC15'; g.font = '900 110px Inter, sans-serif'; g.textAlign = 'center'; g.fillText((PROFILE.name || '?')[0].toUpperCase(), cx, cy + 38); }
+  g.textAlign = 'center'; g.fillStyle = '#0F172A'; g.fillText(fit(PROFILE.name || '', 900, '900 58px Inter, sans-serif'), 540, 585);
+  g.fillStyle = '#64748B'; g.font = '700 34px Inter, sans-serif'; g.fillText((PROFILE.roll ? 'Roll No. ' + PROFILE.roll + ' · ' : '') + (PROFILE.state || ''), 540, 635);
+  // score card
+  g.fillStyle = '#FCE9A8'; rr(70, 680, 940, 470, 36); g.fill(); g.lineWidth = 4; g.strokeStyle = '#0F172A'; g.stroke();
+  g.fillStyle = '#0F172A'; g.fillText(fit(x.title, 860, '800 38px Inter, sans-serif'), 540, 745);
+  g.font = '900 150px Inter, sans-serif'; g.fillText(String(M.score), 540, 905);
+  g.fillStyle = '#475569'; g.font = '700 38px Inter, sans-serif'; g.fillText('marks out of ' + R.total, 540, 960);
+  const box = (bx, label, val) => { g.fillStyle = '#FFFFFF'; rr(bx, 1000, 280, 120, 22); g.fill(); g.lineWidth = 3; g.strokeStyle = '#0F172A'; g.stroke();
+    g.fillStyle = '#0F172A'; g.font = '900 50px Inter, sans-serif'; g.fillText(val, bx + 140, 1060); g.fillStyle = '#64748B'; g.font = '700 26px Inter, sans-serif'; g.fillText(label, bx + 140, 1100); };
+  box(110, 'RANK', rankTxt(M.rank, R)); box(400, 'ACCURACY', M.acc + '%'); box(690, 'TIME', M.mins != null ? M.mins + ' min' : '–');
+  g.fillStyle = '#0F172A'; g.font = '900 44px Inter, sans-serif'; g.fillText('Write FREE mocks at ' + location.host, 540, 1235);
+  g.fillStyle = '#B45309'; g.font = '800 36px Inter, sans-serif'; g.fillText(IG_HANDLE ? '📷 @' + IG_HANDLE : NAME, 540, 1295);
   c.toBlob(async b => {
     const f = new File([b], 'my-score.png', { type: 'image/png' });
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'My score', text: `I scored ${M.score}/${R.total} (Rank ${rankTxt(M.rank, R)}) in ${x.title} on ${NAME}! ${location.origin + location.pathname}` }); return; } } catch (e) { if (e.name === 'AbortError') return; }
@@ -1900,14 +1981,295 @@ async function shareScore(x) {
   }, 'image/png');
 }
 
+
+// ================================================================ v7 · 🖼 PROFILE PHOTO (small JPEG in Firestore, only the student + admin see it)
+let PHOTO = '';
+const phKey = () => 'iq_ph_' + (USER ? USER.uid : '');
+const avHtml = (cls) => PHOTO ? `<img src="${esc(PHOTO)}" alt="" class="${cls || ''}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : esc(((PROFILE && PROFILE.name) || '?')[0].toUpperCase());
+async function loadPhoto() {
+  if (!USER) { PHOTO = ''; return; }
+  PHOTO = lsGetS(phKey()) || '';
+  let done = false; try { done = sessionStorage.getItem('iq_phs_' + USER.uid) === '1'; } catch (e) {}
+  if (done) return;
+  try { const s = await getDoc(doc(db, 'photos', USER.uid)), d = s.exists() ? s.data().d || '' : '';
+    try { sessionStorage.setItem('iq_phs_' + USER.uid, '1'); } catch (e) {}
+    if (d !== PHOTO) { PHOTO = d; if (d) lsSetS(phKey(), d); else try { localStorage.removeItem(phKey()); } catch (e) {} if ($('#tav')) $('#tav').innerHTML = avHtml(); if ($('#pfav')) $('#pfav').innerHTML = avHtml(); }
+  } catch (e) {}
+}
+function pickPhoto() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) return toast('Please choose a photo (JPG / PNG).', 'err');
+    if (f.size > 15 * 1048576) return toast('This photo is too big. Choose another one.', 'err');
+    const w = sheet('<div class="center" style="padding:14px"><b>⏳ Saving your photo…</b></div>');
+    try {
+      const url = URL.createObjectURL(f), img = new Image(); img.src = url; await img.decode();
+      const S = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 320;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - S) / 2, (img.naturalHeight - S) / 2, S, S, 0, 0, 320, 320); URL.revokeObjectURL(url);
+      let d = c.toDataURL('image/jpeg', 0.82); if (d.length > 150000) d = c.toDataURL('image/jpeg', 0.6);   // always far below 500 KB (≈ 30–60 KB)
+      await setDoc(doc(db, 'photos', USER.uid), { d, at: serverTimestamp() });
+      PHOTO = d; lsSetS(phKey(), d); w.remove(); toast('Profile photo saved ✓', 'ok'); profile();
+    } catch (e) { w.remove(); toast(errText(e), 'err'); }
+  };
+  inp.click();
+}
+async function removePhoto() {
+  if (!await confirmBox('<h3 style="margin:0">Remove your photo?</h3>', 'Remove')) return;
+  try { await deleteDoc(doc(db, 'photos', USER.uid)); PHOTO = ''; try { localStorage.removeItem(phKey()); } catch (e) {} toast('Photo removed', 'ok'); profile(); } catch (e) { toast(errText(e), 'err'); }
+}
+
+// ================================================================ v7 · ❓ HELP & FAQ
+const FAQ = [
+  ['How do I register?', 'Tap <b>Login → Register</b>. Enter your name, mobile, state, Gmail and a password (or use Google). Tick “I agree” and press Register. It is free.'],
+  ['What is a Live Mock?', 'A test on a fixed date and time, written by everyone together. After the result time you get your <b>score, rank, merit list and response sheet</b>.'],
+  ['What is Practice?', 'Subject-wise mocks you can write any time. In every subject the first mocks are <b>FREE</b>. With a Pass, all practice mocks open.'],
+  ['What does the Monthly Pass give?', 'All <b>practice mocks</b>, all <b>🎟 PASS live mocks</b> and all <b>paid notes</b> in the Notes tab – for the days of your plan. Profile → Get Pass.'],
+  ['How do I pay? Is it safe?', 'Payment is by <b>Razorpay</b> – UPI, cards or net banking. We never see your card or UPI PIN. After paying, the pass opens at once (or within 10 minutes).'],
+  ['Money was taken but the pass is not active', 'Do not pay again. Wait 10 minutes – the server checks with Razorpay automatically. Still not active? Profile → Contact us with the <b>Payment ID</b>.'],
+  ['When does my result come?', 'At the result date &amp; time shown on the test card. You get a 🔔 notification when it is out.'],
+  ['How is the rank decided?', 'Higher <b>score</b> first. Same score → higher <b>accuracy</b>. Same accuracy → <b>less time</b> taken.'],
+  ['My internet went off during the test', 'Your answers are saved on your phone and on our server every few minutes. Open the app again and tap <b>Resume</b> – the timer keeps running.'],
+  ['How do I revise my mistakes?', 'Results → <b>🔁 Revise wrong questions</b>. Answer them again; tap “I learnt it” to remove a question from the list.'],
+  ['How do I read notes?', 'Open the <b>📚 Notes</b> tab. Free notes open for every logged-in student. Paid notes open with a Pass, or buy only that notes PDF. Notes open inside the app (no download).'],
+  ['I forgot my password', 'Login → <b>Forgot password?</b> → enter your Gmail. A reset link comes to your Gmail (check Spam too).'],
+  ['How do I get notifications?', 'Tap the 🔔 bell → <b>Turn on phone alerts</b>. You get new mock, 30-minute reminder, LIVE and result alerts.'],
+  ['Can I hide my name in the merit list?', 'Yes. Profile → Edit profile → <b>Hide my name</b>. You will show as “IQ Student 🔒”.']
+];
+function faqView() {
+  topBack('Help & FAQ', 'home');
+  shell(`<div class="wrapw fade"><div class="sec" style="margin-top:4px">❓ Help &amp; FAQ</div>
+    ${FAQ.map(([q, a], i) => `<details class="faq"${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><div class="small">${a}</div></details>`).join('')}
+    <div class="card center small" style="margin-top:12px">Still need help? <button class="link" type="button" onclick="location.hash='#/page/contact'">Contact us ›</button></div></div>${footHtml()}`, 'profile');
+}
+
+// ================================================================ v7 · 📈 MY PERFORMANCE (live mocks) – average, improvement, sections vs class, topper gap
+const RCACHE = {};
+async function myResult(x) {
+  if (!(x.id in MYR)) { try { const s = await getDoc(doc(db, 'myresults', x.id, 'u', USER.uid)); MYR[x.id] = s.exists() ? s.data() : null; } catch (e) { MYR[x.id] = null; } }
+  if (!(x.id in RCACHE)) { try { const r = await getDoc(doc(db, 'results', x.id)); RCACHE[x.id] = r.exists() ? r.data() : null; } catch (e) { RCACHE[x.id] = null; } }
+  return { m: MYR[x.id], r: RCACHE[x.id] };
+}
+async function liveProgress() {
+  const done = EXAMS.filter(x => ATT[x.id] && st(x) !== 'resume').sort((a, b) => ms(a.startAt) - ms(b.startAt));
+  if (!done.length) return '';
+  const open = done.filter(resOpen).slice(-12), rows = [];
+  await Promise.all(open.map(async x => { const o = await myResult(x); if (o.m && o.r) rows.push(Object.assign({ x }, o)); }));
+  rows.sort((a, b) => ms(a.x.startAt) - ms(b.x.startAt));
+  const pc = o => o.r.total ? Math.max(0, o.m.score / o.r.total * 100) : 0, R1 = v => Math.round(v);
+  if (!rows.length) return `<div class="stats" style="margin-top:0"><div><b>${done.length}</b><small>Tests taken</small></div><div><b>–</b><small>Avg score</small></div><div><b>–</b><small>Best rank</small></div></div><div style="height:12px"></div>`;
+  const avg = rows.reduce((t, o) => t + pc(o), 0) / rows.length, acc = rows.reduce((t, o) => t + (o.m.acc || 0), 0) / rows.length;
+  const best = Math.max(...rows.map(pc)), rank = Math.min(...rows.map(o => o.m.rank || 999)), last = rows[rows.length - 1], prev = rows[rows.length - 2];
+  const d = prev ? R1(pc(last) - pc(prev)) : null, gap = Math.max(0, Math.round((last.r.high - last.m.score) * 100) / 100);
+  const S = {}; rows.forEach(o => Object.entries(o.m.secs || {}).forEach(([k, v]) => { const s = S[k] = S[k] || { me: 0, cl: 0, t: 0, tc: 0 }; s.me += v.score; s.t += v.total; if (o.r.secAvg && k in o.r.secAvg) { s.cl += o.r.secAvg[k]; s.tc += v.total; } }));
+  const secs = Object.entries(S).filter(([, s]) => s.t > 0);
+  const P = rows.map((o, i) => ({ v: pc(o), l: 'M' + (i + 1) }));
+  return `<div class="sec" style="margin-top:0">📈 My performance <span class="tiny mut">live mocks</span></div>
+    <div class="stats" style="margin-top:0"><div><b>${done.length}</b><small>Tests taken</small></div><div><b>${R1(avg)}%</b><small>Avg score</small></div><div><b>${R1(acc)}%</b><small>Avg accuracy</small></div></div>
+    <div class="perf"><div><small>Last mock</small><b>${R1(pc(last))}%</b>${d === null ? '<i>first result</i>' : `<i class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲ +' : '▼ '}${d}% vs previous</i>`}</div>
+      <div><small>Best</small><b>${R1(best)}%</b><i>best rank ${rankTxt(rank)}</i></div>
+      <div><small>Topper gap</small><b>${gap}</b><i>${gap ? 'marks behind topper (' + last.r.high + ')' : 'you are the topper 🏆'}</i></div></div>
+    ${P.length > 1 ? `<div class="gph"><b class="small">My score in live mocks (%)</b>${lineSvg(P, '#0F172A')}</div>` : ''}
+    ${secs.length ? `<div class="card" style="margin-top:10px"><b class="small">📚 Section-wise: me vs class average</b>${secs.map(([k, s]) => { const me = R1(s.me / s.t * 100), cl = s.tc ? R1(s.cl / s.tc * 100) : null;
+      return `<div class="sbar2"><div class="t"><b>${esc(k)}</b><span>Me <b>${me}%</b>${cl !== null ? ` · Class ${cl}%` : ''}${cl !== null ? (me >= cl ? ' <span style="color:var(--ok)">▲</span>' : ' <span style="color:var(--no)">▼</span>') : ''}</span></div><div class="tr"><i style="width:${Math.max(0, Math.min(100, me))}%"></i>${cl !== null ? `<u style="left:${Math.max(0, Math.min(100, cl))}%"></u>` : ''}</div></div>`; }).join('')}
+      <div class="tiny mut">Bar = your %, black line = class average.${secs.some(([, s]) => !s.tc) ? ' Class average shows for results calculated after this update.' : ''}</div></div>` : ''}
+    <button class="btn block" type="button" style="margin-top:10px" onclick="location.hash='#/revise'">🔁 Revise wrong questions</button><div style="height:12px"></div>`;
+}
+
+// ================================================================ v7 · 🔁 REVISE WRONG QUESTIONS (live + practice)
+let PRV = null;   // { 'l:examId' | 'p:pid': [qids learnt] } saved in pstats/{uid}.rv
+async function loadRV() { if (PRV) return PRV; await loadPStats(); return PRV || (PRV = {}); }
+async function reviseList() {
+  topBack('🔁 Revise mistakes', 'results');
+  shell(`<div class="wrapw fade" id="rvl"><div class="card center mut">Finding your wrong answers…</div></div>`, 'results');
+  try { if (!EXAMS.length) await loadExams(); await Promise.all([loadPIdx(), loadPStats(), pubReady]); await loadRV(); } catch (e) {}
+  const L = [];
+  const lives = EXAMS.filter(x => ATT[x.id] && resOpen(x)).sort((a, b) => ms(b.startAt) - ms(a.startAt)).slice(0, 15);
+  await Promise.all(lives.map(async x => { const { m } = await myResult(x); if (m && m.wrong) L.push({ k: 'l:' + x.id, t: x.title, sub: '🔴 Live mock · ' + fmtD(x.startAt), w: m.wrong, at: ms(x.startAt) }); }));
+  Object.entries(PSTATS || {}).forEach(([id, r]) => { const e = (PIDX_ALL || []).find(z => z.id === id); if (e && r.wrong) L.push({ k: 'p:' + id, t: subjName(e.g, e.s) + ' · Mock ' + e.no, sub: '📚 Practice' + (e.x ? ' · old set' : '') + ' · ' + agoTxt(r.at), w: r.wrong, at: r.at }); });
+  L.forEach(o => { o.done = Math.min(o.w, (PRV[o.k] || []).length); });
+  L.sort((a, b) => (b.w - b.done > 0) - (a.w - a.done > 0) || b.at - a.at);
+  const left = L.reduce((t, o) => t + Math.max(0, o.w - o.done), 0);
+  if (!$('#rvl')) return;
+  $('#rvl').innerHTML = `<div class="pres" style="margin-bottom:10px"><div class="tiny" style="font-weight:800">MISTAKES TO REVISE</div><div class="big">${left}</div><div class="small">Answer them again. Tap <b>“I learnt it”</b> to remove a question.</div></div>
+    ${L.map(o => `<button type="button" class="subj" data-rk="${esc(o.k)}"><div class="ic"><span class="ib ${o.k[0] === 'l' ? 'k1' : 'k2'}" style="width:1.7em;height:1.7em;font-size:.85em">${ic(o.k[0] === 'l' ? 'live' : 'practice')}</span></div><div style="flex:1;text-align:left;min-width:0"><b>${esc(o.t)}</b><div class="tiny mut">${esc(o.sub)}</div></div><div class="rt">${o.w - o.done > 0 ? `<b style="color:var(--no)">${o.w - o.done}</b> left` : '✓ done'}</div></button>`).join('') || `<div class="empty"><div class="ic">${ic('check')}</div><b>No mistakes to revise</b><br><span class="small">Write a mock – your wrong answers will come here.</span></div>`}${footHtml()}`;
+  $$('[data-rk]').forEach(b => b.onclick = () => go('revise/' + b.dataset.rk.replace(':', '/')));
+}
+async function reviseRun(kind, id) {
+  topBack('🔁 Revise', 'revise');
+  shell(`<div class="wrapw fade" id="rvr"><div class="card center mut">Loading questions…</div></div>`, 'results');
+  await loadRV(); const K = kind + ':' + id;
+  let qs = [], key = {}, my = {}, exp = {}, title = '';
+  try {
+    if (kind === 'l') {
+      if (!EXAMS.length) await loadExams(); const x = EXAMS.find(e => e.id === id); if (!x) return go('revise'); title = x.title;
+      const { m, r } = await myResult(x); if (!m || !r) return go('revise');
+      qs = await getPaper(id); key = r.key || {}; my = m.answers || {}; const can = r.cancelled || [];
+      qs = qs.filter(q => !can.includes(q.id));
+    } else {
+      await Promise.all([loadPIdx(), loadPStats()]); const e = (PIDX_ALL || []).find(z => z.id === id); if (!e) return go('revise'); title = subjName(e.g, e.s) + ' · Mock ' + e.no;
+      qs = PAPER['p:' + id] || ((await getDoc(doc(db, 'pexams', id, 'paper', 'main'))).data() || {}).questions || []; PAPER['p:' + id] = qs;
+      let a = null; if ((PSTATS[id] || {}).tries) { const t = await getDoc(doc(db, 'ptries', id, 'u', USER.uid)); a = t.exists() && t.data().submitted ? t.data() : null; }
+      if (!a) { const t = await getDoc(doc(db, 'pattempts', id, 'u', USER.uid)); a = t.exists() ? t.data() : null; }
+      my = (a && a.answers) || {}; const k = await getDoc(doc(db, 'pexams', id, 'akey', 'main')); if (k.exists()) { key = k.data().ans || {}; exp = k.data().exp || {}; }
+    }
+  } catch (er) { if ($('#rvr')) $('#rvr').innerHTML = `<div class="msg err">${esc(errText(er))}</div>`; return; }
+  const learnt = new Set(PRV[K] || []), W = qs.filter(q => my[q.id] && key[q.id] && my[q.id] !== key[q.id] && !learnt.has(q.id));
+  let i = 0, got = 0, again = 0;
+  const save = async () => { PRV[K] = [...learnt]; try { await setDoc(doc(db, 'pstats', USER.uid), { rv: { [K]: PRV[K] } }, { merge: true }); } catch (e) {} };
+  const draw = () => {
+    if (!$('#rvr')) return;
+    if (i >= W.length) { $('#rvr').innerHTML = `<div class="pres"><div class="big">${W.length ? '🎉' : '✓'}</div><div style="font-weight:900;font-size:18px">${W.length ? 'Revision done!' : 'Nothing to revise here'}</div><div class="small">${W.length ? `Correct now: <b>${got}</b> · learnt: <b>${learnt.size}</b> · still to practise: <b>${again}</b>` : 'All mistakes of this mock are learnt.'}</div></div>
+      <div class="pbtn"><button class="btn gh" type="button" onclick="location.hash='#/revise'">‹ All mistakes</button>${again ? '<button class="btn" type="button" id="rag">🔁 Again</button>' : ''}</div>${footHtml()}`;
+      if ($('#rag')) $('#rag').onclick = () => reviseRun(kind, id); return; }
+    const q = W[i];
+    $('#rvr').innerHTML = `<div class="small" style="display:flex;justify-content:space-between;margin-bottom:6px"><b>${esc(title)}</b><span class="mut">${i + 1} / ${W.length}</span></div>
+      <div class="prog2" style="width:100%;margin-bottom:10px"><i style="width:${Math.round(i / W.length * 100)}%"></i></div>
+      <div class="rvq nocopy" style="position:relative"><div class="tiny mut">${esc(q.sec || '')} · your earlier answer was <b style="color:var(--no)">${esc(my[q.id])}</b></div><b>${esc(q.q)}</b>
+        <div class="rvo" id="ro">${q.o.map((t, j) => `<button type="button" data-o="${'ABCD'[j]}"><i>${'ABCD'[j]}</i>${esc(t)}</button>`).join('')}</div><div id="rx"></div></div>${wmHtml()}`;
+    $$('#ro [data-o]').forEach(b => b.onclick = () => {
+      const a = b.dataset.o, k = key[q.id], ok = a === k; if (ok) got++;
+      $$('#ro [data-o]').forEach(z => { z.disabled = true; if (z.dataset.o === k) z.classList.add('k'); else if (z === b) z.classList.add('x'); });
+      $('#rx').innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}" style="margin-top:8px">${ok ? '✓ Correct!' : '✗ Not yet – correct answer is <b>' + k + '</b>'}</div>${exp[q.id] ? `<div class="exp">💡 ${esc(exp[q.id])}</div>` : ''}
+        <div class="pbtn" style="margin-top:8px"><button class="btn gh" type="button" id="rnx">${ok ? 'Skip' : 'Practise again later'} ›</button><button class="btn dk" type="button" id="rlt">✓ I learnt it</button></div>`;
+      $('#rnx').onclick = () => { again++; i++; draw(); window.scrollTo(0, 0); };
+      $('#rlt').onclick = async () => { learnt.add(q.id); i++; draw(); window.scrollTo(0, 0); await save(); };
+    });
+  };
+  draw();
+}
+
+// ================================================================ v7 · 📚 NSTORE STORE (PDF in app, no download, watermark)
+let NSTORE = null, NSTORE_AT = 0, OWN = null;
+async function loadNotesList(force) {
+  if (NSTORE && !force && Date.now() - NSTORE_AT < 5 * 60000) return NSTORE;
+  try { NSTORE = (await getDocs(query(collection(db, 'notes'), where('published', '==', true)))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.sub || '').localeCompare(b.sub || '') || (a.title || '').localeCompare(b.title || '')); NSTORE_AT = Date.now(); }
+  catch (e) { NSTORE = NSTORE || []; }
+  return NSTORE;
+}
+async function loadOwn(force) {
+  if (!USER) return (OWN = {});
+  if (OWN && !force) return OWN;
+  try { const s = await getDoc(doc(db, 'nown', USER.uid)); OWN = s.exists() ? s.data() : {}; } catch (e) { OWN = {}; }
+  return OWN;
+}
+const noteOpen = n => n.free || passActive() || !!(OWN && OWN[n.id]);
+let STOR = null;
+async function storage() {
+  if (STOR) return STOR;
+  const m = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js');
+  STOR = { m, s: PUB.bucket ? m.getStorage(app, PUB.bucket) : m.getStorage(app) }; return STOR;
+}
+function pdfLib() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); };
+    sc.onerror = () => no(new Error('Could not load the PDF reader – check internet.')); document.head.appendChild(sc); });
+}
+// the PDF bytes: phone cache first (opens instantly the 2nd time), else Firebase Storage
+async function noteBytes(n, onMsg) {
+  const ck = location.origin + '/__note/' + n.id + '?v=' + (n.v || 0);
+  try { const c = await caches.open('iq-notes'), r = await c.match(ck); if (r) return new Uint8Array(await r.arrayBuffer()); } catch (e) {}
+  onMsg && onMsg(`Downloading notes (${((n.size || 0) / 1048576).toFixed(1)} MB) – first time only…`);
+  const { m, s } = await storage(), buf = await m.getBytes(m.ref(s, n.path), 60 * 1048576);
+  try { const c = await caches.open('iq-notes'); (await c.keys()).forEach(k => { if (k.url.includes('/__note/' + n.id + '?')) c.delete(k); }); await c.put(ck, new Response(buf, { headers: { 'Content-Type': 'application/pdf' } })); } catch (e) {}
+  return new Uint8Array(buf);
+}
+async function openNote(n) {
+  $$('.nrd').forEach(o => o.remove());
+  const who = PROFILE ? PROFILE.name + (PROFILE.roll ? ' · ' + PROFILE.roll : '') : (USER && USER.email) || NAME;
+  const o = document.createElement('div'); o.className = 'nrd';
+  o.innerHTML = `<div class="nh"><button type="button" class="back" id="nrx" aria-label="Close">${ic('back')}</button><div style="min-width:0;flex:1"><b>${esc(n.title)}</b><div class="tiny" id="npg">Opening…</div></div>
+      <button type="button" class="zb" id="nzo" aria-label="Zoom out">−</button><button type="button" class="zb" id="nzi" aria-label="Zoom in">+</button></div>
+    <div class="nb nocopy" id="nbd"><div class="card center mut" id="nld" style="margin:30px auto;max-width:420px">Opening notes…</div></div>`;
+  document.body.appendChild(o); document.body.classList.add('noscroll');
+  o.addEventListener('contextmenu', e => e.preventDefault());
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; o.remove(); document.body.classList.remove('noscroll'); window.removeEventListener('popstate', onPop); };
+  const onPop = () => close();
+  try { history.pushState({ nrd: 1 }, '', location.hash); } catch (e) {}
+  window.addEventListener('popstate', onPop);
+  o.querySelector('#nrx').onclick = () => { try { if (history.state && history.state.nrd) history.back(); else close(); } catch (e) { close(); } };
+  const say = t => { const el = o.querySelector('#nld'); if (el) el.innerHTML = esc(t); };
+  let pdf;
+  try { const [lib, bytes] = await Promise.all([pdfLib(), noteBytes(n, say)]); if (closed) return; say('Preparing pages…'); pdf = await lib.getDocument({ data: bytes }).promise; }
+  catch (e) {
+    const c = String((e && (e.code || e.message)) || e);
+    say(/unauthorized|permission|403/i.test(c) ? 'These notes are locked for you. Get the Pass or buy these notes.' : /retry-limit|network|Failed to fetch|CORS/i.test(c) ? 'Could not download – check your internet and try again.' : 'Could not open the notes: ' + c);
+    return;
+  }
+  const N = pdf.numPages, body = o.querySelector('#nbd'), LS = 'iq_np_' + n.id, pgs = () => Array.from(body.querySelectorAll('.npg')); let zoom = 1;
+  body.innerHTML = Array.from({ length: N }, (_, i) => `<div class="npg" data-p="${i + 1}"><canvas></canvas><div class="nwm">${Array.from({ length: 6 }, () => `<span>${esc(who)}</span>`).join('')}</div><img src="logo-s.png" alt="" class="nlg"><em>${i + 1}</em></div>`).join('');
+  const done = new Set(), drawing = new Set();
+  const render = async el => {
+    const p = +el.dataset.p; if (done.has(p + ':' + zoom) || drawing.has(p)) return; drawing.add(p);
+    try { const pg = await pdf.getPage(p), w = body.clientWidth - 16, vp0 = pg.getViewport({ scale: 1 }), sc = Math.min(3, (w * zoom) / vp0.width), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const vp = pg.getViewport({ scale: sc * dpr }), cv = el.querySelector('canvas'); cv.width = vp.width; cv.height = vp.height; cv.style.width = vp.width / dpr + 'px'; cv.style.height = vp.height / dpr + 'px';
+      el.style.width = vp.width / dpr + 'px'; await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; done.add(p + ':' + zoom); }
+    catch (e) {} drawing.delete(p);
+  };
+  // page size placeholders (so scrolling to the last page works before drawing)
+  try { const p1 = await pdf.getPage(1), v1 = p1.getViewport({ scale: 1 }), w = body.clientWidth - 16; pgs().forEach(el => { el.style.width = w + 'px'; el.style.height = (w * v1.height / v1.width) + 'px'; }); } catch (e) {}
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.style.height = ''; render(e.target); } }), { root: body, rootMargin: '600px 0px' });
+  pgs().forEach(el => io.observe(el));
+  let t0 = 0; const cur = () => { const els = pgs(), top = body.scrollTop + 80; let p = 1; els.forEach(el => { if (el.offsetTop <= top) p = +el.dataset.p; }); return p; };
+  const upd = () => { const p = cur(); o.querySelector('#npg').textContent = `Page ${p} / ${N} · ${Math.round(zoom * 100)}%`; clearTimeout(t0); t0 = setTimeout(() => lsSetS(LS, String(p)), 400); };
+  body.addEventListener('scroll', upd, { passive: true }); upd();
+  const last = +lsGetS(LS) || 1;
+  if (last > 1) { const el = body.querySelector(`[data-p="${last}"]`); if (el) { body.scrollTop = el.offsetTop - 8; toast('Continuing from page ' + last, 'info'); } }
+  const setZoom = z => { const p = cur(), vh = body.clientHeight; zoom = Math.max(1, Math.min(2.5, Math.round(z * 4) / 4));
+    pgs().forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom > -vh && r.top < vh * 2) render(el); });
+    setTimeout(() => { const el = body.querySelector(`[data-p="${p}"]`); if (el) body.scrollTop = el.offsetTop - 8; upd(); }, 350); };
+  o.querySelector('#nzi').onclick = () => setZoom(zoom + 0.25); o.querySelector('#nzo').onclick = () => setZoom(zoom - 0.25);
+}
+function noteBuy(n) {
+  if (!USER) return needLogin('#/notes');
+  if (!payOn()) return sheet(`<h3 style="margin:0 0 6px">🔒 ${esc(n.title)}</h3><p class="small">Online payment is coming soon. Meanwhile read the <b>FREE notes</b>.</p><button class="btn gh block" type="button" onclick="this.closest('.ov').remove()">OK</button>`);
+  const o = sheet(`<div class="center"><div style="font-size:30px">📚</div><h3 style="margin:4px 0 2px">${esc(n.title)}</h3><div class="small mut">${esc(n.sub || '')}${n.pages ? ' · ' + n.pages + ' pages' : ''}</div></div>
+    <button type="button" class="plan best" id="nbp"><span><b>🎟 Get the Pass</b><small>ALL notes + all practice mocks + PASS live mocks</small></span><i>BEST VALUE</i><em>from ₹${Math.min(...plans().map(p => p.price))}</em></button>
+    <button type="button" class="plan" id="nb1" data-plan="note"><span><b>Buy only these notes</b><small>Read any time in the app · no expiry</small></span><em>₹${n.price}</em></button>
+    <div class="tiny mut center" style="margin-top:8px">🔒 Secure payment by Razorpay · UPI · Cards · Net banking${String(PUB.rzpKey).startsWith('rzp_test_') ? '<br><b style="color:var(--or)">TEST MODE – no real money</b>' : ''}<br>Notes open inside the app only (no download). By paying you agree to the <a href="#/page/terms">Terms</a> &amp; <a href="#/page/refund">Refund policy</a>.</div>`);
+  o.querySelector('#nbp').onclick = () => { o.remove(); buyPass('Pass opens every paid note.'); };
+  o.querySelector('#nb1').onclick = async () => {
+    const btn = o.querySelector('#nb1'); if (btn.disabled) return; if (BLOCKED) return toast('Your account is blocked.', 'err');
+    btn.disabled = true; const t0 = btn.innerHTML; btn.innerHTML = '<span><b>⏳ Opening payment…</b></span>';
+    let od; try { [od] = await Promise.all([payApi({ a: 'order', plan: 'note:' + n.id }), rzpLib()]); } catch (e) { btn.disabled = false; btn.innerHTML = t0; return toast(e.message, 'err'); }
+    const rz = new window.Razorpay({ key: od.key, order_id: od.order, amount: od.amount, currency: 'INR', name: NAME, description: od.plan, image: new URL('logo.png', location.href).href,
+      prefill: { name: od.name, email: od.email, contact: od.mobile ? '+91' + od.mobile : '' }, theme: { color: '#0F172A' },
+      modal: { ondismiss: () => { btn.disabled = false; btn.innerHTML = t0; toast('Payment cancelled – no money taken.', 'info'); } },
+      handler: async r => {
+        $$('.ov').forEach(z => z.remove());
+        const w = sheet('<div class="center" style="padding:16px"><div style="font-size:34px">⏳</div><b>Confirming your payment…</b><div class="small mut">Please don\'t close this page.</div></div>');
+        try { await payApi({ a: 'verify', order: r.razorpay_order_id, pid: r.razorpay_payment_id, sig: r.razorpay_signature }); w.remove(); OWN = Object.assign(OWN || {}, { [n.id]: Date.now() }); loadOwn(true).catch(() => {});
+          const s2 = sheet(`<div class="center"><div style="font-size:44px">🎉</div><h3 style="margin:4px 0">Notes unlocked!</h3><p class="small">${esc(n.title)} is yours. Read it any time in the 📚 Notes tab.</p><button class="btn dk block" type="button" id="nrd1">📖 Read now</button></div>`);
+          s2.querySelector('#nrd1').onclick = () => { s2.remove(); openNote(n); }; if (location.hash === '#/notes') notesView(); }
+        catch (e) { w.remove(); sheet(`<h3 style="margin:0 0 6px">💳 Payment received</h3><p class="small">${esc(e.message)}</p><div class="note">Don't pay again. If the notes do not open in <b>10 minutes</b>, contact us with this Payment ID:<br><b>${esc(r.razorpay_payment_id)}</b></div><button class="btn gh block" type="button" style="margin-top:10px" onclick="this.closest('.ov').remove()">OK</button>`); }
+      } });
+    rz.on('payment.failed', f => toast('Payment failed: ' + ((f.error && f.error.description) || 'try again') + ' – no money taken.', 'err'));
+    rz.open();
+  };
+}
+let NSUB = 'All';
+async function notesStore() {
+  const box = $('#nst'); if (!box) return;
+  await Promise.all([loadNotesList(), loadOwn()]);
+  if (!$('#nst')) return;
+  const subs = ['All', ...new Set(NSTORE.map(n => n.sub || 'Other'))], L = NSTORE.filter(n => NSUB === 'All' || (n.sub || 'Other') === NSUB);
+  box.innerHTML = `${subs.length > 2 ? `<div class="chips" style="margin:2px 0 10px">${subs.map(s => `<button type="button" data-ns="${esc(s)}" class="${s === NSUB ? 'on' : ''}">${esc(s)}</button>`).join('')}</div>` : ''}
+    ${L.map(n => { const open = noteOpen(n); return `<button type="button" class="nl ncard" data-nid="${esc(n.id)}"><span class="ib ${n.free ? 'k3' : 'k5'}">${ic(open ? 'book' : 'lock')}</span><span style="min-width:0"><b>${esc(n.title)}</b><small>${esc(n.sub || '')}${n.pages ? ' · ' + n.pages + ' pages' : ''} · ${((n.size || 0) / 1048576).toFixed(1)} MB</small></span>
+      <span class="ar">${n.free ? '<span class="chip c-free">FREE</span>' : open ? `<span class="chip c-free">${OWN && OWN[n.id] ? '✓ Yours' : '🎟 Pass'}</span>` : `<span class="chip c-pass">₹${n.price}</span>`}</span></button>`; }).join('') || '<div class="card center mut">No notes here yet.</div>'}`;
+  $$('[data-ns]').forEach(b => b.onclick = () => { NSUB = b.dataset.ns; notesStore(); });
+  $$('[data-nid]').forEach(b => b.onclick = () => { const n = NSTORE.find(z => z.id === b.dataset.nid); if (!USER) return needLogin('#/notes'); if (noteOpen(n)) openNote(n); else noteBuy(n); });
+}
+
 // ================================================================ ADMIN (loaded only when opened)
 async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=61');
+    const m = await import('./admin.js?v=70');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
-      rsHtml, printSheets, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
+      rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }
 }
 </script>
