@@ -964,7 +964,7 @@ async function allStudents(per0) {
   try { L = (await getDocs(collection(db, 'users'))).docs.map(d => ({ uid: d.id, ...d.data() })); }
   catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   try { const n = await assignRolls(L); if (n) toast(`🎫 Roll numbers updated for ${n} student(s)`, 'ok'); } catch (e) {}
-  let F = L, st = 'All', per = per0 || 'all', sort = 'new';
+  let F = L, st = 'All', per = per0 || 'all', sort = 'new', PG = null, pf = 'all';   // v7.1: PG = { uid: progress status } after 📈 Load
   const states = ['All', ...[...new Set(L.map(u => u.state || '—'))].sort()];
   const jt = u => u.createdAt ? fmtJ(u.createdAt) : '—';
   const t0 = dayStart().getTime(), w0 = t0 - 6 * 86400000;
@@ -972,12 +972,13 @@ async function allStudents(per0) {
   const draw = () => {
     const q = ($('#fq') ? $('#fq').value : '').trim().toLowerCase();
     F = L.filter(u => (st === 'All' || (u.state || '—') === st) && (per === 'all' || ms(u.createdAt) >= (per === 'today' ? t0 : w0))
-      && (!q || [u.name, u.mobile, u.email, u.state, u.roll].some(v => String(v || '').toLowerCase().includes(q))));
+      && (!q || [u.name, u.mobile, u.email, u.state, u.roll].some(v => String(v || '').toLowerCase().includes(q)))
+      && (pf === 'all' || !PG || (PG[u.uid] && PG[u.uid].k) === pf));
     // newest first (students who joined before the joined-time update have no time → at the end)
     F.sort(sort === 'name' ? (a, b) => String(a.name || '').localeCompare(String(b.name || '')) : (a, b) => ms(b.createdAt) - ms(a.createdAt) || ms(b.updatedAt) - ms(a.updatedAt));
     const LIM = draw.lim || 200;
-    $('#tb').innerHTML = F.slice(0, LIM).map((u, i) => `<tr data-u="${esc(u.uid)}" style="cursor:pointer"><td>${i + 1}</td><td style="white-space:nowrap">${esc(u.roll || '—')}</td><td><b>${esc(u.name || '')}</b>${u.hideName ? ' 🔒' : ''}</td><td>${esc(u.state || u.district || '')}</td><td>${esc(u.mobile || '')}</td><td>${esc(u.email || '')}</td><td style="white-space:nowrap">${esc(jt(u))}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">No students.</td></tr>';
-    if (F.length > LIM) $('#tb').insertAdjacentHTML('beforeend', `<tr><td colspan="7" class="center"><button class="btn gh sm" id="more" type="button">Show ${Math.min(200, F.length - LIM)} more (${F.length - LIM} left)</button></td></tr>`);
+    $('#tb').innerHTML = F.slice(0, LIM).map((u, i) => `<tr data-u="${esc(u.uid)}" style="cursor:pointer"><td>${i + 1}</td><td style="white-space:nowrap">${esc(u.roll || '—')}</td><td><b>${esc(u.name || '')}</b>${u.hideName ? ' 🔒' : ''}</td><td>${esc(u.state || u.district || '')}</td><td>${esc(u.mobile || '')}</td><td>${esc(u.email || '')}</td><td style="white-space:nowrap">${esc(jt(u))}</td><td title="${PG && PG[u.uid] ? esc(PG[u.uid].why) : ''}">${PG && PG[u.uid] ? pBadge(PG[u.uid].k) : '<span class="mut">·</span>'}</td></tr>`).join('') || '<tr><td colspan="8" class="mut">No students.</td></tr>';
+    if (F.length > LIM) $('#tb').insertAdjacentHTML('beforeend', `<tr><td colspan="8" class="center"><button class="btn gh sm" id="more" type="button">Show ${Math.min(200, F.length - LIM)} more (${F.length - LIM} left)</button></td></tr>`);
     if ($('#more')) $('#more').onclick = () => { draw.lim = LIM + 200; draw(); };
     $('#fc').textContent = `${F.length} of ${L.length} students`;
     $$('[data-u]').forEach(r => r.onclick = () => student(r.dataset.u));
@@ -987,13 +988,25 @@ async function allStudents(per0) {
       <div class="g3" style="margin-top:8px"><select class="inp" id="fs">${states.map(s => `<option>${esc(s)}</option>`).join('')}</select>
         <select class="inp" id="fp"><option value="all">Joined: any time</option><option value="today" ${per === 'today' ? 'selected' : ''}>Joined today</option><option value="week" ${per === 'week' ? 'selected' : ''}>Last 7 days</option></select>
         <select class="inp" id="fo"><option value="new">Newest first</option><option value="name">Name A–Z</option></select></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn dk sm" id="lpg" type="button">📈 Load progress status</button>
+        <select class="inp" id="fpg" style="flex:1;min-width:170px;display:none"><option value="all">Progress: all</option>${Object.entries(PST).map(([k, p]) => `<option value="${k}">${p[0]} ${p[1]}</option>`).join('')}</select>
+        <span class="tiny mut" id="pgn" style="flex-basis:100%">Checks each student's last 6 live mocks + practice mocks (about ${L.length.toLocaleString('en-IN')} + attempts reads). 🟢 Improving · 🟡 Steady · 🔴 Needs attention · ⚪ Inactive 14+ days · 🆕 New</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><b id="fc" class="small" style="flex:1"></b>
       <button class="btn gh sm" id="xl" type="button">⬇ Excel (CSV)</button><button class="btn dk sm" id="pr" type="button">🖨 Print / PDF</button></div>
       <div class="tiny mut" style="margin-top:6px">🔒 This list has mobile numbers &amp; Gmails – keep the Excel / PDF private. Tap a student to Give Pass / Reset / Block. “—” = joined before join-time was recorded.</div></div>
-    <div class="tbl"><table><tr><th>#</th><th>Roll No.</th><th>Name</th><th>State</th><th>Mobile</th><th>Gmail</th><th>Joined</th></tr><tbody id="tb"></tbody></table></div>`);
+    <div class="tbl"><table><tr><th>#</th><th>Roll No.</th><th>Name</th><th>State</th><th>Mobile</th><th>Gmail</th><th>Joined</th><th>📈 Status</th></tr><tbody id="tb"></tbody></table></div>`);
+  $('#lpg').onclick = async () => {
+    const b = $('#lpg'); b.disabled = true; b.textContent = 'Checking…';
+    try { PG = await loadAllProgress(L); const c = {}; Object.values(PG).forEach(r => c[r.k] = (c[r.k] || 0) + 1);
+      b.textContent = '🔄 Refresh status'; $('#fpg').style.display = ''; $('#fpg').innerHTML = `<option value="all">Progress: all</option>${Object.entries(PST).map(([k, p]) => `<option value="${k}">${p[0]} ${p[1]} (${c[k] || 0})</option>`).join('')}`; $('#fpg').value = pf;
+      $('#pgn').innerHTML = Object.entries(PST).map(([k, p]) => `${p[0]} ${p[1]}: <b>${c[k] || 0}</b>`).join(' · ') + ' — tap a student for the full 📈 Progress.'; draw(); }
+    catch (e) { toast(errText(e), 'err'); b.textContent = '📈 Load progress status'; }
+    b.disabled = false;
+  };
+  $('#fpg').onchange = e => { pf = e.target.value; draw.lim = 200; draw(); };
   $('#fq').oninput = () => { draw.lim = 200; draw(); }; $('#fs').onchange = e => { st = e.target.value; draw(); }; $('#fp').onchange = e => { per = e.target.value; draw(); }; $('#fo').onchange = e => { sort = e.target.value; draw(); };
   draw();
-  $('#xl').onclick = () => csv('IQFORU_students.csv', [['#', 'Roll No.', 'Name', 'State', 'Mobile', 'Gmail', 'Joined', 'Updated']].concat(F.map((u, i) => [i + 1, u.roll || '', u.name || '', u.state || u.district || '', u.mobile || '', u.email || '', jt(u), u.updatedAt ? fmtJ(u.updatedAt) : ''])));
+  $('#xl').onclick = () => csv('IQFORU_students.csv', [['#', 'Roll No.', 'Name', 'State', 'Mobile', 'Gmail', 'Joined', 'Updated', 'Progress', 'Progress detail']].concat(F.map((u, i) => [i + 1, u.roll || '', u.name || '', u.state || u.district || '', u.mobile || '', u.email || '', jt(u), u.updatedAt ? fmtJ(u.updatedAt) : '', PG && PG[u.uid] ? PST[PG[u.uid].k][1] : '', PG && PG[u.uid] ? PG[u.uid].why : ''])));
   $('#pr').onclick = () => {
     const P = document.getElementById('print');
     P.innerHTML = `<div class="ph"><img src="logo.png" alt=""><div><div style="font-weight:900;font-size:18px">IQ FOR U</div><div style="color:#666">Registered students${st !== 'All' ? ' · ' + esc(st) : ''}${per !== 'all' ? ' · ' + (per === 'today' ? 'joined today' : 'last 7 days') : ''}</div></div><div class="tag">${F.length} STUDENTS</div></div>
@@ -1033,6 +1046,7 @@ async function student(uid) {
     blocked = (await getDoc(doc(db, 'blocked', uid))).exists();
     const ps = await getDoc(doc(db, 'passes', uid)); pass = ps.exists() ? ps.data() : null;
     try { const ph = await getDoc(doc(db, 'photos', uid)); u._ph = ph.exists() ? ph.data().d : ''; } catch (e) {}
+    try { const p = await getDoc(doc(db, 'pstats', uid)); u._ps = p.exists() ? p.data() : null; } catch (e) { u._ps = null; }
     await Promise.all(EX.filter(x => Date.now() >= ms(x.startAt)).map(async x => {
       const a = await getDoc(doc(db, 'attempts', x.id, 'u', uid)); if (!a.exists()) return;
       const r = await getDoc(doc(db, 'myresults', x.id, 'u', uid));
@@ -1047,11 +1061,13 @@ async function student(uid) {
       ${u._ph ? '<button class="btn red sm" id="rph" type="button" style="margin-top:8px">🖼 Remove profile photo</button>' : ''}</div>
     <div class="card" style="${passOn(pass) ? 'border:1.5px solid var(--ink);background:var(--y2)' : ''}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>🎟 Monthly Pass</b><div class="small">${passTxt(pass)}</div>${pass && pass.note ? `<div class="tiny mut">Note: ${esc(pass.note)}</div>` : ''}</div>
       <button class="btn dk sm" id="gp" type="button">🎁 ${passOn(pass) ? 'Extend pass' : 'Give Pass'}</button>${pass ? '<button class="btn red sm" id="rp" type="button">Remove pass</button>' : ''}</div></div>
+    ${progressCard(u, rows, u._ps)}
     <div class="tbl"><table><tr><th>Mock</th><th>Status</th><th class="n">Score</th><th class="n">Rank</th><th></th></tr>
       ${rows.map(o => `<tr><td>${esc(o.x.title)}</td><td>${o.a.submitted ? 'Submitted' : 'Not submitted'}</td><td class="n">${o.r ? o.r.score : '–'}</td><td class="n">${o.r ? '#' + o.r.rank : '–'}</td><td><button class="btn red sm" type="button" data-rs="${esc(o.x.id)}">Reset</button></td></tr>`).join('') || '<tr><td colspan="5" class="mut">No attempts.</td></tr>'}</table></div>
     <button class="btn ${blocked ? 'dk' : 'red'} block" id="bl" type="button" style="margin-top:12px">${blocked ? '✅ Unblock student' : '⛔ Block student'}</button>`);
   $$('[data-rs]').forEach(b => b.onclick = async () => { if (!await C.confirmBox('<h3 style="margin:0">Reset this attempt?</h3><p class="small">The student can write this mock again.</p>', 'Reset')) return; try { await resetAttempt(b.dataset.rs, uid); toast('Reset ✓', 'ok'); replace(() => student(uid)); } catch (e) { toast(errText(e), 'err'); } });
   $('#gp').onclick = () => givePass(uid, u, pass);
+  if ($('#pmsg')) $('#pmsg').onclick = () => progMsg(uid, u, u._pk);
   if ($('#rph')) $('#rph').onclick = async () => { if (!await C.confirmBox('<h3 style="margin:0">Remove this photo?</h3><p class="small">Use it for a wrong / unsuitable photo. The student can upload another one.</p>', 'Remove')) return;
     try { await deleteDoc(doc(db, 'photos', uid)); toast('Photo removed', 'ok'); replace(() => student(uid)); } catch (e) { toast(errText(e), 'err'); } };
   $('#hn').onchange = async e => { try { await updateDoc(doc(db, 'users', uid), { hideName: e.target.checked }); toast(e.target.checked ? 'Name hidden ✓ – applies from the next Calculate' : 'Name visible ✓', 'ok'); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
@@ -1061,6 +1077,91 @@ async function student(uid) {
     try { if (blocked) await deleteDoc(doc(db, 'blocked', uid)); else { if (!await C.confirmBox(`<h3 style="margin:0">Block ${esc(u.name)}?</h3><p class="small">They cannot start any new test.</p>`, 'Block')) return; await setDoc(doc(db, 'blocked', uid), { at: serverTimestamp(), name: u.name || '' }); }
       toast(blocked ? 'Unblocked ✓' : 'Blocked ✓', 'ok'); replace(() => student(uid)); } catch (e) { toast(errText(e), 'err'); }
   };
+}
+
+// ================================================================ v7.1 · 📈 Student progress (admin)
+// status from the score % list (oldest → newest): last few mocks vs the few before them
+const PST = { up: ['🟢', 'Improving', '#15803D', '#DCFCE7'], st: ['🟡', 'Steady', '#A16207', '#FEF9C3'], dn: ['🔴', 'Needs attention', '#B91C1C', '#FEE2E2'], in: ['⚪', 'Inactive', '#4B5563', '#F3F4F6'], nw: ['🆕', 'New', '#1D4ED8', '#DBEAFE'] };
+const avgOf = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+function progStatus(L, P, last) {   // L: live mock %, P: practice %, last: last active (ms)
+  if (!L.length && !P.length) return { k: last && Date.now() - last > 14 * 86400000 ? 'in' : 'nw', why: 'No mock written yet' };
+  if (last && Date.now() - last > 14 * 86400000) return { k: 'in', why: `No test for ${Math.floor((Date.now() - last) / 86400000)} days` };
+  const live = L.length >= 2 || !P.length, S = live ? L : P, w = live ? 'live mocks' : 'practice mocks';
+  if (S.length < 2) return S[0] < 35 ? { k: 'dn', why: `Only 1 ${w.slice(0, -1)} · ${Math.round(S[0])}%` } : { k: 'nw', why: `Only 1 ${w.slice(0, -1)} · ${Math.round(S[0])}%` };
+  const c = Math.min(3, Math.ceil(S.length / 2)), now = avgOf(S.slice(-c)), before = avgOf(S.slice(Math.max(0, S.length - 2 * c), S.length - c)), d = Math.round(now - before);
+  const why = `Last ${c} ${w}: ${Math.round(now)}% · before: ${Math.round(before)}% (${d >= 0 ? '+' : ''}${d})`;
+  return { k: now < 35 || d <= -5 ? 'dn' : d >= 5 ? 'up' : 'st', why, now, d };
+}
+const pBadge = (k, big) => { const p = PST[k] || PST.nw; return `<span style="display:inline-block;white-space:nowrap;border-radius:99px;padding:${big ? '4px 12px' : '2px 8px'};font-weight:800;font-size:${big ? 14 : 11.5}px;color:${p[2]};background:${p[3]};border:1px solid ${p[2]}33">${p[0]} ${p[1]}</span>`; };
+const xTot = x => x.total || (x.count || 0) * (x.mark || 1);
+function lineSvg(P) {   // P: [{ v: my %, c: class avg % | null, l: label }]
+  const W = 640, H = 170, l = 34, r = 12, t = 18, b = 30, n = P.length, X = i => l + (n === 1 ? (W - l - r) / 2 : i * (W - l - r) / (n - 1)), Y = v => t + (100 - Math.max(0, Math.min(100, v))) * (H - t - b) / 100;
+  const C = P.filter(p => p.c != null);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Score trend">
+    ${[0, 50, 100].map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E7E8EC"/><text x="${l - 5}" y="${Y(v) + 3}" text-anchor="end" font-size="10" fill="#6B7280">${v}%</text>`).join('')}
+    ${C.length > 1 ? `<polyline points="${P.map((p, i) => p.c != null ? X(i) + ',' + Y(p.c) : '').filter(Boolean).join(' ')}" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 4"/>` : ''}
+    ${n > 1 ? `<polyline points="${P.map((p, i) => X(i) + ',' + Y(p.v)).join(' ')}" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
+    ${P.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="#0F172A"/><text x="${X(i)}" y="${Y(p.v) - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">${Math.round(p.v)}%</text><text x="${X(i)}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#6B7280">${esc(p.l)}</text>`).join('')}</svg>`;
+}
+// rows: [{ x, a, r }] from student(); ps: pstats doc data
+function progressCard(u, rows, ps) {
+  const live = rows.filter(o => o.r && xTot(o.x)).sort((p, q) => ms(p.x.startAt) - ms(q.x.startAt))
+    .map(o => ({ t: o.x.title, at: ms(o.x.startAt), p: o.r.score / xTot(o.x) * 100, c: o.x.ravg != null ? o.x.ravg / xTot(o.x) * 100 : null, rank: o.r.rank, secs: o.r.secs || {}, acc: o.r.acc || 0 }));
+  const M = (ps && ps.m) || {}, prac = Object.values(M).filter(v => v && v.t).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const P = prac.map(v => v.s / v.t * 100);
+  const last = Math.max(0, ...rows.map(o => ms(o.a.savedAt) || 0), ...prac.map(v => v.at || 0), ms(u.lastAt) || 0);
+  const S = progStatus(live.map(v => v.p), P, last);
+  u._pk = S.k;
+  // subject-wise accuracy (live sections + practice subjects)
+  const sub = {};
+  const add = (k, c, w) => { if (!k) return; const s = sub[k] = sub[k] || { c: 0, w: 0 }; s.c += c || 0; s.w += w || 0; };
+  live.forEach(v => Object.entries(v.secs).forEach(([k, s]) => add(k, s.c, s.w)));
+  prac.forEach(v => add(v.sub, v.cor, v.wrong));
+  const SB = Object.entries(sub).filter(([, s]) => s.c + s.w > 0).map(([k, s]) => ({ k, a: Math.round(s.c / (s.c + s.w) * 100), n: s.c + s.w })).sort((a, b) => b.a - a.a);
+  const weak = SB.length > 1 ? SB[SB.length - 1] : null, strong = SB.length > 1 ? SB[0] : null;
+  const rv = Object.values((ps && ps.rv) || {}).reduce((t, a) => t + (a ? a.length : 0), 0);
+  const best = live.length ? Math.round(Math.max(...live.map(v => v.p))) : null;
+  const ago = last ? Math.floor((Date.now() - last) / 86400000) : null;
+  const tr = live.slice(-10).map((v, i, A) => ({ v: v.p, c: v.c, l: 'M' + (live.length - A.length + i + 1) }));
+  const ptr = prac.slice(-10).map((v, i, A) => ({ v: v.s / v.t * 100, c: null, l: 'P' + (prac.length - A.length + i + 1) }));
+  return `<div class="card" id="prog"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px;flex:1">📈 Progress</b>${pBadge(S.k, 1)}</div>
+    <div class="tiny mut" style="margin-top:4px">${esc(S.why)}</div>
+    <div class="ast" style="margin-top:10px"><div><b>${live.length}</b><small>Live mocks</small></div><div><b>${live.length ? Math.round(avgOf(live.map(v => v.p))) + '%' : '–'}</b><small>Avg score</small></div><div><b>${best != null ? best + '%' : '–'}</b><small>Best score</small></div></div>
+    <div class="ast" style="margin-top:8px"><div><b>${prac.length}</b><small>Practice mocks</small></div><div><b>${prac.length ? Math.round(avgOf(prac.map(v => v.acc || 0))) + '%' : '–'}</b><small>Practice accuracy</small></div><div><b style="font-size:${ago == null ? 22 : 17}px">${ago == null ? '–' : ago === 0 ? 'Today' : ago + 'd ago'}</b><small>Last active</small></div></div>
+    ${tr.length ? `<div style="margin-top:12px"><b class="small">Live mock score % (last ${tr.length})</b> <span class="tiny mut">— black: student · <span style="color:#D97706">dashed: class average</span></span>${lineSvg(tr)}</div>` : ''}
+    ${ptr.length > 1 ? `<div style="margin-top:6px"><b class="small">Practice score % (last ${ptr.length})</b>${lineSvg(ptr)}</div>` : ''}
+    ${SB.length ? `<div style="margin-top:10px"><b class="small">Subject-wise accuracy</b>${SB.map(s => `<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><div class="small" style="width:120px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.k)}</div>
+      <div style="flex:1;height:12px;background:#F1F2F4;border-radius:99px;overflow:hidden"><div style="height:100%;width:${s.a}%;background:${s.a < 50 ? '#F87171' : s.a < 70 ? '#FBBF24' : '#4ADE80'}"></div></div><b class="small" style="width:42px;text-align:right">${s.a}%</b><span class="tiny mut" style="width:46px">${s.n} Q</span></div>`).join('')}</div>` : ''}
+    ${weak || strong || prac.length ? `<div class="note" style="margin-top:10px;line-height:1.7">${strong ? `💪 Strong: <b>${esc(strong.k)}</b> (${strong.a}%)<br>` : ''}${weak ? `⚠️ Weak: <b>${esc(weak.k)}</b> (${weak.a}%)<br>` : ''}🔁 Practice re-attempts: <b>${prac.reduce((t, v) => t + (v.tries || 0), 0)}</b> · ✅ Wrong questions revised: <b>${rv}</b></div>` : ''}
+    <button class="btn dk sm" id="pmsg" type="button" style="margin-top:10px">💬 Send a message to this student</button></div>`;
+}
+function progMsg(uid, u, k) {
+  const f = (u.name || '').split(' ')[0];
+  const T = { dn: `Hi ${f}, your last mock scores went down a little. Don't worry – revise your wrong questions and write one practice mock daily. You can do it! 💪`,
+    in: `Hi ${f}, we miss you on IQ FOR U! New mocks are waiting – write one today and keep your preparation going. 💪`,
+    up: `Super ${f}! 🎉 Your scores are improving. Keep the same practice – all the best!`, st: `Hi ${f}, good going! Push a little more – one extra practice mock daily will raise your score. 💪`, nw: `Hi ${f}, welcome to IQ FOR U! Start with a free practice mock today. 💪` };
+  const o = C.sheet(`<h3 style="margin:0 0 4px">💬 Message to ${esc(u.name || '')}</h3><div class="tiny mut">Goes to the student's 🔔 inbox (and phone notification if ON).</div>
+    <label class="l" for="pm1">Title</label><input class="inp" id="pm1" maxlength="60" value="${esc(k === 'up' ? '🎉 Great progress!' : '📈 Your progress')}">
+    <label class="l" for="pm2">Message</label><textarea class="inp" id="pm2" rows="4" maxlength="400">${esc(T[k] || T.st)}</textarea>
+    <button class="btn dk block" id="pm3" type="button" style="margin-top:12px">Send</button>`);
+  o.querySelector('#pm3').onclick = async () => {
+    const t = o.querySelector('#pm1').value.trim(), b = o.querySelector('#pm2').value.trim(); if (!t || !b) return;
+    o.querySelector('#pm3').disabled = true;
+    try { await personal(uid, { kind: 'msg', title: t.slice(0, 60), body: b.slice(0, 400), link: '#/results' }); o.remove(); toast('Message sent ✓', 'ok'); }
+    catch (e) { o.querySelector('#pm3').disabled = false; toast(errText(e), 'err'); }
+  };
+}
+// all-students list: one read per student (pstats) + last 6 calculated live mocks
+async function loadAllProgress(L) {
+  if (!EX.length) { try { await loadEx(); } catch (e) {} }
+  const done = EX.filter(x => x.calcAt && xTot(x)).sort((a, b) => ms(b.startAt) - ms(a.startAt)).slice(0, 6).reverse();
+  const live = {}, prac = {}, last = {};
+  const [pss, ...mrs] = await Promise.all([getDocs(collection(db, 'pstats')), ...done.map(x => getDocs(collection(db, 'myresults', x.id, 'u')))]);
+  pss.docs.forEach(d => { const m = d.data().m || {}, v = Object.values(m).filter(r => r && r.t).sort((a, b) => (a.at || 0) - (b.at || 0)); prac[d.id] = v.map(r => r.s / r.t * 100); last[d.id] = Math.max(0, ...v.map(r => r.at || 0)); });
+  mrs.forEach((s, i) => { const x = done[i]; s.docs.forEach(d => { (live[d.id] = live[d.id] || []).push(d.data().score / xTot(x) * 100); last[d.id] = Math.max(last[d.id] || 0, ms(x.startAt)); }); });
+  const R = {};
+  L.forEach(u => { const lt = Math.max(last[u.uid] || 0, ms(u.lastAt) || 0); R[u.uid] = progStatus(live[u.uid] || [], prac[u.uid] || [], lt || (ms(u.createdAt) || 0)); });
+  return R;
 }
 
 // ------------------------------------------------------------------ 🎟 Monthly Pass (admin gives; Razorpay later)
