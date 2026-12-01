@@ -246,7 +246,7 @@ async function dash() {
       <button class="tl" type="button" data-a="reports"><span>🚩</span>Reports</button>
       <button class="tl" type="button" data-a="notify"><span>🔔</span>Notify</button>
       <button class="tl" type="button" data-a="notice"><span>📢</span>Notice</button>
-      <button class="tl" type="button" data-a="payments"><span>💳</span>Payments</button>
+      <button class="tl" type="button" data-a="payments"><span>💳</span>Payments<em id="pyc" class="hide">0</em></button>
       <button class="tl" type="button" data-a="team"><span>🧑‍🤝‍🧑</span>Team</button>
       <button class="tl" type="button" data-a="settings"><span>⚙️</span>Settings</button>
     </div>
@@ -259,6 +259,7 @@ async function dash() {
   getCountFromServer(query(collection(db, 'pexams'), where('published', '==', false))).then(c => { const n = c.data().count, el = $('#pdc'); if (el && n) { el.textContent = n + ' draft'; el.classList.remove('hide'); } }).catch(() => {});
   $$('[data-a]').forEach(b => b.onclick = () => ({ new: () => editMock(null), practice: () => practiceAdmin(), team: teamView, students, passes: passesView, feedback: () => pick('feedback'), analysis: () => pick('analysis'),
     reports: () => pick('reports'), notice, notify: notifyView, payments, settings, rtab: () => resultsTab(), drafts: draftsView, notes: notesAdmin, rep: () => repView() })[b.dataset.a]());
+  payReview().then(L => { const el = $('#pyc'); if (el && L.length) { el.textContent = '⚠️ ' + L.length; el.classList.remove('hide'); } }).catch(() => {});
   Promise.all([getCountFromServer(query(collection(db, 'pexams'), where('published', '==', false))).catch(() => null)]).then(([c]) => { const n = (c ? c.data().count : 0) + EX.filter(x => !x.published).length, el = $('#ddc'); if (el && n) { el.textContent = n; el.classList.remove('hide'); } });
   $$('[data-res]').forEach(b => b.onclick = () => resultsPage(b.dataset.res));
   $$('[data-edit]').forEach(b => b.onclick = () => editMock(b.dataset.edit));
@@ -800,13 +801,29 @@ async function resetAttempt(id, uid) {
   try { await deleteDoc(doc(db, 'myresults', id, 'u', uid)); } catch (e) {}
 }
 
+// v7.2 · the full result list is saved in parts of 700 students (a Firestore document holds max 1 MB):
+// adminresults/{id} (first 700 + parts) · adminresults/{id}__p1, __p2 … (next 700 each)
+async function getAR(id) {
+  const r = await getDoc(doc(db, 'adminresults', id)); if (!r.exists()) return null;
+  const R = r.data(), n = R.parts || 1;
+  if (n > 1) { const P = await Promise.all(Array.from({ length: n - 1 }, (_, k) => getDoc(doc(db, 'adminresults', id + '__p' + (k + 1))))); R.all = (R.all || []).concat(...P.map(d => d.exists() ? d.data().all || [] : [])); }
+  return R;
+}
+async function saveAR(id, d) {
+  const CH = 700, all = d.all || [], parts = Math.max(1, Math.ceil(all.length / CH));
+  let old = 1; try { const o = await getDoc(doc(db, 'adminresults', id)); old = o.exists() ? o.data().parts || 1 : 1; } catch (e) {}
+  await setDoc(doc(db, 'adminresults', id), { ...d, all: all.slice(0, CH), parts });
+  for (let k = 1; k < parts; k++) await setDoc(doc(db, 'adminresults', id + '__p' + k), { all: all.slice(k * CH, (k + 1) * CH), part: k });
+  for (let k = parts; k < old; k++) { try { await deleteDoc(doc(db, 'adminresults', id + '__p' + k)); } catch (e) {} }
+}
+
 // ------------------------------------------------------------------ results: calculate & publish
 async function resultsPage(id) {
   mark('results', [id]);
   if (!EX.length) { try { await loadEx(); } catch (e) {} }
   const x = EX.find(e => e.id === id);
   top('Results · ' + x.title, dash); loading();
-  let R = null; try { const r = await getDoc(doc(db, 'adminresults', id)); R = r.exists() ? r.data() : null; } catch (e) {}
+  let R = null; try { R = await getAR(id); } catch (e) {}
   const closed = Date.now() > ms(x.endAt), open = resOpen(x);
   page(`${closed ? '' : `<div class="msg info" style="margin-top:0">⏳ This mock is still open (closes ${esc(fmtDT(x.endAt))}). Calculate only after it closes, so every student is counted.</div>`}
     <div class="card"><div class="small">📅 Result date: <b>${x.resultAt ? esc(fmtDT(x.resultAt)) : 'not set'}</b> · Status: ${open && R ? '<b style="color:var(--ok)">Visible to students</b>' : open ? '<b style="color:var(--no)">Result time reached – not calculated yet</b>' : R ? '<b>Calculated – opens automatically at result time</b>' : '<b>Not calculated</b>'}${x.resultsHold ? ' · <b style="color:var(--no)">HIDDEN by you</b>' : ''}</div>
@@ -844,7 +861,7 @@ async function responseSheets(x) {
     const [rs, ps, my, at] = await Promise.all([getDoc(doc(db, 'results', x.id)), getDoc(doc(db, 'exams', x.id, 'paper', 'main')), getDocs(collection(db, 'myresults', x.id, 'u')), getDocs(collection(db, 'attempts', x.id, 'u'))]);
     if (!rs.exists()) { o.remove(); return toast('Calculate the result first.', 'info'); }
     const R = rs.data(), qs = ps.data().questions, A = Object.fromEntries(at.docs.map(d => [d.id, d.data()]));
-    const ar = (await getDoc(doc(db, 'adminresults', x.id))).data() || {}, byUid = Object.fromEntries((ar.all || []).filter(t => t.uid).map(t => [t.uid, t]));
+    const ar = (await getAR(x.id)) || {}, byUid = Object.fromEntries((ar.all || []).filter(t => t.uid).map(t => [t.uid, t]));
     L = my.docs.map(d => { const M = d.data(), a = A[d.id] || {}, t = byUid[d.id] || {}; return { uid: d.id, M: Object.assign({}, M, { rank: t.rank || M.rank }), p: { name: a.name || t.name || '', state: a.state || t.state || '', roll: t.roll || '' }, date: a.startedAt }; })
       .sort((a, b) => a.M.rank - b.M.rank);
     const page1 = s => C.rsHtml({ x, P: C.setPaper(x, qs, C.examSet(x, s.uid)), R, M: s.M, p: s.p, uid: s.uid, date: s.date, rankTxt: '#' + s.M.rank });
@@ -909,7 +926,7 @@ async function calculate(x, publish) {
     }
     await setDoc(doc(db, 'results', x.id), { title: X2.title, total: X2.total, ...nPub, high, avg, secAvg, sections: secs, key, cancelled: can, calcAt: serverTimestamp(),
       merit });
-    await setDoc(doc(db, 'adminresults', x.id), { title: X2.title, total: X2.total, n, high, avg, sections: secs, calcAt: serverTimestamp(),
+    await saveAR(x.id, { title: X2.title, total: X2.total, n, high, avg, sections: secs, calcAt: serverTimestamp(),
       qstats: qs.map(q => Object.assign({ id: q.id }, QS[q.id])),
       all: rows.map(r => ({ uid: r.uid, roll: r.roll, set: (X2.sets || 1) > 1 ? 'ABCD'[C.examSet({ id: x.id, sets: X2.sets }, r.uid)] : '', rank: r.rank, name: r.name, state: r.state, email: r.email, mobile: r.mobile, score: r.score, acc: r.acc, cor: r.cor, wrong: r.wrong, skip: r.skip, mins: r.mins, submitted: r.submitted,
         secs: Object.fromEntries(secs.map(s => [s, { score: r.secs[s].score }])) })) });
@@ -1597,7 +1614,7 @@ async function analysisView(id) {
   const x = EX.find(e => e.id === id);
   top('Analysis · ' + x.title, true); loading();
   let R, P;
-  try { const [r, p] = await Promise.all([getDoc(doc(db, 'adminresults', id)), getDoc(doc(db, 'exams', id, 'paper', 'main'))]); R = r.exists() ? r.data() : null; P = p.exists() ? p.data().questions : []; }
+  try { const [r, p] = await Promise.all([getAR(id), getDoc(doc(db, 'exams', id, 'paper', 'main'))]); R = r; P = p.exists() ? p.data().questions : []; }
   catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   if (!R || !R.qstats) { page('<div class="card center mut">Calculate the result first (Results → Calculate). Analysis comes from that.</div>'); return; }
   const N = R.n || 1, Q = R.qstats.map((s, i) => { const q = P.find(z => z.id === s.id) || {}; const ans = s.A + s.B + s.C + s.D, wr = ans - s.c;
@@ -1763,6 +1780,14 @@ async function settings() {
     } catch (e) { msg(m, esc(errText(e))); }
   };
 }
+// v7.2 · payments that need a human check (amount mismatch, partial refund …) – "checked" ones are remembered in settings/payack
+async function payReview() {
+  const [q, a] = await Promise.all([getDocs(query(collection(db, 'payments'), where('status', '==', 'review'))), getDoc(doc(db, 'settings', 'payack')).catch(() => null)]);
+  const ack = a && a.exists() ? a.data().ids || {} : {};
+  return q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !ack[x.id]);
+}
+const payChip = x => x.status === 'paid' ? '<span class="chip c-free">PAID</span>' : x.status === 'created' ? '<span class="chip c-paid">started</span>' : x.status === 'review' ? '<span class="chip" style="background:#FEE2E2;color:#B91C1C">⚠️ REVIEW</span>'
+  : x.status === 'refunded' ? '<span class="chip" style="background:#E0E7FF;color:#3730A3">💸 REFUNDED</span>' : x.status === 'granting' ? '<span class="chip c-paid">giving…</span>' : '<span class="chip">' + esc(x.status) + '</span>';
 async function payments() {
   mark('payments');
   top('💳 Payments', dash); loading();
@@ -1773,19 +1798,23 @@ async function payments() {
   const m0 = new Date(d0.getFullYear(), d0.getMonth(), 1), sum = a => a.reduce((t, x) => t + (x.amount || 0), 0);
   let F = 'paid';
   const draw = () => {
-    const S = F === 'all' ? L : F === 'paid' ? paid : L.filter(x => x.status !== 'paid');
+    const S = F === 'all' ? L : F === 'paid' ? paid : F === 'review' ? L.filter(x => x.status === 'review' || x.status === 'refunded') : L.filter(x => x.status !== 'paid');
     $('#ptb').innerHTML = S.map(x => `<tr data-u="${esc(x.uid)}" style="cursor:pointer"><td style="white-space:nowrap">${esc(fmtDT(x.paidAt || x.at))}</td><td><b>${esc(x.name || '')}</b><div class="tiny mut">${esc(x.roll || '')}</div></td><td>${esc(x.planName || '')}</td><td><b>₹${x.amount}</b></td>
-      <td>${x.status === 'paid' ? '<span class="chip c-free">PAID</span>' : x.status === 'created' ? '<span class="chip c-paid">started</span>' : '<span class="chip">' + esc(x.status) + '</span>'}${x.mode === 'test' ? ' <span class="chip">TEST</span>' : ''}</td>
+      <td>${payChip(x)}${x.mode === 'test' ? ' <span class="chip">TEST</span>' : ''}${x.reason ? `<div class="tiny" style="color:var(--no)">${esc(x.reason)}</div>` : ''}</td>
       <td class="tiny">${esc(x.pid || x.id)}</td><td class="tiny">${esc(x.mobile || '')}<br>${esc(x.email || '')}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Nothing here.</td></tr>';
     $$('#ptb [data-u]').forEach(r => r.onclick = () => student(r.dataset.u));
   };
-  page(`<div class="ast six"><div><b>₹${sum(live.filter(x => ms(x.paidAt) >= d0))}</b><small>Today</small></div><div><b>₹${sum(live.filter(x => ms(x.paidAt) >= m0))}</b><small>This month</small></div><div><b>₹${sum(live)}</b><small>All time (${live.length})</small></div></div>
+  let RV = []; try { RV = await payReview(); } catch (e) {}
+  page(`${RV.length ? `<div class="msg err" style="margin-top:0">⚠️ <b>${RV.length}</b> payment(s) need your check – money may be taken but something did not match.<br>${RV.map(x => `• <b>${esc(x.name || '')}</b> ${esc(x.planName || '')} ₹${x.amount} – ${esc(x.reason || '')} <span class="tiny">(${esc(x.pid || x.id)})</span>`).join('<br>')}
+      <div class="tiny" style="margin-top:6px">Check it in the Razorpay dashboard. If money was taken: tap the student → 🎟 Give pass (or refund in Razorpay). Then press:</div><button class="btn dk sm" id="pack" type="button" style="margin-top:6px">✓ I have checked these</button></div>` : ''}
+    <div class="ast six"><div><b>₹${sum(live.filter(x => ms(x.paidAt) >= d0))}</b><small>Today</small></div><div><b>₹${sum(live.filter(x => ms(x.paidAt) >= m0))}</b><small>This month</small></div><div><b>₹${sum(live)}</b><small>All time (${live.length})</small></div></div>
     ${paid.length > live.length ? `<div class="tiny mut" style="margin-top:4px">+ ${paid.length - live.length} TEST payments (not counted – no real money)</div>` : ''}
-    <div class="tagc one" id="pf" style="margin-top:10px"><button type="button" data-f="paid" class="on">✅ Paid</button><button type="button" data-f="other">⏳ Started / not paid</button><button type="button" data-f="all">All</button></div>
+    <div class="tagc one" id="pf" style="margin-top:10px"><button type="button" data-f="paid" class="on">✅ Paid</button><button type="button" data-f="review">⚠️ Review / refunds</button><button type="button" data-f="other">⏳ Started / not paid</button><button type="button" data-f="all">All</button></div>
     <button class="btn gh sm" type="button" id="pcsv" style="margin:8px 0">⬇ CSV</button>
     <div class="tbl"><table><tr><th>Date</th><th>Student</th><th>Plan</th><th>₹</th><th>Status</th><th>Payment ID</th><th>Contact</th></tr><tbody id="ptb"></tbody></table></div>
-    <div class="card small" style="margin-top:10px">Paid but pass not given? The server checks every 5 minutes and gives it automatically. “Started / not paid” = student opened the payment window but did not pay. Money settles to the bank account in Razorpay → Settlements.</div>`);
+    <div class="card small" style="margin-top:10px">Paid but pass not given? The server checks again and gives it automatically (10 min, then less often for up to 7 days – late UPI). Students can also tap “Check my payment”. Refunds made in Razorpay remove the pass / notes automatically (checked once a day). “Started / not paid” = student opened the payment window but did not pay. Money settles to the bank account in Razorpay → Settlements.</div>`);
   draw();
+  if ($('#pack')) $('#pack').onclick = async () => { try { const a = await getDoc(doc(db, 'settings', 'payack')), ids = a.exists() ? a.data().ids || {} : {}; RV.forEach(x => ids[x.id] = Date.now()); await setDoc(doc(db, 'settings', 'payack'), { ids }); toast('Marked as checked ✓', 'ok'); payments(); } catch (e) { toast(errText(e), 'err'); } };
   $$('#pf [data-f]').forEach(b => b.onclick = () => { F = b.dataset.f; $$('#pf [data-f]').forEach(z => z.classList.toggle('on', z === b)); draw(); });
   $('#pcsv').onclick = () => csv('IQFORU_payments.csv', [['Date', 'Name', 'Roll No.', 'Mobile', 'Gmail', 'Plan', 'Days', 'Amount', 'Status', 'Mode', 'Payment ID', 'Order ID', 'Valid till']].concat(L.map(x => [fmtDT(x.paidAt || x.at), x.name || '', x.roll || '', x.mobile || '', x.email || '', x.planName || '', x.days || '', x.amount, x.status, x.mode || '', x.pid || '', x.id, x.until ? fmtJ(x.until) : ''])));
 }
@@ -2017,8 +2046,8 @@ async function resultsTab(id) {
   if (!id || !done.find(x => x.id === id)) id = done[0].id;
   const x = EX.find(e => e.id === id);
   let R = null, P = [], K = {};
-  try { const [r, p, k] = await Promise.all([getDoc(doc(db, 'adminresults', id)), getDoc(doc(db, 'exams', id, 'paper', 'main')), getDoc(doc(db, 'keys', id))]);
-    R = r.exists() ? r.data() : null; P = p.exists() ? p.data().questions : []; K = k.exists() ? k.data().ans || {} : {}; }
+  try { const [r, p, k] = await Promise.all([getAR(id), getDoc(doc(db, 'exams', id, 'paper', 'main')), getDoc(doc(db, 'keys', id))]);
+    R = r; P = p.exists() ? p.data().questions : []; K = k.exists() ? k.data().ans || {} : {}; }
   catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   const pct = (v, t) => t ? Math.round(v / t * 100) : 0, tot = x2 => x2.total || x2.count * (x2.mark || 1);
   const trend = done.slice(0, 12).reverse().map((e, i) => ({ v: pct(e.ravg || 0, tot(e)), n: e.rn || 0, l: 'M' + (done.length - Math.min(12, done.length) + i + 1) }));

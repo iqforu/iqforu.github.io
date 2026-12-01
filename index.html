@@ -291,6 +291,13 @@ table.mt tr.me td{background:var(--y2);font-weight:800}
 .setb{display:inline-block;background:var(--y);color:var(--ink);font-weight:900;border-radius:6px;padding:0 6px;font-size:11px;margin-left:4px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:80;max-width:92vw;box-shadow:var(--sh)}
 /* ---- v5 practice library */
+.rchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.rchip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;text-align:left;max-width:190px;min-width:120px;cursor:pointer}
+.rchip b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.rchip small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px;white-space:nowrap}
+.rchip.on{background:var(--ink);border-color:var(--ink)} .rchip.on b{color:var(--y)} .rchip.on small{color:#D1D5DB}
+.rpoll{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok,#16A34A);margin-right:6px;animation:rp 1.2s infinite}
+@keyframes rp{0%,100%{opacity:1}50%{opacity:.25}}
 .mtabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
 .mtabs button{flex:1;border:0;background:none;padding:11px 4px;font-weight:800;font-size:14px;color:var(--mut);border-bottom:3px solid transparent}
 .mtabs button.on{color:var(--ink);border-color:var(--y);background:#FFFDF0}
@@ -814,7 +821,7 @@ async function payNow(p, btn) {
       $$('.ov').forEach(z => z.remove());
       const w = sheet('<div class="center" style="padding:16px"><div style="font-size:34px">⏳</div><b>Confirming your payment…</b><div class="small mut">Please don\'t close this page.</div></div>');
       try { await payApi({ a: 'verify', order: r.razorpay_order_id, pid: r.razorpay_payment_id, sig: r.razorpay_signature }); w.remove(); await loadPass(); loadNotes().catch(() => {}); paidSheet(p); }
-      catch (e) { w.remove(); sheet(`<h3 style="margin:0 0 6px">💳 Payment received</h3><p class="small">${esc(e.message)}</p><div class="note">Don't pay again. If your pass is not active in <b>10 minutes</b>, contact us with this Payment ID:<br><b>${esc(r.razorpay_payment_id)}</b></div><button class="btn gh block" type="button" style="margin-top:10px" onclick="this.closest('.ov').remove()">OK</button>`); }
+      catch (e) { w.remove(); sheet(`<h3 style="margin:0 0 6px">💳 Payment received</h3><p class="small">${esc(e.message)}</p><div class="note">Don't pay again. Open <b>Profile → My payments → 🔄 Check my payment</b> (or wait 10 minutes). Still not active? Contact us with this Payment ID:<br><b>${esc(r.razorpay_payment_id)}</b></div><button class="btn gh block" type="button" style="margin-top:10px" onclick="this.closest('.ov').remove()">OK</button>`); }
     } });
   rz.on('payment.failed', f => toast('Payment failed: ' + ((f.error && f.error.description) || 'try again') + ' – no money taken.', 'err'));
   rz.open();
@@ -828,11 +835,28 @@ function paidSheet(p) {
 async function myPayments() {
   topBack('My payments', 'profile'); shell('<div class="wrapw fade"><div class="center mut">Loading…</div></div>', 'profile');
   let L = [];
-  try { L = (await getDocs(query(collection(db, 'payments'), where('uid', '==', USER.uid)))).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.status === 'paid').sort((a, b) => ms(b.at) - ms(a.at)); } catch (e) {}
-  shell(`<div class="wrapw fade">${passCard()}<div class="sec">Payments</div>${L.map(x => `<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.planName || '')}</b><b>₹${x.amount}</b></div>
-    <div class="small mut">${esc(fmtDT(x.paidAt || x.at))}${x.until ? ' · valid till ' + esc(fmtD(x.until)) : ''}</div><div class="tiny mut">Payment ID: ${esc(x.pid || '')}${x.mode === 'test' ? ' · TEST' : ''}</div></div>`).join('') || '<div class="card mut">No payments yet.</div>'}
+  let PN = [];
+  try { const A = (await getDocs(query(collection(db, 'payments'), where('uid', '==', USER.uid)))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.at) - ms(a.at));
+    L = A.filter(x => x.status === 'paid' || x.status === 'refunded');
+    PN = A.filter(x => x.status === 'granting' || x.status === 'review' || (x.status === 'created' && now() - ms(x.at) < 7 * 86400000)).slice(0, 5); } catch (e) {}
+  // v7.2 · not-confirmed payments → "Check my payment" (asks the payment gateway now)
+  const pend = PN.length ? `<div class="sec">Not confirmed yet</div>${PN.map(x => `<div class="card" style="margin-bottom:8px;border-color:#F59E0B"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.planName || '')}</b><b>₹${x.amount}</b></div>
+      <div class="small mut">${esc(fmtDT(x.at))} · ${x.status === 'review' ? '⚠️ Being checked by our team – please do not pay again.' : 'If money was taken from your account, tap the button.'}</div><div class="tiny mut">Order ID: ${esc(x.id)}</div>
+      ${x.status === 'review' ? '' : `<button class="btn dk sm" type="button" data-chk="${esc(x.id)}" style="margin-top:8px">🔄 Check my payment</button>`}<div class="pck"></div></div>`).join('')}` : '';
+  shell(`<div class="wrapw fade">${passCard()}${pend}<div class="sec">Payments</div>${L.map(x => `<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.planName || '')}</b><b>₹${x.amount}</b></div>
+    <div class="small mut">${esc(fmtDT(x.paidAt || x.at))}${x.until ? ' · valid till ' + esc(fmtD(x.until)) : ''}</div><div class="tiny mut">Payment ID: ${esc(x.pid || '')}${x.mode === 'test' ? ' · TEST' : ''}${x.status === 'refunded' ? ' · <b style="color:var(--no)">💸 Refunded</b>' : ''}</div></div>`).join('') || '<div class="card mut">No payments yet.</div>'}
     <div class="tiny mut center">Problem with a payment? Profile → Contact, with the Payment ID.</div></div>${footHtml()}`, 'profile');
   if ($('#pbuy')) $('#pbuy').onclick = () => buyPass(); if ($('#pfree')) $('#pfree').onclick = freeTab;
+  $$('[data-chk]').forEach(b => b.onclick = async () => {
+    const box = b.parentElement.querySelector('.pck'); b.disabled = true; b.textContent = 'Checking…';
+    try {
+      const r = await payApi({ a: 'check', order: b.dataset.chk });
+      if (r.status === 'paid') { toast('✅ Payment confirmed – opened for you!', 'ok'); await loadPass().catch(() => {}); if (typeof loadOwn === 'function') loadOwn(true).catch(() => {}); return myPayments(); }
+      box.innerHTML = `<div class="note" style="margin-top:8px">${r.status === 'pending' ? '⏳ Being activated right now – check again in a minute.' : r.status === 'review' ? '⚠️ Our team is checking this payment. Please do not pay again.'
+        : 'No successful payment found for this order. If money was debited, banks usually return failed UPI payments in 3–5 days. Still a problem? Profile → Contact us with the Order ID.'}</div>`;
+    } catch (e) { box.innerHTML = `<div class="msg err" style="margin-top:8px">${esc(e.message || 'Could not check now')}</div>`; }
+    b.disabled = false; b.textContent = '🔄 Check again';
+  });
 }
 function chipsHtml() {
   return `<div class="chips" id="cats">${['All', ...CATS.filter(c => c !== ALLX)].map(c => `<button type="button" class="${c === CAT ? 'on' : ''}" data-cat="${esc(c)}">${esc(c === 'Other' ? 'Others' : c)}</button>`).join('')}</div>`;
@@ -1550,7 +1574,7 @@ function profile() {
         <button type="button" data-go="page/privacy">${ic('lock')}Privacy Policy<span class="ar">›</span></button>
       </div>
       <button class="btn red block" id="lo" type="button">Logout</button>
-      <div class="center tiny" style="margin-top:14px;color:#A0A4AC">v7.1.1 · <a href="#/admin">Admin login</a></div>
+      <div class="center tiny" style="margin-top:14px;color:#A0A4AC">v7.2 · <a href="#/admin">Admin login</a></div>
     </div>`, 'profile');
   $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $('#pmy').onclick = () => go('payments'); if ($('#pbuy')) $('#pbuy').onclick = () => buyPass();
@@ -1864,7 +1888,9 @@ function feedback(x) {
 // ================================================================ RESULTS
 let RS = { id: null, tab: 'score', R: null, M: null, filt: 'all' };
 const rTabs = on => `<div class="mtabs"><button type="button" data-rm="results" class="${on === 'live' ? 'on' : ''}">🔴 Live</button><button type="button" data-rm="presults" class="${on === 'practice' ? 'on' : ''}">📚 Practice</button></div>`;
+let RTIMER = null;   // v7.2 · auto-refresh of the result screen
 async function results(id, mode) {
+  clearTimeout(RTIMER); RTIMER = null;
   topMain(); $('#topin').innerHTML = `<div class="ttl" style="font-size:18px">Results</div>`;
   shell(`<div id="rtop" class="wrapw" style="padding-bottom:0"></div><div class="wrapw fade" id="rs" style="padding-top:0"><div class="card center mut">Loading…</div></div>`, 'results');
   $('#rtop').innerHTML = rTabs(mode === 'practice' ? 'practice' : 'live'); $$('[data-rm]').forEach(b => b.onclick = () => go(b.dataset.rm));
@@ -1872,27 +1898,49 @@ async function results(id, mode) {
   try { if (!EXAMS.length) await loadExams(); await pubReady; } catch (e) { $('#rs').innerHTML = `<div class="msg err">${esc(errText(e))}</div>`; return; }
   const list = EXAMS.filter(x => now() > ms(x.startAt) && (ATT[x.id] || resOpen(x))).sort((a, b) => ms(b.startAt) - ms(a.startAt));
   if (!list.length) { $('#rs').innerHTML = `<div class="empty"><div class="ic">${ic('results')}</div><b>No results yet</b><br><span class="small">Write a mock test — your score, rank and merit list will appear here.</span><br><br><button class="btn" type="button" onclick="location.hash='#/tests'">Go to Tests →</button></div>`; return; }
-  if (!id || !list.find(x => x.id === id)) id = (list.find(x => ATT[x.id] && resOpen(x)) || list.find(resOpen) || list[0]).id;
-  if (!$('#rprog')) { const d = document.createElement('div'); d.id = 'rprog'; $('#rs').before(d); d.className = 'wrapw'; d.style.paddingTop = '0'; d.style.paddingBottom = '0'; liveProgress().then(h => { if ($('#rprog')) $('#rprog').innerHTML = h; }).catch(() => {}); }
+  if (!id || !list.find(x => x.id === id)) id = (list.find(x => ATT[x.id]) || list[0]).id;   // v7.2: the latest mock I wrote
+  // v7.2 · chip status: ⏳ result not out · my score % · 📊 open
+  const chipSt = e => !resOpen(e) ? '⏳ ' + (e.resultAt ? esc(fmtD(e.resultAt)) : 'soon') : MYR[e.id] && e.total ? Math.max(0, Math.round(MYR[e.id].score / e.total * 100)) + '%' : ATT[e.id] ? '📊 Result' : 'Merit list';
+  const chipFix = () => $$('[data-rx]').forEach(c => { const e = list.find(z => z.id === c.dataset.rx), sm = c.querySelector('small'); if (e && sm) sm.innerHTML = esc(fmtD(e.startAt)) + ' · ' + chipSt(e); });
+  if (!$('#rprog')) { const d = document.createElement('div'); d.id = 'rprog'; $('#rs').after(d); d.className = 'wrapw'; d.style.paddingTop = '0'; d.style.paddingBottom = '0'; liveProgress().then(h => { if ($('#rprog')) $('#rprog').innerHTML = h; chipFix(); }).catch(() => {}); }
   if (RS.id !== id) RS = { id, tab: 'score', R: null, M: null, filt: 'all' };
   const x = EXAMS.find(e => e.id === id);
-  const sel = `<select class="inp" id="rsel" style="font-weight:700">${list.map(e => `<option value="${esc(e.id)}" ${e.id === id ? 'selected' : ''}>${esc(e.title)} · ${esc(fmtD(e.startAt))}</option>`).join('')}</select>`;
-  const bind = () => { $('#rsel').onchange = e => go('results/' + e.target.value); };
+  // v7.2 · mocks as chips (tap to switch) – status: ⏳ result not out · score % · 📊 open
+  const sel = `<div class="tiny mut" style="margin:0 0 6px">${list.length > 1 ? 'Your mocks – tap to switch' : 'Your mock'}</div><div class="rchips" id="rsel">${list.map(e => `<button type="button" class="rchip${e.id === id ? ' on' : ''}" data-rx="${esc(e.id)}"><b>${esc(e.title)}</b><small>${esc(fmtD(e.startAt))} · ${chipSt(e)}</small></button>`).join('')}</div>`;
+  const bind = () => { $$('[data-rx]').forEach(b => b.onclick = () => go('results/' + b.dataset.rx)); const c = $('#rsel'), on = c && c.querySelector('.on'); if (on && on.offsetLeft > c.clientWidth - 60) c.scrollLeft = on.offsetLeft - 12; };
+  const here = () => RS.id === id && $('#rs') && /^#\/results/.test(location.hash || '#/results');
   if (!resOpen(x)) {
     $('#rs').innerHTML = sel + `<div class="resc"><div class="tiny" style="color:#BFC3CC;font-weight:700">📅 RESULT &amp; MERIT LIST ON</div><div class="d">${esc(resWhen(x))}</div>${x.resultAt && ms(x.resultAt) > now() ? `<div class="cd" data-to="${ms(x.resultAt)}">${cdHtml(ms(x.resultAt) - now())}</div>` : ''}</div>
-      <p class="small mut center">${ATT[x.id] && ATT[x.id].submitted ? '✅ You have submitted this test.' : ''} Your score, rank and response sheet will open here.</p>`;
+      <p class="small mut center">${ATT[x.id] && ATT[x.id].submitted ? '✅ You have submitted this test.' : ''} Your score, rank and response sheet will open here – this page opens it by itself.</p>`;
+    // v7.2: open by itself at the result time · and every minute look whether the admin published early
+    let n = 0; const watch = async () => {
+      if (!here()) return;
+      if (x.resultAt && ms(x.resultAt) <= now()) { RS.R = null; return results(id); }
+      if (++n % 4 === 0 && n <= 120) { try { const d = await getDoc(doc(db, 'exams', id)); if (d.exists() && here()) { Object.assign(x, d.data()); if (resOpen(x)) { RS.R = null; return results(id); } } } catch (e) {} }
+      RTIMER = setTimeout(watch, Math.max(1000, Math.min(15000, (x.resultAt ? ms(x.resultAt) - now() : 15000) + 1500)));
+    };
+    RTIMER = setTimeout(watch, 15000);
     return bind();
   }
   if (!RS.R) {
     try {
       const r = await getDoc(doc(db, 'results', id)); RS.R = r.exists() ? r.data() : null;
-      if (RS.R) { const m = await getDoc(doc(db, 'myresults', id, 'u', USER.uid)); RS.M = m.exists() ? m.data() : null; MYR[id] = RS.M; }
+      if (RS.R) { RCACHE[id] = RS.R; const m = await getDoc(doc(db, 'myresults', id, 'u', USER.uid)); RS.M = m.exists() ? m.data() : null; MYR[id] = RS.M; }
     } catch (e) { $('#rs').innerHTML = sel + `<div class="msg err">${esc(errText(e))}</div>`; return bind(); }
   }
-  if (!RS.R) { $('#rs').innerHTML = sel + `<div class="card center" style="margin-top:12px">⏳ <b>Result is being prepared.</b><br><span class="small mut">Please check again a little later.</span></div>`; return bind(); }
+  if (!RS.R) {   // v7.2: check by itself every 15 s (up to 15 min) – opens as soon as it is ready, no refresh needed
+    $('#rs').innerHTML = sel + `<div class="card center" style="margin-top:12px">⏳ <b>Result is being prepared.</b><br><span class="small mut">Usually ready within 1–2 minutes.</span><div class="tiny mut" style="margin-top:8px"><span class="rpoll"></span>Checking automatically – it opens here by itself</div></div>`;
+    let n = 0; const poll = async () => {
+      if (!here() || ++n > 60) return;
+      try { const r = await getDoc(doc(db, 'results', id)); if (r.exists() && here()) { RS.R = null; delete MYR[id]; delete RCACHE[id]; const pg = $('#rprog'); if (pg) pg.remove(); return results(id); } } catch (e) {}
+      RTIMER = setTimeout(poll, 15000);
+    };
+    RTIMER = setTimeout(poll, 15000);
+    return bind();
+  }
   $('#rs').innerHTML = sel + `<div class="tabs" style="margin-top:10px">${[['score', 'Score'], ['merit', '🏆 Merit list'], ['review', 'Answer review']].map(([k, l]) => `<button type="button" data-rt="${k}" class="${RS.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="rb"></div>`;
   bind(); $$('[data-rt]').forEach(b => b.onclick = () => { RS.tab = b.dataset.rt; $$('[data-rt]').forEach(z => z.classList.toggle('on', z === b)); rTab(x); });
-  rTab(x);
+  rTab(x); chipFix();
 }
 async function getPaper(id) { if (!PAPER[id]) { const p = await getDoc(doc(db, 'exams', id, 'paper', 'main')); PAPER[id] = p.exists() ? p.data().questions : []; } return PAPER[id]; }
 function rTab(x) {
@@ -2259,7 +2307,7 @@ function noteBuy(n) {
         try { await payApi({ a: 'verify', order: r.razorpay_order_id, pid: r.razorpay_payment_id, sig: r.razorpay_signature }); w.remove(); OWN = Object.assign(OWN || {}, { [n.id]: Date.now() }); loadOwn(true).catch(() => {});
           const s2 = sheet(`<div class="center"><div style="font-size:44px">🎉</div><h3 style="margin:4px 0">Notes unlocked!</h3><p class="small">${esc(n.title)} is yours. Read it any time in the 📚 Notes tab.</p><button class="btn dk block" type="button" id="nrd1">📖 Read now</button></div>`);
           s2.querySelector('#nrd1').onclick = () => { s2.remove(); openNote(n); }; if (location.hash === '#/notes') notesView(); }
-        catch (e) { w.remove(); sheet(`<h3 style="margin:0 0 6px">💳 Payment received</h3><p class="small">${esc(e.message)}</p><div class="note">Don't pay again. If the notes do not open in <b>10 minutes</b>, contact us with this Payment ID:<br><b>${esc(r.razorpay_payment_id)}</b></div><button class="btn gh block" type="button" style="margin-top:10px" onclick="this.closest('.ov').remove()">OK</button>`); }
+        catch (e) { w.remove(); sheet(`<h3 style="margin:0 0 6px">💳 Payment received</h3><p class="small">${esc(e.message)}</p><div class="note">Don't pay again. Open <b>Profile → My payments → 🔄 Check my payment</b> (or wait 10 minutes). Still not open? Contact us with this Payment ID:<br><b>${esc(r.razorpay_payment_id)}</b></div><button class="btn gh block" type="button" style="margin-top:10px" onclick="this.closest('.ov').remove()">OK</button>`); }
       } });
     rz.on('payment.failed', f => toast('Payment failed: ' + ((f.error && f.error.description) || 'try again') + ' – no money taken.', 'err'));
     rz.open();
@@ -2283,7 +2331,7 @@ async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=71');
+    const m = await import('./admin.js?v=72');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
       rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }
