@@ -96,7 +96,7 @@ body.adm .top .in{max-width:1000px}
 .ulist .it{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:8px}
 .ulist .it .e{font-size:22px}
 .foot{margin-top:24px;text-align:center;font-size:12.5px;color:var(--mut)}
-.foot a{margin:0 5px;color:var(--mut)}
+.foot a{margin:0 2px;color:var(--mut);display:inline-block}
 
 /* ---------- test cards */
 .tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
@@ -838,7 +838,7 @@ function chipsHtml() {
   return `<div class="chips" id="cats">${['All', ...CATS.filter(c => c !== ALLX)].map(c => `<button type="button" class="${c === CAT ? 'on' : ''}" data-cat="${esc(c)}">${esc(c === 'Other' ? 'Others' : c)}</button>`).join('')}</div>`;
 }
 function bindChips(cb) { $$('[data-cat]').forEach(b => b.onclick = () => { CAT = b.dataset.cat; try { localStorage.setItem('iq_cat', CAT); } catch (e) {} cb(); }); }
-const footHtml = () => `<div class="foot"><a href="#/page/contact">Contact</a>·<a href="#/page/terms">Terms</a>·<a href="#/page/refund">Refund</a>·<a href="#/page/privacy">Privacy</a><br>© ${new Date().getFullYear()} ${esc(NAME)} · ${esc(TAG)}</div>`;
+const footHtml = () => `<div class="foot"><a href="#/page/about">About</a> · <a href="#/page/pricing">Pricing</a> · <a href="#/page/contact">Contact</a> · <a href="#/page/terms">Terms</a> · <a href="#/page/refund">Refund</a> · <a href="#/page/privacy">Privacy</a><br>© ${new Date().getFullYear()} ${esc(NAME)}${PUB.ownerName ? ' · ' + esc(PUB.ownerName) : ''} · ${esc(TAG)}</div>`;
 
 // ================================================================ 🔔 NOTIFICATIONS (bell) + 📲 phone notifications + Install app
 const seenKey = () => 'iq_seen_' + (USER ? USER.uid : '');
@@ -1307,7 +1307,7 @@ function drawer() {
       : `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><img src="logo-s.png" style="width:40px;border-radius:50%"><b>${esc(NAME)}</b></div><button class="btn dk block" type="button" data-d="login">Login / Register</button>`}
     ${it('live', 'Live Mocks', 'tests')}${it('practice', 'Practice Mocks', 'practice')}${it('results', 'My Results', 'results')}${it('notes', 'Notes &amp; PYQs', 'notes')}
     ${USER ? it('refresh', 'Revise mistakes', 'revise') + it('receipt', 'My Payments', 'payments') + it('bell', 'Notifications', 'inbox') : ''}${isStandalone() ? '' : it('install', 'Install App', '!install')}
-    ${it('help', 'Help &amp; FAQ', 'faq')}${it('mail', 'Contact us', 'page/contact')}${it('shield', 'Terms &amp; Privacy', 'page/terms')}${USER ? it('logout', 'Logout', '!logout') : ''}</div>`;
+    ${it('help', 'Help &amp; FAQ', 'faq')}${it('star', 'About us', 'page/about')}${it('receipt', 'Pricing', 'page/pricing')}${it('mail', 'Contact us', 'page/contact')}${it('shield', 'Terms &amp; Privacy', 'page/terms')}${USER ? it('logout', 'Logout', '!logout') : ''}</div>`;
   document.body.appendChild(d);
   d.onclick = e => { if (e.target === d) d.remove(); };
   d.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { d.remove(); const a = b.dataset.d;
@@ -1539,6 +1539,8 @@ function profile() {
         <button type="button" id="pmy">${ic('receipt')}My payments<span class="ar">›</span></button>
         ${IG ? `<a href="${esc(IG)}" target="_blank" rel="noopener">${ic('ig', 'cig')}Follow on Instagram<span class="ar">›</span></a>` : ''}
         <button type="button" data-go="faq">${ic('help')}Help &amp; FAQ<span class="ar">›</span></button>
+        <button type="button" data-go="page/about">${ic('help')}About us<span class="ar">›</span></button>
+        <button type="button" data-go="page/pricing">${ic('receipt')}Pricing<span class="ar">›</span></button>
         <button type="button" data-go="page/contact">${ic('mail')}Contact us<span class="ar">›</span></button>
       </div>
       <div class="tiny mut" style="font-weight:800;margin:4px 4px 6px">ABOUT</div>
@@ -1548,7 +1550,7 @@ function profile() {
         <button type="button" data-go="page/privacy">${ic('lock')}Privacy Policy<span class="ar">›</span></button>
       </div>
       <button class="btn red block" id="lo" type="button">Logout</button>
-      <div class="center tiny" style="margin-top:14px;color:#A0A4AC">v7.1 · <a href="#/admin">Admin login</a></div>
+      <div class="center tiny" style="margin-top:14px;color:#A0A4AC">v7.1.1 · <a href="#/admin">Admin login</a></div>
     </div>`, 'profile');
   $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $('#pmy').onclick = () => go('payments'); if ($('#pbuy')) $('#pbuy').onclick = () => buyPass();
@@ -1596,18 +1598,19 @@ function changePw() {
 // ================================================================ POLICY PAGES
 async function pageView(k) {
   await pubReady;
-  const em = PUB.contactEmail || '', ph = PUB.contactPhone || '', ad = PUB.contactAddress || '', upd = PUB.policyDate || '';
+  const em = PUB.contactEmail || '', ph = PUB.contactPhone || '', ad = PUB.contactAddress || '', upd = PUB.policyDate || '', ow = PUB.ownerName || '';
+  const owner = ow ? `${esc(NAME)} is owned and operated by <b>${esc(ow)}</b>${ad ? ` (${esc(ad)})` : ''}.` : '';
   const contactLines = `${em ? `<li>Email: <a href="mailto:${esc(em)}">${esc(em)}</a></li>` : ''}${ph ? `<li>Phone / WhatsApp: ${esc(ph)}</li>` : ''}${ad ? `<li>Address: ${esc(ad)}</li>` : ''}${IG ? `<li>Instagram: <a href="${esc(IG)}" target="_blank" rel="noopener">${IG_HANDLE ? '@' + esc(IG_HANDLE) : esc(IG)}</a></li>` : ''}` || '<li>Contact details will be added soon.</li>';
   const P = {
-    contact: ['Contact Us', `<p>${esc(NAME)} runs online mock tests for students preparing for competitive exams.</p><h2>Reach us</h2><ul>${contactLines}</ul><p>For any problem with a test, result or payment, please share your registered Gmail and the mock name. We try to reply within 2 working days.</p>`],
-    terms: ['Terms & Conditions', `<p>By registering on ${esc(NAME)} or taking a mock test you agree to these terms.</p>
+    contact: ['Contact Us', `<p>${esc(NAME)} runs online mock tests for students preparing for competitive exams.</p><h2>Reach us</h2><ul>${ow ? `<li>Business owner: <b>${esc(ow)}</b></li>` : ''}${contactLines}</ul><p>For any problem with a test, result or payment, please share your registered Gmail and the mock name. We try to reply within 2 working days.</p>`],
+    terms: ['Terms & Conditions', `${owner ? `<p>${owner}</p>` : ''}<p>By registering on ${esc(NAME)} or taking a mock test you agree to these terms.</p>
       <h2>1. Account</h2><ul><li>Register with your own name, mobile number and Gmail. One account per student.</li><li>Keep your password private. You are responsible for activity on your account.</li><li>We may block accounts that cheat, share answers during a live test, or misuse the site.</li></ul>
       <h2>2. Mock tests</h2><ul><li>Each mock can be attempted only <b>once</b> within its open time.</li><li>The timer cannot be paused. The test submits automatically when time ends.</li><li>Results, ranks and the merit list are shown on the announced result date. Answer keys may be corrected after student reports; ranks are then re-calculated.</li><li>Mock tests are for practice only. They are not official exams and do not guarantee selection.</li></ul>
       <h2>3. Content</h2><p>Questions, solutions and notes are for personal study. Copying or selling them is not allowed.</p>
-      <h2>4. Pass &amp; payments</h2><p>Free mocks are open to everyone. The IQ FOR U Pass opens all practice mocks and Pass live mocks for the plan period. Prices are shown in ₹ (INR) before payment. Payments are processed securely by Razorpay; we never see your card / UPI PIN. See the Refund &amp; Cancellation policy.</p>
+      <h2>4. Pass &amp; payments</h2><p>Free mocks are open to everyone. The IQ FOR U Pass opens all practice mocks and Pass live mocks for the plan period. Prices are shown in ₹ (INR) before payment. Payments are processed securely by our RBI-authorised payment gateway partner (UPI, cards, net banking); we never see your card / UPI PIN. See the Refund &amp; Cancellation policy.</p>
       <h2>5. Changes</h2><p>We may update these terms. The latest version is always on this page.</p>`],
     refund: ['Refund & Cancellation', `<h2>1. Digital pass</h2><p>The IQ FOR U Pass (1 day / 1 month / 3 months / 6 months, or as shown on the payment screen) is a digital product. It opens all practice mocks and Pass live mocks on your account <b>immediately</b> after a successful payment, for the number of days of the plan. If you already have an active pass, the new days are added to it.</p>
-      <h2>2. Payment debited but pass not active</h2><p>Our system checks every payment again within 10 minutes and activates the pass automatically. If it is still not active, contact us with your registered Gmail and the Razorpay <b>Payment ID</b>. After checking with the payment gateway we will activate the pass or refund the full amount.</p>
+      <h2>2. Payment debited but pass not active</h2><p>Our system checks every payment again within 10 minutes and activates the pass automatically. If it is still not active, contact us with your registered Gmail and the <b>Payment / Order ID</b>. After checking with the payment gateway we will activate the pass or refund the full amount.</p>
       <h2>3. Double / wrong payment</h2><p>If you are charged twice for the same order, or charged but the payment failed, the extra amount is refunded.</p>
       <h2>4. Refund time</h2><p>Approved refunds go back to the original payment method (UPI / card / bank) within <b>5–7 working days</b>.</p>
       <h2>5. Other cases</h2><p>Once the pass is active on your account, it cannot be cancelled or refunded, and it cannot be moved to another account.</p>
@@ -1617,6 +1620,19 @@ async function pageView(k) {
       <h2>Sharing</h2><p>We do not sell your personal data. Data is stored on Google Firebase servers.</p>
       <h2>Your choices</h2><p>To change your details use Profile → Edit profile. To delete your account, contact us.</p>`]
   };
+  P.about = ['About Us', `<p><b>${esc(NAME)}</b> is an online exam-preparation platform for students preparing for government competitive exams such as <b>OSSSC, OSSC, SSC, Railway, TET</b> and other state and central exams.</p>${owner ? `<p>${owner}</p>` : ''}
+      <h2>What we offer</h2><ul><li><b>Live mock tests</b> on a fixed schedule, with all-India style rank, merit list and answer review.</li><li><b>Practice mocks</b> subject-wise (History, Polity, Geography and more) – the first ${freeN()} mocks of every subject are free.</li><li><b>Performance analysis</b> – score trend, section-wise accuracy and revision of wrong questions.</li><li><b>Digital study notes</b> (PDF) that open inside the app.</li></ul>
+      <h2>How it works</h2><p>Students register free with their Gmail. Free mocks are open to all. The optional <b>${esc(NAME)} Pass</b> opens all practice mocks and Pass live mocks for the plan period. Everything is delivered online on <b>${esc(location.host || 'iqforu.in')}</b> – nothing is shipped.</p>
+      <h2>Contact</h2><ul>${contactLines}</ul>`];
+  if (k === 'pricing') {
+    const pl = plans(); let nl = '';
+    if (PUB.notesOn) { try { await loadNotesList(); const N = (NSTORE || []).filter(n => n.published); if (N.length) nl = `<h2>📚 Study notes (PDF)</h2><table class="sum"><tr><th>Notes</th><th>Price</th></tr>${N.map(n => `<tr><td>${esc(n.title || '')}</td><td>${n.free ? 'Free' : '₹' + esc(n.price)}</td></tr>`).join('')}</table><p class="small">Notes with a price can be bought one by one, or open with an active Pass if marked so.</p>`; } catch (e) {} }
+    P.pricing = ['Pricing', `<p>All prices are in Indian Rupees (₹ INR) and include all charges shown at checkout. Products are digital and open on your account immediately after payment – nothing is shipped.</p>
+      <h2>🆓 Free</h2><ul><li>Registration and all free live mocks.</li><li>First <b>${freeN()}</b> practice mocks of every subject.</li><li>Results, rank, merit list and answer review.</li></ul>
+      <h2>🎟 ${esc(NAME)} Pass</h2>${pl.length ? `<table class="sum"><tr><th>Plan</th><th>Validity</th><th>Price</th></tr>${pl.map(x => `<tr><td>${esc(x.name || '')}</td><td>${x.days} day${x.days > 1 ? 's' : ''}</td><td><b>₹${esc(x.price)}</b></td></tr>`).join('')}</table>` : '<p>Pass plans will be announced soon.</p>'}
+      <p class="small">The Pass opens all practice mocks and Pass live mocks during its validity. It is a one-time payment, not an auto-renewing subscription.</p>${nl}
+      <p class="small">See <a href="#/page/refund">Refund &amp; Cancellation</a> and <a href="#/page/terms">Terms</a>.</p>`];
+  }
   const p = P[k] || P.contact;
   topBack(p[0]);
   shell(`<div class="wrapw fade"><div class="card doc"><h1 style="font-size:21px;margin:0 0 4px">${esc(p[0])}</h1>${upd ? `<div class="tiny mut">Last updated: ${esc(upd)}</div>` : ''}${p[1]}</div></div>`, USER ? 'profile' : null);
@@ -2025,8 +2041,8 @@ const FAQ = [
   ['What is a Live Mock?', 'A test on a fixed date and time, written by everyone together. After the result time you get your <b>score, rank, merit list and response sheet</b>.'],
   ['What is Practice?', 'Subject-wise mocks you can write any time. In every subject the first mocks are <b>FREE</b>. With a Pass, all practice mocks open.'],
   ['What does the Monthly Pass give?', 'All <b>practice mocks</b>, all <b>🎟 PASS live mocks</b> and all <b>paid notes</b> in the Notes tab – for the days of your plan. Profile → Get Pass.'],
-  ['How do I pay? Is it safe?', 'Payment is by <b>Razorpay</b> – UPI, cards or net banking. We never see your card or UPI PIN. After paying, the pass opens at once (or within 10 minutes).'],
-  ['Money was taken but the pass is not active', 'Do not pay again. Wait 10 minutes – the server checks with Razorpay automatically. Still not active? Profile → Contact us with the <b>Payment ID</b>.'],
+  ['How do I pay? Is it safe?', 'Payment is by a secure RBI-authorised payment gateway – UPI, cards or net banking. We never see your card or UPI PIN. After paying, the pass opens at once (or within 10 minutes).'],
+  ['Money was taken but the pass is not active', 'Do not pay again. Wait 10 minutes – the server checks with the payment gateway automatically. Still not active? Profile → Contact us with the <b>Payment ID</b>.'],
   ['When does my result come?', 'At the result date &amp; time shown on the test card. You get a 🔔 notification when it is out.'],
   ['How is the rank decided?', 'Higher <b>score</b> first. Same score → higher <b>accuracy</b>. Same accuracy → <b>less time</b> taken.'],
   ['My internet went off during the test', 'Your answers are saved on your phone and on our server every few minutes. Open the app again and tap <b>Resume</b> – the timer keeps running.'],

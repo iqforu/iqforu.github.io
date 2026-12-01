@@ -1668,7 +1668,8 @@ async function settings() {
   mark('settings');
   top('Settings', dash); loading();
   const p = await readPub();
-  page(`<div class="card"><div style="font-weight:800">📞 Contact details (shown on Contact, Refund &amp; Privacy pages – Razorpay checks these)</div>
+  page(`<div class="card"><div style="font-weight:800">📞 Business &amp; contact details (shown on About, Contact, Terms, Refund &amp; Privacy pages – the payment gateway checks these)</div>
+      <label class="l" for="so">Business owner name (must match the payment-gateway KYC / PAN name)</label><input class="inp" id="so" maxlength="80" value="${esc(p.ownerName || '')}" placeholder="Name as on PAN">
       <label class="l" for="se">Contact email</label><input class="inp" id="se" type="email" maxlength="120" value="${esc(p.contactEmail || '')}" placeholder="support email">
       <label class="l" for="sp">Phone / WhatsApp</label><input class="inp" id="sp" maxlength="20" value="${esc(p.contactPhone || '')}">
       <label class="l" for="sa">Address (city, state)</label><input class="inp" id="sa" maxlength="160" value="${esc(p.contactAddress || '')}" placeholder="City, District, State, PIN">
@@ -1749,7 +1750,7 @@ async function settings() {
     try { await savePub({ vapidKey: v }); msg($('#vkm'), 'Saved ✓', 'ok'); } catch (e) { msg($('#vkm'), esc(errText(e))); } };
   getCountFromServer(collection(db, 'tokens')).then(c => { if ($('#vkn')) $('#vkn').innerHTML += ` <b>${c.data().count}</b> students have turned on phone alerts.`; }).catch(() => {});
   ['#k0', '#k1', '#k2'].forEach(s => $(s).oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
-  $('#ss').onclick = async () => { try { await savePub({ contactEmail: $('#se').value.trim(), contactPhone: $('#sp').value.trim(), contactAddress: $('#sa').value.trim(), policyDate: $('#sd').value.trim() }); msg($('#sm'), 'Saved ✓', 'ok'); } catch (e) { msg($('#sm'), esc(errText(e))); } };
+  $('#ss').onclick = async () => { try { await savePub({ ownerName: $('#so').value.trim(), contactEmail: $('#se').value.trim(), contactPhone: $('#sp').value.trim(), contactAddress: $('#sa').value.trim(), policyDate: $('#sd').value.trim() }); msg($('#sm'), 'Saved ✓', 'ok'); } catch (e) { msg($('#sm'), esc(errText(e))); } };
   $('#ks').onclick = async () => {
     const a = $('#k0').value, b = $('#k1').value, c = $('#k2').value, m = $('#km');
     try {
