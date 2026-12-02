@@ -1712,8 +1712,11 @@ async function settings() {
       <div class="tiny mut">Mock 1 … this number are FREE in every subject; the rest need the Monthly Pass. Applies to old mocks too.</div>
       <label class="l" for="ps_ca">Current Affairs years</label><input class="inp" id="ps_ca" value="${esc(pYears(p).join(', '))}" placeholder="2026, 2027">
       <button class="btn dk block" id="pss" type="button" style="margin-top:10px">💾 Save subjects</button><div id="psm"></div></div>
-    <div class="card"><div style="font-weight:800">💳 Online payments (Razorpay)</div>
-      <div class="tiny mut">Key <b>ID</b> only here (it is public). The Key <b>Secret</b> goes ONLY into Apps Script → Script properties → <b>RZP_SECRET</b>.</div>
+    <div class="card"><div style="font-weight:800">💳 Online payments</div>
+      <div class="tiny mut">Only the public <b>ID</b> goes here. Secrets go ONLY into Apps Script → Project settings → Script properties: <b>CF_SECRET</b> (Cashfree) · <b>RZP_SECRET</b> (Razorpay).</div>
+      <label class="l" for="gws">Payment gateway for new payments</label><select class="inp" id="gws"><option value="cashfree" ${p.gw === 'cashfree' ? 'selected' : ''}>Cashfree</option><option value="razorpay" ${p.gw !== 'cashfree' ? 'selected' : ''}>Razorpay</option></select>
+      <div class="tiny mut">Old payments of the other gateway are still checked (keep its ID saved).</div>
+      <label class="l" for="cfa">Cashfree App ID (x-client-id)</label><input class="inp" id="cfa" value="${esc(p.cfApp || p.cfAppSaved || '')}" placeholder="TEST… (test) or the production App ID" autocomplete="off">
       <label class="l" for="rk">Razorpay Key ID</label><input class="inp" id="rk" value="${esc(p.rzpKey || '')}" placeholder="rzp_test_… or rzp_live_…" autocomplete="off">
       <label class="l" for="ru">Payment web app URL (Apps Script → Deploy → Web app)</label><input class="inp" id="ru" value="${esc(p.payUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec">
       <label class="l">Plans <span class="tiny mut">(name · days · ₹ price · ON)</span></label><div id="plx"></div>
@@ -1750,14 +1753,19 @@ async function settings() {
       <label class="sw" style="margin:0"><input type="checkbox" data-pf="on|${i}" ${x.on !== false ? 'checked' : ''}> ON</label></div>`).join('');
     $$('[data-pf]').forEach(el => el.oninput = el.onchange = () => { const [k, i] = el.dataset.pf.split('|'); PL[+i][k] = k === 'on' ? el.checked : k === 'name' ? el.value : +el.value; }); };
   drawPl();
-  const mode = () => { const k = $('#rk').value.trim(); $('#pmode').innerHTML = k.startsWith('rzp_live_') ? '🟢 <b>LIVE</b> – real money' : k.startsWith('rzp_test_') ? '🟠 <b>TEST mode</b> – no real money. Change to the rzp_live_ key after KYC.' : ''; };
-  $('#rk').oninput = mode; mode();
+  const mode = () => { const g = $('#gws').value, k = g === 'cashfree' ? $('#cfa').value.trim() : $('#rk').value.trim();
+    $('#pmode').innerHTML = !k ? `⚠️ Add the ${g === 'cashfree' ? 'Cashfree App ID' : 'Razorpay Key ID'}` : g === 'cashfree' ? (/^TEST/i.test(k) ? '🟠 <b>Cashfree TEST mode</b> – no real money. Put the production App ID (and its secret in CF_SECRET) to go live.' : '🟢 <b>Cashfree LIVE</b> – real money')
+      : k.startsWith('rzp_live_') ? '🟢 <b>Razorpay LIVE</b> – real money' : k.startsWith('rzp_test_') ? '🟠 <b>Razorpay TEST mode</b> – no real money.' : ''; };
+  $('#rk').oninput = $('#cfa').oninput = $('#gws').onchange = mode; mode();
   $('#pla').onclick = () => { PL.push({ id: 'p' + Date.now().toString(36), name: 'New plan', days: 7, price: 19, on: true }); drawPl(); };
   $('#pys').onclick = async () => { const k = $('#rk').value.trim(), u = $('#ru').value.trim(), m = $('#pym');
+    const g = $('#gws').value, cf = $('#cfa').value.trim(), on = $('#pon').checked;
     if (k && !/^rzp_(test|live)_[A-Za-z0-9]+$/.test(k)) return msg(m, 'Key ID should look like rzp_test_XXXX (not the Secret!).');
+    if (cf && (/^cfsk_|secret/i.test(cf) || !/^[A-Za-z0-9_]{6,80}$/.test(cf))) return msg(m, 'That does not look like the Cashfree App ID. Do NOT paste the Secret Key here – it goes only into Apps Script (CF_SECRET).');
+    if (on && g === 'cashfree' && !cf) return msg(m, 'Add the Cashfree App ID first.');
     if (u && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)) return msg(m, 'Web app URL should start with https://script.google.com/macros/s/ and end with /exec');
     const bad = PL.find(x => !x.name.trim() || !(x.days >= 1) || !(x.price >= 1)); if (bad) return msg(m, 'Every plan needs a name, days ≥ 1 and price ≥ ₹1.');
-    try { await savePub({ rzpKey: $('#pon').checked ? k : '', rzpKeySaved: k, payUrl: u, payOff: !$('#pon').checked, plans: PL.map(x => ({ id: x.id, name: x.name.trim(), days: Math.round(x.days), price: Math.round(x.price), on: x.on !== false })) }); msg(m, 'Saved ✓', 'ok'); }
+    try { await savePub({ gw: g, cfApp: on && g === 'cashfree' ? cf : '', cfAppSaved: cf, rzpKey: on && g === 'razorpay' ? k : '', rzpKeySaved: k, payUrl: u, payOff: !$('#pon').checked, plans: PL.map(x => ({ id: x.id, name: x.name.trim(), days: Math.round(x.days), price: Math.round(x.price), on: x.on !== false })) }); msg(m, 'Saved ✓', 'ok'); }
     catch (e) { msg(m, esc(errText(e))); } };
   if (!p.rzpKey && p.rzpKeySaved) $('#rk').value = p.rzpKeySaved;
   $('#pss').onclick = async () => { const sp = v => [...new Set(v.split(',').map(z => z.trim()).filter(Boolean))].slice(0, 20);
@@ -2103,6 +2111,19 @@ async function pdfPages(file) {
     const d = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; return d.numPages; } catch (e) { return 0; }
 }
 const NSUBS = () => { const P = C.getPub() || {}; return [...new Set(['gs', 'sci', 'apt'].flatMap(g => pSubjects(g, P)).concat(['Current Affairs', 'Previous Papers', 'Other']))]; };
+// v7.3 · 👁 free preview of a paid note = its first 5 pages, made here in the browser (pdf-lib) → notes/{id}/preview.pdf
+const PREV_N = 5;
+function pdfLibW() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'; sc.onload = () => ok(window.PDFLib); sc.onerror = () => no(new Error('Could not load the PDF tool – check internet.')); document.head.appendChild(sc); });
+}
+async function makePreview(bytes, path) {   // → number of preview pages
+  const PL = await pdfLibW(), src = await PL.PDFDocument.load(bytes, { ignoreEncryption: true }), n = Math.min(PREV_N, src.getPageCount());
+  const out = await PL.PDFDocument.create(); (await out.copyPages(src, Array.from({ length: n }, (_, i) => i))).forEach(pg => out.addPage(pg));
+  const b = await out.save(), { m, s } = await storage();
+  await m.uploadBytes(m.ref(s, path.replace(/[^/]+$/, 'preview.pdf')), new Blob([b], { type: 'application/pdf' }), { contentType: 'application/pdf' });
+  return n;
+}
 async function notesAdmin() {
   mark('notesAdmin');
   top('📚 Notes Store', dash); loading();
@@ -2123,8 +2144,8 @@ async function notesAdmin() {
       <div id="nup"></div><button class="btn dk block" id="ngo" type="button" style="margin-top:10px">⬆ Upload</button></div>
     <div class="sec">Notes (${L.length})</div>
     ${L.map((n, i) => `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap">${n.free ? '<span class="chip c-free">FREE</span>' : `<span class="chip c-pass">🔒 ₹${n.price}</span>`}${n.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Hidden</span>'}<span class="chip c-cat">${esc(n.sub || '')}</span></div>
-      <h3>${esc(n.title)}</h3><div class="meta"><span>${n.pages ? n.pages + ' pages · ' : ''}${(n.size / 1048576).toFixed(1)} MB</span><span>🕘 ${esc(fmtJ(n.at))}</span><span id="nb${i}">${n.free ? '' : '🛒 …'}</span></div>
-      <div class="acts"><button class="btn gh sm" type="button" data-no="${i}">👁 Open</button><button class="btn gh sm" type="button" data-ne="${i}">✏️ Edit</button><button class="btn gh sm" type="button" data-np="${i}">${n.published ? 'Hide' : '✅ Publish'}</button><button class="btn red sm" type="button" data-nd="${i}">🗑</button></div></div>`).join('') || '<div class="card center mut">No notes yet.</div>'}`);
+      <h3>${esc(n.title)}</h3><div class="meta"><span>${n.pages ? n.pages + ' pages · ' : ''}${(n.size / 1048576).toFixed(1)} MB</span><span>🕘 ${esc(fmtJ(n.at))}</span><span id="nb${i}">${n.free ? '' : '🛒 …'}</span>${n.free ? '' : `<span>${n.prev ? '👁 Preview ' + n.prev + ' pages' : '⚠️ No preview'}</span>`}</div>
+      <div class="acts"><button class="btn gh sm" type="button" data-no="${i}">👁 Open</button><button class="btn gh sm" type="button" data-ne="${i}">✏️ Edit</button>${n.free ? '' : `<button class="btn gh sm" type="button" data-nv="${i}">👁 ${n.prev ? 'Remake' : 'Make'} preview</button>`}<button class="btn gh sm" type="button" data-np="${i}">${n.published ? 'Hide' : '✅ Publish'}</button><button class="btn red sm" type="button" data-nd="${i}">🗑</button></div></div>`).join('') || '<div class="card center mut">No notes yet.</div>'}`);
   L.forEach((n, i) => { if (n.free) return; getCountFromServer(collection(db, 'nbuys', n.id, 'u')).then(c => { const el = $('#nb' + i); if (el) el.textContent = '🛒 ' + c.data().count + ' bought'; }).catch(() => { const el = $('#nb' + i); if (el) el.textContent = ''; }); });
   $('#non').onchange = async e => { try { await savePub({ notesOn: e.target.checked }); toast(e.target.checked ? '✅ Notes Store ON – students can see the notes' : 'Notes Store OFF', 'ok'); replace(notesAdmin); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
   $('#nbs').onclick = async () => { const v = $('#nbk').value.trim(); if (v && !/^gs:\/\/[a-z0-9._-]+$/i.test(v)) return toast('Bucket looks like gs://name.firebasestorage.app', 'err'); try { await savePub({ bucket: v }); STOR = null; toast('Saved ✓', 'ok'); } catch (e) { toast(errText(e), 'err'); } };
@@ -2140,11 +2161,15 @@ async function notesAdmin() {
       const { m, s } = await storage(), id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), path = 'notes/' + id + '/notes.pdf', pages = await pdfPages(f);
       const task = m.uploadBytesResumable(m.ref(s, path), f, { contentType: 'application/pdf' });
       await new Promise((res, rej) => task.on('state_changed', sn => { box.innerHTML = `<div class="msg info">⬆ Uploading… <b>${Math.round(sn.bytesTransferred / sn.totalBytes * 100)}%</b> (${(sn.bytesTransferred / 1048576).toFixed(1)} / ${(sn.totalBytes / 1048576).toFixed(1)} MB) – keep this page open</div>`; }, rej, res));
-      await setDoc(doc(db, 'notes', id), { title, sub: $('#nsu').value, free, price: free ? 0 : price, size: f.size, pages, path, published: $('#npb').checked, at: serverTimestamp(), v: Date.now(), by: auth.currentUser.email });
+      let prev = 0; if (!free) { box.innerHTML = '<div class="msg info">👁 Making the free 5-page preview…</div>'; try { prev = await makePreview(await f.arrayBuffer(), path); } catch (e) { toast('Preview not made: ' + (e.message || e) + ' – use 👁 Make preview later', 'err'); } }
+      await setDoc(doc(db, 'notes', id), { title, sub: $('#nsu').value, free, price: free ? 0 : price, size: f.size, pages, path, prev, published: $('#npb').checked, at: serverTimestamp(), v: Date.now(), by: auth.currentUser.email });
       toast('✓ Notes uploaded', 'ok'); replace(notesAdmin);
     } catch (e) { $('#ngo').disabled = false; msg(box, esc(/storage\/|bucket|CORS|unauthorized/i.test(String(e.code || e.message)) ? 'Upload failed – finish the Storage setup (Blaze, Storage, rules, bucket name). ' + (e.code || e.message) : errText(e))); }
   };
   $$('[data-no]').forEach(b => b.onclick = () => C.openNote(L[+b.dataset.no]));
+  $$('[data-nv]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.nv]; b.disabled = true; b.textContent = '⏳ Making…';
+    try { const { m, s } = await storage(), buf = await m.getBytes(m.ref(s, n.path), 60 * 1048576), k = await makePreview(buf, n.path); await updateDoc(doc(db, 'notes', n.id), { prev: k, v: Date.now() }); toast('👁 Preview ready – first ' + k + ' pages', 'ok'); replace(notesAdmin); }
+    catch (e) { b.disabled = false; b.textContent = '👁 Make preview'; toast(errText(e), 'err'); } });
   $$('[data-np]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.np]; try { await updateDoc(doc(db, 'notes', n.id), { published: !n.published }); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
   $$('[data-ne]').forEach(b => b.onclick = () => { const n = L[+b.dataset.ne];
     const o = C.sheet(`<h3 style="margin:0 0 6px">✏️ Edit notes</h3><label class="l">Title</label><input class="inp" id="eti" maxlength="80" value="${esc(n.title)}">
@@ -2158,11 +2183,12 @@ async function notesAdmin() {
       try { const upd = { title: o.querySelector('#eti').value.trim() || n.title, sub: o.querySelector('#esu').value, free, price: free ? 0 : price };
         if (f) { if (f.size > 40 * 1048576) return msg(o.querySelector('#emsg'), 'Max 40 MB.'); const { m, s } = await storage(); msg(o.querySelector('#emsg'), '⬆ Uploading…', 'info');
           await m.uploadBytes(m.ref(s, n.path), f, { contentType: 'application/pdf' }); Object.assign(upd, { size: f.size, pages: await pdfPages(f), v: Date.now() }); }
+        if (!free && (f || !n.prev)) { msg(o.querySelector('#emsg'), '👁 Making the 5-page preview…', 'info'); try { const { m, s } = await storage(); upd.prev = await makePreview(f ? await f.arrayBuffer() : await m.getBytes(m.ref(s, n.path), 60 * 1048576), n.path); upd.v = Date.now(); } catch (e2) { toast('Preview not made – use 👁 Make preview', 'err'); } }
         await updateDoc(doc(db, 'notes', n.id), upd); o.remove(); toast('Saved ✓', 'ok'); replace(notesAdmin); } catch (e) { msg(o.querySelector('#emsg'), esc(errText(e))); } };
   });
   $$('[data-nd]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.nd];
     if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Delete “${esc(n.title)}”?</h3><p class="small">The PDF is deleted. Students who bought it lose access.</p>`, 'Delete')) return;
-    try { try { const { m, s } = await storage(); await m.deleteObject(m.ref(s, n.path)); } catch (e2) {} await deleteDoc(doc(db, 'notes', n.id)); toast('Deleted', 'ok'); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
+    try { try { const { m, s } = await storage(); await m.deleteObject(m.ref(s, n.path)); if (n.prev) await m.deleteObject(m.ref(s, n.path.replace(/[^/]+$/, 'preview.pdf'))).catch(() => {}); } catch (e2) {} await deleteDoc(doc(db, 'notes', n.id)); toast('Deleted', 'ok'); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
 }
 
 Object.assign(VIEWS, { drafts: draftsView, rep: repView, rtab: resultsTab, notesAdmin, practice: g => practiceAdmin(g), psubj: practiceSubject, pedit: pEdit, team: teamView, notify: notifyView, dash, pick, edit: editMock, tools, preview: previewMock, attempts, results: resultsPage, students, allStudents, student,
