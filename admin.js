@@ -2151,7 +2151,7 @@ async function compressPdf(file, o, prog) {
   const lib = await loadLib(LIBS.pdf); if (!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const PL = await pdfLibW(), src = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, out = await PL.PDFDocument.create();
   const scale = Math.max(0.5, Math.min(4, (+o.dpi || 150) / 72)), q = Math.max(0.3, Math.min(0.95, (+o.q || 75) / 100));
-  let first = '';
+  let first = ''; const urls = [];
   for (let i = 1; i <= src.numPages; i++) {
     if (o.stop && o.stop()) throw new Error('Stopped');
     prog && prog(i, src.numPages);
@@ -2160,7 +2160,7 @@ async function compressPdf(file, o, prog) {
     const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
     await pg.render({ canvasContext: cx, viewport: v }).promise;
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', q));
-    if (i === 1) first = URL.createObjectURL(blob);
+    urls.push(URL.createObjectURL(blob)); if (i === 1) first = urls[0];
     const img = await out.embedJpg(new Uint8Array(await blob.arrayBuffer())), page = out.addPage([v1.width, v1.height]);
     page.drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
     cv.width = cv.height = 0; pg.cleanup();
@@ -2168,30 +2168,32 @@ async function compressPdf(file, o, prog) {
   out.setTitle(file.name.replace(/\.pdf$/i, '')); out.setCreator('IQ FOR U');
   const bytes = await out.save({ useObjectStreams: true });
   try { src.destroy(); } catch (e) {}
-  return { blob: new File([bytes], file.name.replace(/\.pdf$/i, '') + '.pdf', { type: 'application/pdf' }), pages: out.getPageCount(), first };
+  return { blob: new File([bytes], file.name.replace(/\.pdf$/i, '') + '.pdf', { type: 'application/pdf' }), pages: out.getPageCount(), first, urls };
 }
 // a file input + a box: when a PDF is chosen it is compressed at once; the input then carries ._out (the file to upload)
 function attachCompressor(inp, box) {
-  let run = 0;
+  let run = 0, URLS = [];
   const show = h => { box.innerHTML = h; };
   const go = async () => {
     const f = inp.files[0]; inp._out = f || null; if (!f) return show('');
     if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return show('');
     if (f.size < 1.5 * 1048576) return show(`<div class="cmpb"><div class="tiny mut">📄 ${esc(mb(f.size))} – small already, no need to compress.</div></div>`);
-    const me = ++run;
+    const me = ++run; URLS.forEach(u => URL.revokeObjectURL(u)); URLS = [];
     show(`<div class="cmpb"><b>⚡ Making it smaller…</b> <span class="tiny mut">${esc(mb(f.size))} · DPI ${CMP.dpi} · quality ${CMP.q}%</span><div class="dlbar"><i id="cmpbar"></i></div><div class="tiny mut" id="cmpt">Reading the PDF…</div><button class="btn gh sm" type="button" id="cmpx" style="margin-top:6px">Stop – upload the original</button></div>`);
     let stop = false; box.querySelector('#cmpx').onclick = () => { stop = true; };
     try {
       const r = await compressPdf(f, { dpi: CMP.dpi, q: CMP.q, stop: () => stop || me !== run }, (i, n) => { if (me !== run) return; const b = box.querySelector('#cmpbar'), t = box.querySelector('#cmpt'); if (b) b.style.width = Math.round(i / n * 100) + '%'; if (t) t.textContent = `Page ${i} / ${n}…`; });
       if (me !== run) return;
+      URLS = r.urls || [];
       const save = Math.round((1 - r.blob.size / f.size) * 100), better = r.blob.size < f.size * 0.95;
       inp._out = better ? r.blob : f;
       show(`<div class="cmpb ok"><div style="display:flex;gap:10px;align-items:center">${r.first ? `<img src="${r.first}" alt="Page 1" class="cmpi">` : ''}<div style="flex:1">
         ${better ? `<b>✅ ${esc(mb(f.size))} → ${esc(mb(r.blob.size))}</b><div class="small" style="color:#16A34A;font-weight:800">${save}% smaller · ${r.pages} pages</div>` : `<b>📄 ${esc(mb(f.size))}</b><div class="small mut">Could not make it smaller – the original will be uploaded.</div>`}
         <div class="tiny mut" style="margin-top:4px">Tap the page to zoom and check the small letters.</div></div></div>
         ${better ? `<div class="g2" style="margin-top:8px"><label class="sw" style="margin:0"><input type="radio" name="cmpu_${inp.id}" value="c" checked> Upload small (${esc(mb(r.blob.size))})</label><label class="sw" style="margin:0"><input type="radio" name="cmpu_${inp.id}" value="o"> Upload original</label></div>` : ''}
-        <button class="btn gh sm" type="button" id="cmpre" style="margin-top:6px">⚙️ Quality: DPI ${CMP.dpi} · ${CMP.q}% – change</button></div>`);
-      const im = box.querySelector('.cmpi'); if (im) im.onclick = () => { const z = C.sheet(`<img src="${r.first}" alt="Page 1" style="width:100%;border:1px solid var(--line);border-radius:8px">`); };
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${better ? `<button class="btn sm" type="button" id="cmpv">👁 Check all ${r.pages} pages</button>` : ''}<button class="btn gh sm" type="button" id="cmpre">⚙️ Quality: DPI ${CMP.dpi} · ${CMP.q}% – change</button></div></div>`);
+      const im = box.querySelector('.cmpi'); if (im) im.onclick = () => pageViewer(URLS, 0, f, r);
+      const cv = box.querySelector('#cmpv'); if (cv) cv.onclick = () => pageViewer(URLS, 0, f, r);
       box.querySelectorAll(`[name="cmpu_${inp.id}"]`).forEach(x => x.onchange = () => { inp._out = x.value === 'c' ? r.blob : f; });
       box.querySelector('#cmpre').onclick = () => cmpSettings(go);
     } catch (e) {
@@ -2201,6 +2203,17 @@ function attachCompressor(inp, box) {
   };
   inp.addEventListener('change', go);
   return go;
+}
+// 👁 look at every compressed page before uploading (zoom to check small letters)
+function pageViewer(urls, at, f, r) {
+  if (!urls.length) return;
+  const o = document.createElement('div'); o.className = 'pgv';
+  o.innerHTML = `<div class="pgvh"><b>👁 ${urls.length} pages · ${esc(mb(f.size))} → ${esc(mb(r.blob.size))}</b><button class="btn sm" type="button" id="pgz">🔍 Zoom</button><button class="btn gh sm" type="button" id="pgx">✕ Close</button></div>
+    <div class="pgvb" id="pgb">${urls.map((u, i) => `<div class="pgvp"><img loading="lazy" src="${u}" alt="Page ${i + 1}"><span>Page ${i + 1}</span></div>`).join('')}</div>`;
+  document.body.appendChild(o);
+  o.querySelector('#pgx').onclick = () => o.remove();
+  o.querySelector('#pgz').onclick = e => { const z = o.querySelector('#pgb').classList.toggle('z2'); e.target.textContent = z ? '🔍 Normal' : '🔍 Zoom'; };
+  history.pushState({ pgv: 1 }, ''); const back = () => { o.remove(); window.removeEventListener('popstate', back); }; window.addEventListener('popstate', back);
 }
 function cmpSettings(after) {
   const o = C.sheet(`<h3 style="margin:0 0 6px">⚙️ Compress quality</h3><div class="small mut">Higher = clearer but bigger. Best for notes: <b>DPI 150 · 75%</b>. Small letters blurred? Use 180 · 80%.</div>

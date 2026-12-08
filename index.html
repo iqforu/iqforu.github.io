@@ -522,6 +522,12 @@ body.noscroll{overflow:hidden}
 body.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--y);z-index:99;animation:snapb 1s ease-in-out infinite}
 @keyframes snapb{0%{left:-40%}100%{left:100%}}
 /* v7.4.3 · admin PDF compressor */
+.pgv{position:fixed;inset:0;z-index:200;background:#1E293B;display:flex;flex-direction:column}
+.pgvh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0F172A;color:#fff}.pgvh b{flex:1;font-size:14px}
+.pgvb{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:14px;-webkit-overflow-scrolling:touch}
+.pgvp{width:100%;max-width:720px;position:relative}.pgvp img{width:100%;display:block;border-radius:4px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pgvp span{position:absolute;top:6px;left:6px;background:rgba(15,23,42,.75);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.pgvb.z2{align-items:flex-start}.pgvb.z2 .pgvp{width:200%;max-width:none}
 .cmpb{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:#F8FAFC}.cmpb.ok{background:#F0FDF4;border-color:#86EFAC}
 .cmpi{width:64px;height:auto;max-height:90px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;flex:none;background:#fff}
 /* v7.4.2 · compact professional tabs, practice rows, notes */
@@ -1087,7 +1093,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4.3';
+const APPV = '7.4.4';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -2902,7 +2908,7 @@ async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=743');
+    const m = await import('./admin.js?v=744');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
       rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }
