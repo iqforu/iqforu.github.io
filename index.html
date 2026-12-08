@@ -521,6 +521,48 @@ body.noscroll{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.top img{animation:none}}
 body.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--y);z-index:99;animation:snapb 1s ease-in-out infinite}
 @keyframes snapb{0%{left:-40%}100%{left:100%}}
+/* v7.4.2 · compact professional tabs, practice rows, notes */
+.mtabs{background:#F1F5F9;border:0;border-radius:12px;padding:4px;gap:4px;overflow:visible}
+.mtabs button{padding:8px 4px;font-size:13.5px;border:0!important;border-radius:9px;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+.mtabs button .ic{width:16px;height:16px}
+.mtabs button.on{background:#fff!important;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.16)}
+.grp{grid-template-columns:1fr!important;gap:8px}
+.gc{flex-direction:row!important;align-items:center!important;gap:12px;padding:11px 12px!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(15,23,42,.05)!important;background:#fff!important;border-radius:14px!important;grid-column:auto!important}
+.gc>*{width:auto!important}.gc .gi{width:42px!important;height:42px!important;font-size:20px!important;margin:0!important;flex:none;border-radius:12px}
+.gc .gt{flex:1;min-width:0}.gc b{font-size:15px}.gc small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc i{position:static!important;flex:none;background:#F1F5F9;border-radius:20px;padding:3px 9px;font-size:11.5px;color:var(--ink2)}
+.gc .gch{flex:none;color:var(--mut)}.gc .gch .ic{width:16px;height:16px}
+@media (min-width:820px){.grp{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.ntb{margin:4px 0 12px}
+.nsi{width:38px!important;height:38px!important;border-radius:11px;font-size:18px;flex:none;display:grid;place-items:center}
+.nhc{border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(15,23,42,.05)!important;padding:12px!important;border-radius:14px!important}
+.nhc .ni{width:42px;height:42px;border-radius:12px}.nhc .ni svg{width:22px;height:22px}.nhc b{font-size:15px!important}
+.nhc .go{padding:6px 10px!important;font-size:12px!important}
+.ncombo{border:1px solid var(--line)!important;box-shadow:0 4px 16px -8px rgba(15,23,42,.25)!important}
+.ntabs button{padding:6px 12px!important;font-size:13px!important}
+.nchips span{background:#fff;border:1px solid #CBD5E1;border-radius:20px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.nchips span.own{background:#DCFCE7;border-color:#86EFAC;color:#166534}
+.nrw{gap:12px}.npk{gap:12px}
+/* v7.4.2 · modern notes icons + home combos */
+.ni{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:0 6px 14px -6px rgba(15,23,42,.45)}
+.ni svg{width:26px;height:26px}
+.nhc .e,.nhc .ni{border:0}
+.n-free{background:#ECFDF5}.n-free .ni{background:linear-gradient(135deg,#34D399,#059669)}
+.n-buy{background:#FFFBEB}.n-buy .ni{background:linear-gradient(135deg,#FBBF24,#EA580C)}
+.n-my{background:#EFF6FF}.n-pick{background:#fff}.n-pick .ni{background:linear-gradient(135deg,#F472B6,#DB2777)}.n-my .ni{background:linear-gradient(135deg,#60A5FA,#4F46E5)}
+.ncpb{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:11px 12px;border:1.5px dashed #A78BFA;border-radius:14px;background:#F5F3FF;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ncpb .ni{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#A78BFA,#7C3AED)}.ncpb .ni svg{width:21px;height:21px}
+.ncpb b{display:block;font-size:14.5px}.ncpb small{color:var(--mut);font-size:12px}.ncpb .ar{margin-left:auto;color:var(--mut)}
+.npvb{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;background:#fff!important;margin-bottom:8px}.npvb svg{width:18px;height:18px}
+.hcb{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}.hcb::-webkit-scrollbar{display:none}
+.hcc{flex:0 0 46%;max-width:190px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;color:var(--ink);border:1.5px solid var(--ink);border-radius:16px;padding:12px;box-shadow:2px 2px 0 var(--ink);cursor:pointer;background:#EFF6FF}
+.hcc.nc-sc{background:#ECFDF5}.hcc.nc-ap{background:#F5F3FF}.hcc.nc-mg{background:linear-gradient(135deg,#FEF3C7,#FDE68A)}
+.hcc .ni{width:38px;height:38px;border-radius:11px;margin-bottom:4px;background:linear-gradient(135deg,#60A5FA,#2563EB)}.hcc .ni svg{width:20px;height:20px}
+.hcc.nc-sc .ni{background:linear-gradient(135deg,#34D399,#059669)}.hcc.nc-ap .ni{background:linear-gradient(135deg,#A78BFA,#7C3AED)}.hcc.nc-mg .ni{background:linear-gradient(135deg,#FBBF24,#D97706)}
+.hcc b{font-size:15px}.hcc small{font-size:11.5px;color:var(--ink2)}
+.hcc em{font-style:normal;font-weight:900;font-size:17px;margin-top:3px}.hcc em s{font-size:12px;color:var(--mut);font-weight:600}.hcc em.own{font-size:13px;color:#166534}
+.hcc i{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#DC2626;border-radius:7px;padding:2px 7px}
+@media (min-width:640px){.hcc{flex-basis:23%}}
 /* v7.4.1 · notes shop */
 .pr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .cbt{display:flex;flex-wrap:wrap;gap:6px}.cbt label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:13px;background:#fff}
@@ -1042,7 +1084,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4.1';
+const APPV = '7.4.2';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -1175,7 +1217,7 @@ async function practice(g, s) {
   if (!$('#pp')) return;
   const n = g => PIDX.filter(e => e.g === g).length;
   const recent = Object.entries(PSTATS).sort((a, b) => b[1].at - a[1].at).slice(0, 3);
-  $('#pp').innerHTML = pTabs('practice') + `<div class="grp">${Object.keys(PG).map(k => `<button type="button" class="gc ${PG[k].c}" data-g="${k}"><span class="gi ib ${PG[k].k}">${ic(PG[k].i)}</span><b>${PG[k].n}</b><small>${k === 'ca' ? caYears()[0] + ' · month-wise' : subjList(k).join(' · ')}</small><i>${n(k)} mock${n(k) === 1 ? '' : 's'}</i></button>`).join('')}</div>
+  $('#pp').innerHTML = pTabs('practice') + `<div class="grp">${Object.keys(PG).map(k => `<button type="button" class="gc ${PG[k].c}" data-g="${k}"><span class="gi ib ${PG[k].k}">${ic(PG[k].i)}</span><span class="gt"><b>${PG[k].n}</b><small>${k === 'ca' ? caYears()[0] + ' · month-wise' : subjList(k).join(' · ')}</small></span><i>${n(k)} mock${n(k) === 1 ? '' : 's'}</i><span class="gch">${ic('chev')}</span></button>`).join('')}</div>
     <div class="cont" style="margin-top:12px"><span class="ib k6">${ic('ticket')}</span><div style="flex:1">${passActive() ? '<b>Monthly Pass active</b> – all practice mocks are open for you ✓' : 'Every subject: <b>' + freeTxt() + '</b>.<br>Monthly Pass → <b>all practice mocks</b> + Live mocks'}</div></div>
     ${recent.length ? `<div class="sec">Recently practised</div>${recent.map(([id, r]) => { const e = PIDX.find(z => z.id === id); return e ? `<button type="button" class="subj" data-open="${esc(id)}"><div class="ic">${subjIc(e.g, e.s)}</div><div style="flex:1;text-align:left"><b>${esc(subjName(e.g, e.s))} · Mock ${e.no}</b><div class="tiny mut">${r.s}/${r.t} · ${pPct(r)}% · ${esc(agoTxt(r.at))}</div></div><div class="rt">Review ›</div></button>` : ''; }).join('')}` : ''}
     ${footHtml()}`;
@@ -1436,6 +1478,7 @@ function renderHome() {
         <button class="btn dk sm" type="button" id="hs">${live[0] ? (st(hero) === 'resume' ? 'Resume' : 'Start test') : 'View test'} ${ic('arrow')}</button></div></div>` : ''}
     ${PUB.showRegCount && (PUB.regCount || 0) >= (PUB.regMin ?? 100) ? `<div class="regb">${ic('users')} <b>${regLabel(PUB.regCount)}</b> students registered</div>` : ''}
     <div id="hsub"></div>
+    <div id="hcmb"></div>
     <div id="hp"></div>
     ${up.length > (hero && !live[0] ? 1 : 0) ? `<div class="sec">Upcoming tests <button type="button" data-go="tests">See all ›</button></div>
     <div class="ulist">${up.filter(x => x !== hero).slice(0, 3).map(x => `<div class="it"><div class="e ib k1" style="width:40px;height:40px;font-size:18px">${ic('cal')}</div><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(x.title)}</b><div class="tiny mut">${esc(fmtDT(x.startAt))} · ${x.count} Q · ${esc(x.category || 'Other')}</div></div>${priceChip(x)}</div>`).join('')}</div>` : ''}
@@ -1443,7 +1486,7 @@ function renderHome() {
     <div class="qlk"><button type="button" data-go="results"><span class="ib k2">${ic('results')}</span>Results</button>${qLink('pyq', 'pyq', 'k7', 'PYQs')}${qLink('combo', 'combo', 'k4', 'Combo')}${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}</div>
     ${footHtml()}`;
   if (USER && PROFILE) homePractice();
-  homeSubjects();
+  homeSubjects(); homeCombos();
   $$('#hm [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-soon]').forEach(b => b.onclick = () => toast(b.dataset.soon + ' – coming soon!', 'info'));
   $('#hnt').onclick = () => PUB.notesOn ? go('notes') : openLink('notes', 'Notes'); $('#hpy').onclick = () => openLink('pyq', 'PYQs'); $('#hpq').onclick = () => openLink('pyq', 'PYQs'); $('#hbn').onclick = () => PUB.notesOn ? go('notes') : buyNotes();
@@ -1474,6 +1517,19 @@ async function homeSubjects() {
   HANIM = false;
   $$('#hsub [data-ps]').forEach(b => b.onclick = () => { const [g, n] = b.dataset.ps.split('|'); go('practice/' + g + '/' + encodeURIComponent(n)); });
   $$('#hsub [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+}
+// v7.4.2 · Home → 📚 Notes combos (small cards, scroll sideways)
+async function homeCombos() {
+  const box = $('#hcmb'); if (!box || !PUB.notesOn) return;
+  const CB = comboList(); if (!CB.length) return;
+  if (USER) { try { await loadOwn(); } catch (e) {} }
+  if (!$('#hcmb')) return;
+  const short = n => n.replace(/ Combo$/, '').replace('General Studies', 'GS').replace('General Science', 'Science');
+  box.innerHTML = `<div class="sec">📚 Notes Combos <button type="button" data-go="notes/buy">See all ›</button></div><div class="hcb">${CB.map(c => { const q = comboQuote(c), mine = q.all;
+    return `<button type="button" class="hcc nc-${esc(c.id)}" data-hcb="${esc(c.id)}"><span class="ni">${nsvg(c.id === 'mg' ? 'crown' : c.id === 'sc' ? 'flask' : c.id === 'ap' ? 'brain' : 'globe')}</span><b>${esc(short(c.n))}</b><small>${(c.subs || []).length} subjects${c.ol ? ' + one-liners' : ''}</small>
+      ${mine ? '<em class="own">✓ Yours</em>' : `<em>${c.m > q.price ? `<s>₹${c.m}</s> ` : ''}₹${q.price}</em>`}${+c.days > 0 && !mine ? `<i>🎁 ${passTxt(+c.days)}</i>` : ''}</button>`; }).join('')}</div>`;
+  $$('#hcmb [data-hcb]').forEach(b => b.onclick = () => { NBTAB = b.dataset.hcb; go('notes/buy'); });
+  $$('#hcmb [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 }
 // ☰ side menu
 function drawer() {
@@ -2318,7 +2374,7 @@ const FAQ = [
   ['How do I register?', 'Tap <b>Login → Register</b>. Enter your name, mobile, state, Gmail and a password (or use Google). Tick “I agree” and press Register. It is free.'],
   ['What is a Live Mock?', 'A test on a fixed date and time, written by everyone together. After the result time you get your <b>score, rank, merit list and response sheet</b>.'],
   ['What is Practice?', 'Subject-wise mocks you can write any time. In every subject the first mocks are <b>FREE</b>. With a Pass, all practice mocks open.'],
-  ['What does the Monthly Pass give?', 'All <b>practice mocks</b>, all <b>🎟 PASS live mocks</b> and all <b>paid notes</b> in the Notes tab – for the days of your plan. Profile → Get Pass.'],
+  ['What does the Monthly Pass give?', 'All <b>practice mocks</b> and all <b>🎟 PASS live mocks</b> – for the days of your plan. Notes are bought separately in 📚 Notes (every combo comes with a FREE Pass). Profile → Get Pass.'],
   ['How do I pay? Is it safe?', 'Payment is by a secure RBI-authorised payment gateway – UPI, cards or net banking. We never see your card or UPI PIN. After paying, the pass opens at once (or within 10 minutes).'],
   ['Money was taken but the pass is not active', 'Do not pay again. Wait 10 minutes – the server checks with the payment gateway automatically. Still not active? Profile → Contact us with the <b>Payment ID</b>.'],
   ['When does my result come?', 'At the result date &amp; time shown on the test card. You get a 🔔 notification when it is out.'],
@@ -2564,6 +2620,20 @@ const NP = () => { const c = PUB.nprice || {}, o = {}; Object.keys(NP_DEF).forEa
 const slabP = n => { const c = NP(), S = c.slab || NP_DEF.slab, top = S.length - 1; if (n <= 0) return 0; const p = n <= top ? +S[n] : +S[top] + (n - top) * (+c.extra || 0); return Math.round(Math.min(+c.cap || Infinity, p)); };
 const NICON = { History: '🏛️', Geography: '🌍', Polity: '⚖️', Economics: '💰', 'Art & Culture': '🎨', EVS: '🌱', Physics: '🔭', Chemistry: '⚗️', Biology: '🧬', Maths: '➗', Computer: '💻', Geometry: '📐', Reasoning: '🧩', 'English Grammar': '✍️', 'Current Affairs': '📰', CDP: '👶', Odia: '📝' };
 const nIcon = s => NICON[s] || '📘';
+const NSUB_IC = { Geometry: ['grid', 'k2'], 'English Grammar': ['book', 'k8'], 'Current Affairs': ['news', 'k4'], CDP: ['users', 'k5'] };
+const nSubIc = s => { const [i, k] = SUBJ_IC[s] || NSUB_IC[s] || ['book', 'k6']; return `<span class="ib nsi ${k}">${ic(i)}</span>`; };   // v7.4.2: same icons as Home
+// v7.4.2 · clean line icons (white on a colour tile)
+const NSV = { read: '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>',
+  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  lib: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/><path d="M12 10v6"/><path d="m9 13 3 3 3-3"/>',
+  ticket: '<path d="M3 7a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+  flask: '<path d="M9 2h6M10 2v6L4 19a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L14 8V2"/><path d="M7 15h10"/>',
+  brain: '<path d="M12 5a3 3 0 0 0-6 .5A3 3 0 0 0 4 11a3 3 0 0 0 1 5 3 3 0 0 0 6 1V5z"/><path d="M12 5a3 3 0 0 1 6 .5A3 3 0 0 1 20 11a3 3 0 0 1-1 5 3 3 0 0 1-6 1"/>',
+  check: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+  crown: '<path d="m2 8 5 4 5-7 5 7 5-4-2 12H4z"/><path d="M4 20h16"/>' };
+const nsvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NSV[k] || ''}</svg>`;
 const ownSubs = () => (OWN && OWN.subs) || [];
 const ownsSub = s => ownSubs().includes(s);
 const subNotes = s => (NSTORE || []).filter(n => !n.free && (n.sub || '') === s);
@@ -2586,16 +2656,17 @@ async function notesView(a) {
   if (a === 'buy') return buyNotesView();
   if (a === 'pick') return pickNotes();
   if (a === 'my') return myNotes();
+  if (a !== 'hub') return buyNotesView();   // v7.4.2: Notes opens straight on Buy Notes (tabs on top)
   topMain(); $('#topin').querySelector('.t2').textContent = 'Notes';
   const row = (k, icn, cls, t, d) => `<button type="button" class="nl" data-l="${k}|${t}"><span class="ib ${cls}">${ic(icn)}</span><span><b>${t}</b><small>${d}</small></span><span class="ar">${ic('chev')}</span></button>`;
   const cb = comboList(), from = cb.length ? Math.min(...cb.map(c => c.p)) : 0;
   shell(`<div class="wrapw fade"><h2 style="margin:6px 0 2px;font-size:21px">📚 Notes</h2><div class="small mut" style="margin-bottom:12px">Read free notes, or get the full notes – read in the app and download.</div>
     <div class="nhub">
-      <button type="button" class="nhc" style="background:#ECFDF5" data-n="free"><span class="e">📗</span><span><b>Free Notes</b><small>Short notes &amp; one-liners · read &amp; download</small></span><span class="go">Open ›</span></button>
-      <button type="button" class="nhc" style="background:var(--cy)" data-n="buy"><span class="e">🛒</span><span><b>Buy Notes</b><small>${cb.length ? 'Combos from ₹' + from + ' · ' : ''}one subject ₹${slabP(1)}</small></span><span class="go">Open ›</span></button>
-      <button type="button" class="nhc" style="background:#EFF6FF" data-n="my"><span class="e">📂</span><span><b>My Notes</b><small>Notes you bought · view &amp; download</small></span><span class="go">Open ›</span></button>
+      <button type="button" class="nhc n-free" data-n="free"><span class="ni">${nsvg('read')}</span><span><b>Free Notes</b><small>Short notes &amp; one-liners · read &amp; download</small></span><span class="go">Open ›</span></button>
+      <button type="button" class="nhc n-buy" data-n="buy"><span class="ni">${nsvg('bag')}</span><span><b>Buy Notes</b><small>${cb.length ? 'Combos from ₹' + from + ' · ' : ''}one subject ₹${slabP(1)}</small></span><span class="go">Open ›</span></button>
+      <button type="button" class="nhc n-my" data-n="my"><span class="ni">${nsvg('lib')}</span><span><b>My Notes</b><small>Notes you bought · view &amp; download</small></span><span class="go">Open ›</span></button>
     </div>
-    <button type="button" class="link" id="ncp" style="margin:4px 0 14px">🎟 Have a coupon code?</button>
+    <button type="button" class="ncpb" id="ncp"><span class="ni">${nsvg('ticket')}</span><span><b>Have a coupon code?</b><small>Got a code from IQ FOR U? Apply it here</small></span><span class="ar">${ic('chev')}</span></button>
     <div class="sec">More</div>${row('pyq', 'pyq', 'k2', 'Previous Year Papers', 'OSSSC · SSC · Railway · TET')}
     <div class="sec">Follow us</div><div class="qlk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}${qLink('yt', 'yt', 'cyt', 'YouTube')}</div></div>${footHtml()}`, 'notes');
   $$('[data-n]').forEach(b => b.onclick = () => go('notes/' + b.dataset.n));
@@ -2610,17 +2681,24 @@ function notesSoon() {   // Notes Store OFF → the old page with links
     <div class="sec">Follow us</div><div class="qlk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}${qLink('yt', 'yt', 'cyt', 'YouTube')}</div></div>${footHtml()}`, 'notes');
   $$('[data-l]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.l.split('|'); openLink(k, t); });
 }
-const nrow = (n, btns) => `<div class="nrw"><span class="e">${n.kind === 'ol' ? '⚡' : '📄'}</span><span class="t"><b>${esc(n.title)}</b><small>${esc(n.sub || '')}${n.kind === 'ol' ? ' · One-liners' : ''}${n.pages ? ' · ' + n.pages + ' pages' : ''}${n.size ? ' · ' + (n.size / 1048576).toFixed(1) + ' MB' : ''}</small></span><span class="b">${btns}</span></div>`;
+const nTabs = on => `<div class="mtabs ntb">${[['free', 'Free Notes'], ['buy', 'Buy Notes'], ['my', 'My Notes']].map(([k, t]) => `<button type="button" data-ntb="${k}" class="${on === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+const bindNTabs = () => $$('[data-ntb]').forEach(b => b.onclick = () => { if (!b.classList.contains('on')) go('notes/' + b.dataset.ntb); });
+const nTop = () => { topMain(); const t = $('#topin').querySelector('.t2'); if (t) t.textContent = 'Notes'; };
+const nrow = (n, btns) => `<div class="nrw">${nSubIc(n.sub || '')}<span class="t"><b>${esc(n.title)}</b><small>${esc(n.sub || '')}${n.kind === 'ol' ? ' · One-liners' : ''}${n.pages ? ' · ' + n.pages + ' pages' : ''}${n.size ? ' · ' + (n.size / 1048576).toFixed(1) + ' MB' : ''}</small></span><span class="b">${btns}</span></div>`;
 // 📗 Free Notes – everybody (logged in) reads and downloads; the download has the IQ FOR U brand on every page
 async function freeNotes() {
-  topBack('Free Notes', 'notes');
-  shell(`<div class="wrapw fade" id="nfr"><div class="card center mut">Loading notes…</div></div>${footHtml()}`, 'notes');
+  nTop();
+  shell(`<div class="wrapw fade">${nTabs('free')}<div id="nfr"><div class="card center mut">Loading notes…</div></div></div>${footHtml()}`, 'notes'); bindNTabs();
   await loadNotesList(); if (!$('#nfr')) return;
   const F = NSTORE.filter(n => n.free), subs = ['All', ...new Set(F.map(n => n.sub || 'Other'))], L = F.filter(n => FSUB === 'All' || (n.sub || 'Other') === FSUB);
-  $('#nfr').innerHTML = `<h2 style="margin:6px 0 2px;font-size:20px">📗 Free Notes</h2><div class="small mut" style="margin-bottom:10px">${USER ? 'Read in the app or ⬇ download.' : 'Login to read and download – it is free.'}</div>
+  const row = (k, icn, cls, t, d) => `<button type="button" class="nl" data-l="${k}|${t}"><span class="ib ${cls}">${ic(icn)}</span><span><b>${t}</b><small>${d}</small></span><span class="ar">${ic('chev')}</span></button>`;
+  $('#nfr').innerHTML = `<div class="small mut" style="margin:2px 2px 10px">${USER ? 'Free short notes &amp; one-liners – read in the app or ⬇ download.' : 'Login to read and download – it is free.'}</div>
     ${subs.length > 2 ? `<div class="chips" style="margin:2px 0 10px">${subs.map(s => `<button type="button" data-fs="${esc(s)}" class="${s === FSUB ? 'on' : ''}">${esc(s)}</button>`).join('')}</div>` : ''}
     ${L.length ? L.map(n => nrow(n, `<button class="btn gh sm" type="button" data-rv="${esc(n.id)}">👁 Read</button><button class="btn sm" type="button" data-dl="${esc(n.id)}" aria-label="Download">⬇</button>`)).join('') : '<div class="card center mut">Free notes are coming soon.</div>'}
-    <button type="button" class="nhc" style="background:var(--cy);margin-top:14px" id="fbuy"><span class="e">🛒</span><span><b>Want the full notes?</b><small>Combos with a FREE Pass · one subject ₹${slabP(1)}</small></span><span class="go">Buy ›</span></button>`;
+    <button type="button" class="nhc n-buy" style="margin-top:14px" id="fbuy"><span class="ni">${nsvg('bag')}</span><span><b>Want the full notes?</b><small>Combos with a FREE Pass · one subject ₹${slabP(1)}</small></span><span class="go">Buy ›</span></button>
+    <div class="sec">More</div>${row('pyq', 'pyq', 'k2', 'Previous Year Papers', 'OSSSC · SSC · Railway · TET')}
+    <div class="sec">Follow us</div><div class="qlk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}${qLink('yt', 'yt', 'cyt', 'YouTube')}</div>`;
+  $$('#nfr [data-l]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.l.split('|'); openLink(k, t); });
   $$('[data-fs]').forEach(b => b.onclick = () => { FSUB = b.dataset.fs; freeNotes(); });
   $('#fbuy').onclick = () => go('notes/buy');
   bindNoteBtns();
@@ -2633,8 +2711,8 @@ function bindNoteBtns(root) {
 }
 // 🛒 Buy Notes – combo tabs + "pick your subjects"
 async function buyNotesView() {
-  topBack('Buy Notes', 'notes');
-  shell(`<div class="wrapw fade" id="nby"><div class="card center mut">Loading…</div></div>${footHtml()}`, 'notes');
+  nTop();
+  shell(`<div class="wrapw fade">${nTabs('buy')}<div id="nby"><div class="card center mut">Loading…</div></div></div>${footHtml()}`, 'notes'); bindNTabs();
   await Promise.all([loadNotesList(), loadOwn(true)]); if (!$('#nby')) return;
   const CB = comboList(); if (!NBTAB || !CB.find(c => c.id === NBTAB)) NBTAB = CB.length ? CB[0].id : null;
   const c = CB.find(x => x.id === NBTAB), short = n => n.replace(/ Combo$/, '').replace('General Studies', 'GS').replace('General Science', 'Science');
@@ -2642,20 +2720,21 @@ async function buyNotesView() {
   if (c) {
     const q = comboQuote(c), pass = +c.days > 0 ? `<span class="nbonus">🎁 + ${passTxt(+c.days)} FREE</span>` : '';
     card = `<div class="ncombo nc-${esc(c.id)}"><div class="nch"><b>${esc(c.n)}</b><span>${c.m > q.price ? `<s>₹${c.m}</s>` : ''}<em>₹${q.price}</em></span></div>${pass}
-      <div class="nchips">${q.give.map(s => `<button type="button" class="${ownsSub(s) ? 'own' : ''}" data-pv="${esc(s)}">${nIcon(s)} ${esc(s)}${ownsSub(s) ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="nchips">${q.give.map(s => `<span class="${ownsSub(s) ? 'own' : ''}">${esc(s)}${ownsSub(s) ? ' ✓' : ''}</span>`).join('')}</div>
       ${c.ol ? `<div class="nol">➕ ${esc(c.ol)}</div>` : ''}
       ${q.credit > 0 && !q.all ? `<div class="msg ok" style="margin:8px 0">✓ You already have ${q.give.filter(ownsSub).length} of these subjects → upgrade price <b>₹${q.price}</b> (₹${c.p} − ₹${q.credit})</div>` : ''}
       ${q.all ? `<div class="msg ok" style="margin:8px 0">✓ You have every subject of this combo.${+c.days > 0 ? ' Buying again gives only the free Pass days.' : ''}</div>` : ''}
-      ${q.all && !(+c.days > 0) ? `<button class="btn gh block" type="button" onclick="location.hash='#/notes/my'">📂 Open My Notes</button>` : `<button class="btn dk block" type="button" id="cbuy">Buy ${esc(short(c.n))} Combo · ₹${q.price}</button>`}
-      <div class="tiny mut center" style="margin-top:6px">👁 Tap a subject to read its free preview</div></div>`;
+      <button class="btn block npvb" type="button" id="cprv">${nsvg('eye')} Free Preview · 5 pages each</button>
+      ${q.all && !(+c.days > 0) ? `<button class="btn gh block" type="button" onclick="location.hash='#/notes/my'">📂 Open My Notes</button>` : `<button class="btn dk block" type="button" id="cbuy">Buy ${esc(short(c.n))} Combo · ₹${q.price}</button>`}</div>`;
   }
   $('#nby').innerHTML = `${CB.length ? `<div class="ntabs">${CB.map(x => `<button type="button" data-cb="${esc(x.id)}" class="${x.id === NBTAB ? 'on' : ''}">${esc(short(x.n))}</button>`).join('')}</div>${card}` : ''}
     <div class="sec">Only some subjects?</div>
-    <button type="button" class="nhc" style="background:#fff" id="npk"><span class="e">☑️</span><span><b>Pick your subjects</b><small>${[1, 3, 5].filter(i => i < (NP().slab || []).length).map(i => i + ' = ₹' + slabP(i)).join(' · ')} (notes + one-liners)</small></span><span class="go">Select ›</span></button>
-    <button type="button" class="link" id="ncp" style="margin:6px 0">🎟 Have a coupon code?</button>
+    <button type="button" class="nhc n-pick" id="npk"><span class="ni">${nsvg('check')}</span><span><b>Pick your subjects</b><small>${[1, 3, 5].filter(i => i < (NP().slab || []).length).map(i => i + ' = ₹' + slabP(i)).join(' · ')} (notes + one-liners)</small></span><span class="go">Select ›</span></button>
+    <button type="button" class="ncpb" id="ncp"><span class="ni">${nsvg('ticket')}</span><span><b>Have a coupon code?</b><small>Got a code from IQ FOR U? Apply it here</small></span><span class="ar">${ic('chev')}</span></button>
     <div class="tiny mut center" style="margin-top:8px">${payLine()}<br>Notes open in 📂 My Notes right after payment – read in the app and download (your name is printed on the downloaded PDF).</div>`;
   $$('[data-cb]').forEach(b => b.onclick = () => { NBTAB = b.dataset.cb; buyNotesView(); });
   $('#npk').onclick = () => go('notes/pick'); $('#ncp').onclick = couponSheet;
+  if ($('#cprv')) $('#cprv').onclick = () => previewSheet(c.n, comboQuote(c).give);
   if ($('#cbuy')) $('#cbuy').onclick = () => { const q = comboQuote(c); checkout({ plan: 'ncombo:' + c.id, title: c.n, price: q.price, mrp: Math.round(c.p), credit: q.credit, subs: q.give, days: +c.days || 0, ol: c.ol }); };
   bindNoteBtns($('#nby'));
 }
@@ -2667,11 +2746,11 @@ async function pickNotes() {
   const cfg = NP(), S = cfg.subs || [];
   [...PICK].forEach(s => { if (ownsSub(s) || !S.includes(s) || !subNotes(s).length) PICK.delete(s); });
   const top = (cfg.slab || []).length - 1;
-  $('#npi').innerHTML = `<h2 style="margin:6px 0 2px;font-size:20px">☑️ Select subjects</h2><div class="small mut" style="margin-bottom:8px">More subjects = cheaper per subject. Each subject = notes + its one-liners.</div>
+  $('#npi').innerHTML = `<div class="small mut" style="margin:2px 2px 8px">More subjects = cheaper per subject. Each subject = notes + its one-liners.</div>
     <table class="nslab">${Array.from({ length: top }, (_, i) => i + 1).map(i => `<tr data-sl="${i}"><td>${i} subject${i > 1 ? 's' : ''}</td><td>₹${slabP(i)}</td></tr>`).join('')}${+cfg.extra ? `<tr data-sl="${top + 1}"><td>${top + 1}+ subjects</td><td>+₹${cfg.extra} each${+cfg.cap ? ' (max ₹' + cfg.cap + ')' : ''}</td></tr>` : ''}</table>
     <div class="ntip" id="ntip"></div>
     ${S.map(s => { const has = ownsSub(s), none = !subNotes(s).length, pv = subPrev(s);
-      return `<button type="button" class="npk ${PICK.has(s) ? 'on' : ''} ${has || none ? 'dis' : ''}" data-pk="${esc(s)}" ${has || none ? 'aria-disabled="true"' : ''}><span class="cb">${PICK.has(s) || has ? '✓' : ''}</span><span class="e">${nIcon(s)}</span><span class="t"><b>${esc(s)}</b><small>${has ? 'Already yours ✓' : none ? 'Coming soon' : 'Notes + one-liners'}</small></span>${pv && !has ? `<span class="pv" data-pv="${esc(s)}">👁 Preview</span>` : ''}</button>`; }).join('')}`;
+      return `<button type="button" class="npk ${PICK.has(s) ? 'on' : ''} ${has || none ? 'dis' : ''}" data-pk="${esc(s)}" ${has || none ? 'aria-disabled="true"' : ''}><span class="cb">${PICK.has(s) || has ? '✓' : ''}</span>${nSubIc(s)}<span class="t"><b>${esc(s)}</b><small>${has ? 'Already yours ✓' : none ? 'Coming soon' : 'Notes + one-liners'}</small></span>${pv && !has ? `<span class="pv" data-pv="${esc(s)}">👁 Preview</span>` : ''}</button>`; }).join('')}`;
   const draw = () => {
     const n = PICK.size, p = slabP(n), full = n * slabP(1);
     $$('#npi [data-sl]').forEach(r => r.classList.toggle('on', +r.dataset.sl === Math.min(n, top + 1) && n > 0));
@@ -2688,6 +2767,13 @@ async function pickNotes() {
   $$('#npi [data-pk]').forEach(b => b.onclick = e => { if (e.target.closest('[data-pv]') || b.classList.contains('dis')) return; const s = b.dataset.pk; PICK.has(s) ? PICK.delete(s) : PICK.add(s); b.classList.toggle('on', PICK.has(s)); b.querySelector('.cb').textContent = PICK.has(s) ? '✓' : ''; draw(); });
   bindNoteBtns($('#npi')); draw();
 }
+// 👁 free preview: list of the combo's subjects, each opens its first pages
+function previewSheet(title, subs) {
+  if (!USER) return needLogin(location.hash);
+  const s = sheet(`<h3 style="margin:0 0 2px">👁 Free Preview</h3><div class="small mut" style="margin-bottom:10px">${esc(title)} · read the first pages of each subject</div>
+    ${subs.map(x => { const n = subPrev(x); return `<div class="nrw">${nSubIc(x)}<span class="t"><b>${esc(x)}</b><small>${n ? esc(n.title) + (n.prev ? ' · ' + n.prev + ' pages free' : '') : 'Preview coming soon'}</small></span><span class="b">${n ? `<button class="btn gh sm" type="button" data-pvx="${esc(x)}">👁 Read</button>` : ''}</span></div>`; }).join('')}`);
+  s.querySelectorAll('[data-pvx]').forEach(b => b.onclick = () => { const n = subPrev(b.dataset.pvx); if (n) { s.remove(); openNote(n, true); } });
+}
 // order summary → payment window → My Notes
 function checkout(o) {
   if (!USER) return needLogin(location.hash);
@@ -2698,7 +2784,7 @@ function checkout(o) {
       ${o.credit > 0 ? `<div class="g"><span>Subjects you already have</span><span>− ₹${o.credit}</span></div>` : o.mrp > o.price ? `<div class="g"><span>Bundle discount</span><span>− ₹${o.mrp - o.price}</span></div>` : ''}
       ${o.days > 0 ? `<div class="g"><span>🎁 ${passTxt(o.days)}</span><span>FREE</span></div>` : ''}
       <div class="tot"><span>Total</span><span>₹${o.price}</span></div></div>
-    <div class="small" style="margin:8px 0">${o.subs.map(s => nIcon(s) + ' ' + esc(s)).join(' · ')}${o.ol ? ' · ➕ ' + esc(o.ol) : ''}</div>
+    <div class="small" style="margin:8px 0">${o.subs.map(s => esc(s)).join(' · ')}${o.ol ? ' · ➕ ' + esc(o.ol) : ''}</div>
     <button class="btn dk block" type="button" id="cpay">Pay ₹${o.price}</button>
     <div class="tiny mut center" style="margin-top:8px">${payLine()}<br>By paying you agree to the <a href="#/page/terms">Terms</a> &amp; <a href="#/page/refund">Refund policy</a>.</div>`);
   s.querySelector('#cpay').onclick = async () => {
@@ -2740,18 +2826,18 @@ const msgIn = (el, h) => { el.innerHTML = `<div class="msg err" style="margin-to
 // 📂 My Notes – everything bought: by subject, read + download (+ download all)
 async function myNotes() {
   if (!USER) return needLogin('#/notes/my');
-  topBack('My Notes', 'notes');
-  shell(`<div class="wrapw fade" id="nmy"><div class="card center mut">Loading your notes…</div></div>${footHtml()}`, 'notes');
+  nTop();
+  shell(`<div class="wrapw fade">${nTabs('my')}<div id="nmy"><div class="card center mut">Loading your notes…</div></div></div>${footHtml()}`, 'notes'); bindNTabs();
   await Promise.all([loadNotesList(true), loadOwn(true)]); if (!$('#nmy')) return;
   const L = NSTORE.filter(n => !n.free && (ownsSub(n.sub || '') || (OWN && OWN[n.id])));
   const subs = [...new Set(L.map(n => n.sub || 'Other'))], waUrl = waHelp();
   const waiting = ownSubs().filter(s => !L.some(n => n.sub === s));
-  $('#nmy').innerHTML = `<h2 style="margin:6px 0 2px;font-size:20px">📂 My Notes</h2><div class="small mut" style="margin-bottom:10px">${L.length ? `${subs.length} subject${subs.length > 1 ? 's' : ''} · ${L.length} PDF${L.length > 1 ? 's' : ''}` : 'You have not bought notes yet.'}</div>
+  $('#nmy').innerHTML = `<div class="small mut" style="margin:2px 2px 10px">${L.length ? `${subs.length} subject${subs.length > 1 ? 's' : ''} · ${L.length} PDF${L.length > 1 ? 's' : ''}` : 'You have not bought notes yet.'}</div>
     ${L.length > 1 ? `<button class="btn block" type="button" id="dla" style="margin-bottom:12px">⬇ Download all (${L.length})</button>` : ''}
-    ${subs.map(s => `<div class="nsh">${nIcon(s)} ${esc(s)}</div>${L.filter(n => (n.sub || 'Other') === s).map(n => nrow(n, `<button class="btn gh sm" type="button" data-rv="${esc(n.id)}">👁 View</button><button class="btn sm" type="button" data-dl="${esc(n.id)}" aria-label="Download">⬇</button>`)).join('')}`).join('')}
+    ${subs.map(s => `<div class="nsh">${esc(s)}</div>${L.filter(n => (n.sub || 'Other') === s).map(n => nrow(n, `<button class="btn gh sm" type="button" data-rv="${esc(n.id)}">👁 View</button><button class="btn sm" type="button" data-dl="${esc(n.id)}" aria-label="Download">⬇</button>`)).join('')}`).join('')}
     ${waiting.length ? `<div class="note" style="margin-top:10px">⏳ ${waiting.map(esc).join(', ')} – notes will appear here as soon as they are uploaded.</div>` : ''}
-    ${L.length ? '<div class="tiny mut" style="margin:10px 2px">⬇ Downloaded PDFs have your name, Gmail and mobile on every page. Please do not share them.</div>' : `<button type="button" class="nhc" style="background:var(--cy)" onclick="location.hash='#/notes/buy'"><span class="e">🛒</span><span><b>Buy Notes</b><small>Combos with a FREE Pass</small></span><span class="go">Open ›</span></button>`}
-    <button type="button" class="link" id="ncp" style="margin:8px 0">🎟 Have a coupon code?</button>
+    ${L.length ? '<div class="tiny mut" style="margin:10px 2px">⬇ Downloaded PDFs have your name, Gmail and mobile on every page. Please do not share them.</div>' : `<button type="button" class="nhc n-buy" onclick="location.hash='#/notes/buy'"><span class="ni">${nsvg('bag')}</span><span><b>Buy Notes</b><small>Combos with a FREE Pass</small></span><span class="go">Open ›</span></button>`}
+    <button type="button" class="ncpb" id="ncp"><span class="ni">${nsvg('ticket')}</span><span><b>Have a coupon code?</b><small>Got a code from IQ FOR U? Apply it here</small></span><span class="ar">${ic('chev')}</span></button>
     ${waUrl ? `<a class="nwa" href="${esc(waUrl)}" target="_blank" rel="noopener">💬 Download problem? WhatsApp us</a>` : ''}`;
   if ($('#dla')) $('#dla').onclick = () => dlNotes(L);
   $('#ncp').onclick = couponSheet;
