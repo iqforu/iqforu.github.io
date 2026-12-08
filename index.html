@@ -521,6 +521,45 @@ body.noscroll{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.top img{animation:none}}
 body.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--y);z-index:99;animation:snapb 1s ease-in-out infinite}
 @keyframes snapb{0%{left:-40%}100%{left:100%}}
+/* v7.4.1 · notes shop */
+.pr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cbt{display:flex;flex-wrap:wrap;gap:6px}.cbt label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:13px;background:#fff}
+.cbt input{width:16px;height:16px}
+.nhub{display:grid;gap:11px}
+.nhc{display:flex;align-items:center;gap:13px;width:100%;text-align:left;font:inherit;color:var(--ink);border:1.5px solid var(--ink);border-radius:16px;padding:14px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.nhc .e{font-size:28px;width:50px;height:50px;border-radius:13px;display:grid;place-items:center;background:#fff;border:1px solid var(--ink);flex:none}
+.nhc b{font-size:16.5px;display:block}.nhc small{color:var(--ink2);font-size:12.5px}
+.nhc .go{margin-left:auto;background:var(--ink);color:var(--y);font-weight:800;border-radius:10px;padding:7px 10px;font-size:12.5px;white-space:nowrap}
+.nhc:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.ntabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;scrollbar-width:none}.ntabs::-webkit-scrollbar{display:none}
+.ntabs button{flex:none;font:inherit;border:1px solid var(--line);background:#F1F5F9;color:var(--ink);border-radius:20px;padding:8px 13px;font-size:13.5px;font-weight:800;cursor:pointer}
+.ntabs button.on{background:var(--ink);color:var(--y);border-color:var(--ink)}
+.ncombo{border:1.5px solid var(--ink);border-radius:16px;padding:14px;box-shadow:3px 3px 0 var(--ink);background:#EFF6FF}
+.ncombo.nc-sc{background:#ECFDF5}.ncombo.nc-ap{background:#F5F3FF}.ncombo.nc-mg{background:linear-gradient(135deg,#FEF3C7,#FDE68A)}
+.nch{display:flex;justify-content:space-between;align-items:center;gap:8px}.nch b{font-size:18px}
+.nch s{color:var(--mut);font-weight:600;font-size:13px;margin-right:6px}.nch em{font-style:normal;font-weight:900;font-size:23px}
+.nbonus{display:inline-block;margin-top:6px;background:#DC2626;color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:3px 8px}
+.nchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.nchips button{font:inherit;background:#fff;border:1px solid #CBD5E1;border-radius:20px;padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.nchips button.own{background:#DCFCE7;border-color:#86EFAC;color:#166534}
+.nol{background:#FEF3C7;border:1px dashed #D97706;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:800;color:#B45309;margin-bottom:10px}
+.nslab{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0 8px}.nslab td{border-bottom:1px solid var(--line);padding:6px 4px}.nslab td:last-child{text-align:right;font-weight:800}.nslab tr.on{background:#FEF9C3}
+.ntip{display:none;background:#EEF2FF;border:1px solid #A5B4FC;border-radius:12px;padding:10px;font-size:13.5px;margin:8px 0}.ntip.show{display:block}
+.npk{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:7px;background:#fff;text-align:left;cursor:pointer}
+.npk .cb{width:23px;height:23px;border:2px solid #94A3B8;border-radius:6px;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none}
+.npk.on{border-color:var(--ink);background:#FFFDF0}.npk.on .cb{background:var(--ink);border-color:var(--ink);color:var(--y)}
+.npk.dis{opacity:.55;cursor:default}.npk .e{font-size:21px}.npk b{font-size:14.5px}.npk small{display:block;color:var(--mut);font-size:12px}
+.npk .pv{margin-left:auto;font-size:12.5px;font-weight:700;color:#2563EB;white-space:nowrap;padding:4px}
+.nbar{position:fixed;left:0;right:0;bottom:64px;z-index:30;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 14px rgba(15,23,42,.08)}
+.nbar .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.nbar .t{flex:1}.nbar .t b{font-size:20px}.nbar .t small{display:block;color:#16A34A;font-weight:700;font-size:12px}
+.nsum{border:1px solid var(--line);border-radius:14px;padding:12px}.nsum>div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
+.nsum .g{color:#16A34A}.nsum .tot{border-top:1px dashed #94A3B8;margin-top:6px;padding-top:9px;font-weight:900;font-size:17px}
+.nrw{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.nrw .e{font-size:22px}.nrw .t{min-width:0;flex:1}.nrw b{font-size:14px;display:block;overflow-wrap:anywhere}.nrw small{color:var(--mut);font-size:12px}.nrw .b{display:flex;gap:6px;flex:none}
+.nsh{font-weight:900;font-size:15px;margin:14px 2px 6px}
+.nwa{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #86EFAC;background:#F0FDF4;color:#166534;border-radius:12px;padding:11px;font-weight:700;font-size:13.5px;margin-top:12px;text-decoration:none}
+.dlbar{height:6px;border-radius:4px;background:#E5E7EB;margin-top:12px;overflow:hidden}.dlbar i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
 </style>
 </head>
 <body>
@@ -709,7 +748,7 @@ async function route() {
     case 'page': return pageView(a);
     case 'inbox': return USER ? inboxView() : go('login');
     case 'payments': return USER ? myPayments() : go('login');
-    case 'notes': return notesView();
+    case 'notes': return notesView(a);
     case 'faq': return faqView();
     case 'revise': return USER ? (a ? reviseRun(a, b) : reviseList()) : needLogin('#/revise');
     case 'pass': return USER ? (profile(), buyPass()) : needLogin('#/pass');
@@ -1003,7 +1042,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4';
+const APPV = '7.4.1';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -1453,22 +1492,6 @@ function drawer() {
     if (a === '!logout') { if (await confirmBox('<h3 style="margin:0">Logout?</h3>', 'Logout')) { await signOut(auth); go('home'); } return; }
     go(a); });
 }
-// Notes tab
-async function notesView() {
-  topMain(); $('#topin').querySelector('.t2').textContent = 'Notes & PYQs';
-  try { await pubReady; } catch (e) {}
-  const row = (k, icn, cls, t, d) => `<button type="button" class="nl" data-l="${k}|${t}"><span class="ib ${cls}">${ic(icn)}</span><span><b>${t}</b><small>${d}</small></span><span class="ar">${ic('chev')}</span></button>`;
-  const on = !!PUB.notesOn;
-  shell(`<div class="wrapw fade">${on ? `<div class="sec" style="margin-top:4px">📚 Notes Store <span class="tiny mut">read inside the app</span></div>
-      ${!USER ? '<div class="note" style="margin-bottom:8px">Login to read notes. Free notes open for every registered student.</div>' : ''}<div id="nst"><div class="card center mut">Loading notes…</div></div>`
-      : `<div class="card" style="margin-top:6px"><div style="display:flex;gap:10px;align-items:center"><span class="ib k5" style="width:44px;height:44px;font-size:21px">${ic('book')}</span><div><b>📚 Notes Store – coming soon</b><div class="small mut">Read notes inside the app, with Pass or buy single notes.</div></div></div></div>`}
-    <div class="sec"${on ? '' : ' style="margin-top:12px"'}>More</div>
-    ${on ? '' : row('tg', 'free', 'k3', 'Free Notes', 'One-liners · short notes PDF') + row('notes', 'cart', 'k5', 'Buy Notes', 'Subject-wise premium notes') + row('combo', 'combo', 'k4', 'Combo Pack', 'All notes at one price')}${row('pyq', 'pyq', 'k2', 'Previous Year Papers', 'OSSSC · SSC · Railway')}
-    <div class="sec">Follow us</div><div class="qlk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}${qLink('yt', 'yt', 'cyt', 'YouTube')}</div></div>${footHtml()}`, 'notes');
-  $$('[data-l]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.l.split('|'); openLink(k, t); });
-  $$('[data-soon]').forEach(b => b.onclick = () => toast(b.dataset.soon + ' – coming soon!', 'info'));
-  if (on) notesStore();
-}
 const tileLink = (k, ic, label) => { const u = linkOf(k); return u ? `<a class="tl" href="${esc(u)}" target="_blank" rel="noopener"><span>${ic}</span>${label}</a>` : `<button class="tl" type="button" data-soon="${label}"><span>${ic}</span>${label}<em>SOON</em></button>`; };
 const maskMail = m => { const [a, b] = String(m || '').split('@'); return b ? a.slice(0, 2) + '•••••@' + b : m; };
 // 📈 small line graph (values in %), labels under the points
@@ -1764,7 +1787,10 @@ async function pageView(k) {
       <h2>Contact</h2><ul>${contactLines}</ul>`];
   if (k === 'pricing') {
     const pl = plans(); let nl = '';
-    if (PUB.notesOn) { try { await loadNotesList(); const N = (NSTORE || []).filter(n => n.published); if (N.length) nl = `<h2>📚 Study notes (PDF)</h2><table class="sum"><tr><th>Notes</th><th>Price</th></tr>${N.map(n => `<tr><td>${esc(n.title || '')}</td><td>${n.free ? 'Free' : '₹' + esc(n.price)}</td></tr>`).join('')}</table><p class="small">Notes with a price can be bought one by one, or open with an active Pass if marked so.</p>`; } catch (e) {} }
+    if (PUB.notesOn) { const cf = NP(), CB = comboList(), top = (cf.slab || []).length - 1;   // v7.4.1 · notes prices
+      nl = `<h2>📚 Study notes (PDF)</h2>${CB.length ? `<table class="sum"><tr><th>Combo</th><th>Subjects</th><th>Price</th></tr>${CB.map(c => `<tr><td>${esc(c.n)}${+c.days > 0 ? '<br><small>🎁 + ' + passTxt(+c.days) + ' free</small>' : ''}</td><td>${esc((c.subs || []).join(', '))}${c.ol ? ' + ' + esc(c.ol) : ''}</td><td><b>₹${esc(c.p)}</b></td></tr>`).join('')}</table>` : ''}
+        <table class="sum"><tr><th>Choose your subjects</th><th>Price</th></tr>${Array.from({ length: top }, (_, i) => i + 1).map(i => `<tr><td>${i} subject${i > 1 ? 's' : ''}</td><td><b>₹${slabP(i)}</b></td></tr>`).join('')}${+cf.extra ? `<tr><td>Each extra subject</td><td>+₹${esc(cf.extra)}${+cf.cap ? ' (max ₹' + esc(cf.cap) + ')' : ''}</td></tr>` : ''}</table>
+        <p class="small">Each subject = its notes + one-liners (PDF). Bought notes open in <b>My Notes</b> with no expiry – read in the app or download (the PDF carries the buyer's name). A subject you already bought is taken off the combo price. Free notes are free for every registered student.</p>`; }
     P.pricing = ['Pricing', `<p>All prices are in Indian Rupees (₹ INR) and include all charges shown at checkout. Products are digital and open on your account immediately after payment – nothing is shipped.</p>
       <h2>🆓 Free</h2><ul><li>Registration and all free live mocks.</li><li>First <b>${freeN()}</b> practice mocks of every subject.</li><li>Results, rank, merit list and answer review.</li></ul>
       <h2>🎟 ${esc(NAME)} Pass</h2>${pl.length ? `<table class="sum"><tr><th>Plan</th><th>Validity</th><th>Price</th></tr>${pl.map(x => `<tr><td>${esc(x.name || '')}</td><td>${x.days} day${x.days > 1 ? 's' : ''}</td><td><b>₹${esc(x.price)}</b></td></tr>`).join('')}</table>` : '<p>Pass plans will be announced soon.</p>'}
@@ -2299,7 +2325,7 @@ const FAQ = [
   ['How is the rank decided?', 'Higher <b>score</b> first. Same score → higher <b>accuracy</b>. Same accuracy → <b>less time</b> taken.'],
   ['My internet went off during the test', 'Your answers are saved on your phone and on our server every few minutes. Open the app again and tap <b>Resume</b> – the timer keeps running.'],
   ['How do I revise my mistakes?', 'Results → <b>🔁 Revise wrong questions</b>. Answer them again; tap “I learnt it” to remove a question from the list.'],
-  ['How do I read notes?', 'Open the <b>📚 Notes</b> tab. Free notes open for every logged-in student. Paid notes open with a Pass, or buy only that notes PDF. Notes open inside the app (no download).'],
+  ['How do I get notes?', 'Open <b>📚 Notes</b>. <b>Free Notes</b> open for every logged-in student (read + download). In <b>Buy Notes</b> choose a combo (with a FREE Pass) or pick subjects. Bought notes are in <b>📂 My Notes</b> – read in the app or download (your name is printed on the PDF). The Monthly Pass is for mocks.'],
   ['I forgot my password', 'Login → <b>Forgot password?</b> → enter your Gmail. A reset link comes to your Gmail (check Spam too).'],
   ['How do I get notifications?', 'Tap the 🔔 bell → <b>Turn on phone alerts</b>. You get new mock, 30-minute reminder, LIVE and result alerts.'],
   ['Can I hide my name in the merit list?', 'Yes. Profile → Edit profile → <b>Hide my name</b>. You will show as “IQ Student 🔒”.']
@@ -2421,7 +2447,7 @@ async function loadOwn(force) {
   try { const s = await getDoc(doc(db, 'nown', USER.uid)); OWN = s.exists() ? s.data() : {}; } catch (e) { OWN = {}; }
   return OWN;
 }
-const noteOpen = n => n.free || passActive() || !!(OWN && OWN[n.id]);
+const noteOpen = n => n.free || !!(OWN && OWN[n.id]) || ((OWN && OWN.subs) || []).includes(n.sub || '');   // v7.4.1: bought subject (Pass = mocks only)
 let STOR = null;
 async function storage() {
   if (STOR) return STOR;
@@ -2476,14 +2502,14 @@ async function openNote(n, prev) {
   try { const [lib, bytes] = await Promise.all([pdfLib(), noteBytes(n, say, prev)]); if (closed) return; say('Preparing pages…'); pdf = await lib.getDocument({ data: bytes }).promise; }
   catch (e) {
     const c = String((e && (e.code || e.message)) || e);
-    say(/unauthorized|permission|403/i.test(c) ? 'These notes are locked for you. Get the Pass or buy these notes.' : /retry-limit|network|Failed to fetch|CORS/i.test(c) ? 'Could not download – check your internet and try again.' : 'Could not open the notes: ' + c);
+    say(/unauthorized|permission|403/i.test(c) ? 'These notes are locked for you. Buy this subject or a combo in 🛒 Buy Notes.' : /retry-limit|network|Failed to fetch|CORS/i.test(c) ? 'Could not download – check your internet and try again.' : 'Could not open the notes: ' + c);
     return;
   }
   const N = pdf.numPages, body = o.querySelector('#nbd'), LS = 'iq_np_' + n.id + (prev ? 'p' : ''), pgs = () => Array.from(body.querySelectorAll('.npg')); let zoom = 1;
   body.innerHTML = Array.from({ length: N }, (_, i) => `<div class="npg" data-p="${i + 1}"><canvas></canvas><div class="nwm">${Array.from({ length: 7 }, (_, j) => `<span class="${j === 3 ? 'big' : ''}">${esc(who)}</span>`).join('')}</div><img src="logo-s.png" alt="" class="nlg"><em>${i + 1}</em></div>`).join('')
     + (prev ? `<div class="card center nend"><div style="font-size:30px">🔒</div><b>Free preview ends here</b><div class="small mut" style="margin:4px 0 10px">${n.pages ? 'Full notes: <b>' + n.pages + ' pages</b>' : 'Get the full notes'}</div>
-      <button class="btn dk block" type="button" id="nunl">🔓 Unlock full notes · ₹${esc(n.price)}</button><button class="btn gh block" type="button" id="npas" style="margin-top:8px">🎟 Get the Pass – all notes</button></div>` : '');
-  if (prev) { o.querySelector('#nunl').onclick = () => { close(); noteBuy(n); }; o.querySelector('#npas').onclick = () => { close(); buyPass('Pass opens every paid note.'); }; }
+      <button class="btn dk block" type="button" id="nunl">🔓 Get ${esc(n.sub || 'these notes')} · ₹${slabP(1)}</button><button class="btn gh block" type="button" id="npas" style="margin-top:8px">🛒 See combos (with FREE Pass)</button></div>` : '');
+  if (prev) { o.querySelector('#nunl').onclick = () => { close(); noteBuy(n); }; o.querySelector('#npas').onclick = () => { close(); go('notes/buy'); }; }
   const done = new Set(), drawing = new Set();
   const render = async el => {
     const p = +el.dataset.p; if (done.has(p + ':' + zoom) || drawing.has(p)) return; drawing.add(p);
@@ -2506,29 +2532,11 @@ async function openNote(n, prev) {
     setTimeout(() => { const el = body.querySelector(`[data-p="${p}"]`); if (el) body.scrollTop = el.offsetTop - 8; upd(); }, 350); };
   o.querySelector('#nzi').onclick = () => setZoom(zoom + 0.25); o.querySelector('#nzo').onclick = () => setZoom(zoom - 0.25);
 }
-function noteBuy(n) {
-  if (!USER) return needLogin('#/notes');
-  if (!payOn()) { const o0 = sheet(`<h3 style="margin:0 0 6px">🔒 ${esc(n.title)}</h3><p class="small">Online payment is coming soon. Meanwhile read the <b>FREE notes</b>${n.prev ? ' or the free preview' : ''}.</p>${n.prev ? `<button class="btn dk block" type="button" id="nprv0">👁 Read free preview – first ${n.prev} pages</button>` : ''}<button class="btn gh block" type="button" style="margin-top:8px" onclick="this.closest('.ov').remove()">OK</button>`);
-    if (n.prev) o0.querySelector('#nprv0').onclick = () => { o0.remove(); openNote(n, true); }; return; }
-  const o = sheet(`<div class="center"><div style="font-size:30px">📚</div><h3 style="margin:4px 0 2px">${esc(n.title)}</h3><div class="small mut">${esc(n.sub || '')}${n.pages ? ' · ' + n.pages + ' pages' : ''}</div></div>
-    ${n.prev ? `<button type="button" class="btn gh block" id="nprv" style="margin:8px 0 4px">👁 Read free preview – first ${n.prev} pages</button>` : ''}
-    <button type="button" class="plan best" id="nbp"><span><b>🎟 Get the Pass</b><small>ALL notes + all practice mocks + PASS live mocks</small></span><i>BEST VALUE</i><em>from ₹${Math.min(...plans().map(p => p.price))}</em></button>
-    <button type="button" class="plan" id="nb1" data-plan="note"><span><b>Buy only these notes</b><small>Read any time in the app · no expiry</small></span><em>₹${n.price}</em></button>
-    <div class="tiny mut center" style="margin-top:8px">${payLine()}<br>Notes open inside the app only (no download). By paying you agree to the <a href="#/page/terms">Terms</a> &amp; <a href="#/page/refund">Refund policy</a>.</div>`);
-  if (n.prev && o.querySelector('#nprv')) o.querySelector('#nprv').onclick = () => { o.remove(); openNote(n, true); };
-  o.querySelector('#nbp').onclick = () => { o.remove(); buyPass('Pass opens every paid note.'); };
-  o.querySelector('#nb1').onclick = async () => {
-    const btn = o.querySelector('#nb1'); if (btn.disabled) return; if (BLOCKED) return toast('Your account is blocked.', 'err');
-    btn.disabled = true; const t0 = btn.innerHTML; btn.innerHTML = '<span><b>⏳ Opening payment…</b></span>';
-    let od; try { od = await payApi({ a: 'order', plan: 'note:' + n.id, ret: location.origin + location.pathname }); } catch (e) { btn.disabled = false; btn.innerHTML = t0; return toast(e.message, 'err'); }
-    try {
-      const r = await gwOpen(od);
-      if (!r.paid) { btn.disabled = false; btn.innerHTML = t0; return notDone(r); }
-      $$('.ov').forEach(z => z.remove()); OWN = Object.assign(OWN || {}, { [n.id]: Date.now() }); loadOwn(true).catch(() => {});
-      const s2 = sheet(`<div class="center"><div style="font-size:44px">🎉</div><h3 style="margin:4px 0">Notes unlocked!</h3><p class="small">${esc(n.title)} is yours. Read it any time in the 📚 Notes tab.</p><button class="btn dk block" type="button" id="nrd1">📖 Read now</button></div>`);
-      s2.querySelector('#nrd1').onclick = () => { s2.remove(); openNote(n); }; if (location.hash === '#/notes') notesView();
-    } catch (e) { $$('.ov').forEach(z => z.remove()); receivedSheet(e, 'open'); }
-  };
+function noteBuy(n) {   // v7.4.1: a paid note is bought with its subject (or a combo)
+  if (!USER) return needLogin('#/notes/buy');
+  const sub = n.sub || '';
+  if (!(NP().subs || []).includes(sub)) return go('notes/buy');
+  checkout({ plan: 'nsub:' + sub, title: sub + ' notes', price: slabP(1), mrp: slabP(1), credit: 0, subs: [sub], days: 0 });
 }
 let NSUB = 'All';
 async function notesStore() {
@@ -2543,12 +2551,269 @@ async function notesStore() {
   $$('[data-nid]').forEach(b => b.onclick = () => { const n = NSTORE.find(z => z.id === b.dataset.nid); if (!USER) return needLogin('#/notes'); if (noteOpen(n)) openNote(n); else noteBuy(n); });
 }
 
+// ================================================================ v7.4.1 · 📚 NOTES SHOP – Free Notes · Buy Notes (combos / pick subjects) · My Notes
+// Prices: settings/public → nprice (Admin → 💰 Notes Prices). The payment server works the price out again – the app only shows it.
+const NP_DEF = { slab: [0, 59, 99, 129, 149, 169], extra: 25, cap: 349, floor: 29, upgrade: true,
+  subs: ['History', 'Geography', 'Polity', 'Economics', 'Art & Culture', 'EVS', 'Physics', 'Chemistry', 'Biology', 'Maths', 'Computer', 'Geometry', 'Reasoning', 'English Grammar', 'Current Affairs', 'CDP'],
+  combos: {
+    gs: { n: 'General Studies Combo', p: 199, m: 0, on: true, days: 30, ol: '5,000 One-liners', subs: ['History', 'Geography', 'Polity', 'Economics', 'EVS', 'Art & Culture'] },
+    sc: { n: 'General Science Combo', p: 199, m: 0, on: true, days: 30, ol: '4,000 One-liners', subs: ['Biology', 'Chemistry', 'Physics', 'EVS', 'Maths', 'Computer'] },
+    ap: { n: 'Aptitude Combo', p: 199, m: 0, on: true, days: 30, ol: '', subs: ['Maths', 'Geometry', 'Reasoning', 'English Grammar', 'Computer', 'Current Affairs'] },
+    mg: { n: 'Mega Combo', p: 349, m: 0, on: true, days: 90, ol: '9,000 One-liners', subs: ['History', 'Geography', 'Polity', 'Economics', 'Art & Culture', 'EVS', 'Physics', 'Chemistry', 'Biology', 'Maths', 'Computer', 'Geometry', 'Reasoning', 'English Grammar', 'Current Affairs', 'CDP'] } } };
+const NP = () => { const c = PUB.nprice || {}, o = {}; Object.keys(NP_DEF).forEach(k => o[k] = c[k] != null ? c[k] : NP_DEF[k]); return o; };
+const slabP = n => { const c = NP(), S = c.slab || NP_DEF.slab, top = S.length - 1; if (n <= 0) return 0; const p = n <= top ? +S[n] : +S[top] + (n - top) * (+c.extra || 0); return Math.round(Math.min(+c.cap || Infinity, p)); };
+const NICON = { History: '🏛️', Geography: '🌍', Polity: '⚖️', Economics: '💰', 'Art & Culture': '🎨', EVS: '🌱', Physics: '🔭', Chemistry: '⚗️', Biology: '🧬', Maths: '➗', Computer: '💻', Geometry: '📐', Reasoning: '🧩', 'English Grammar': '✍️', 'Current Affairs': '📰', CDP: '👶', Odia: '📝' };
+const nIcon = s => NICON[s] || '📘';
+const ownSubs = () => (OWN && OWN.subs) || [];
+const ownsSub = s => ownSubs().includes(s);
+const subNotes = s => (NSTORE || []).filter(n => !n.free && (n.sub || '') === s);
+const subPrev = s => { const L = subNotes(s).filter(n => n.prev > 0); return L.find(n => n.kind !== 'ol') || L[0] || null; };
+const comboList = () => Object.entries(NP().combos || {}).filter(([, c]) => c && c.on !== false).map(([id, c]) => Object.assign({ id }, c));
+// same rule as the server: upgrade = combo price − what was already paid for its subjects (never below the floor)
+function comboQuote(c) {
+  const cfg = NP(), give = [...new Set(c.subs || [])], fresh = give.filter(s => !ownsSub(s)), pay = (OWN && OWN.pay) || {};
+  const credit = cfg.upgrade ? Math.round(give.reduce((t, s) => t + (+pay[s] || 0), 0)) : 0;
+  const price = Math.max(Math.round(c.p - credit), Math.min(Math.round(c.p), +cfg.floor || 29));
+  return { give, fresh, price, credit: Math.round(c.p) - price, all: !fresh.length };
+}
+const passTxt = d => d >= 30 && d % 30 === 0 ? (d / 30) + ' Month' + (d > 30 ? 's' : '') + ' Pass' : d + ' days Pass';
+let PICK = new Set(), NBTAB = null, FSUB = 'All';
+
+async function notesView(a) {
+  try { await pubReady; } catch (e) {}
+  if (!PUB.notesOn) return notesSoon();
+  if (a === 'free') return freeNotes();
+  if (a === 'buy') return buyNotesView();
+  if (a === 'pick') return pickNotes();
+  if (a === 'my') return myNotes();
+  topMain(); $('#topin').querySelector('.t2').textContent = 'Notes';
+  const row = (k, icn, cls, t, d) => `<button type="button" class="nl" data-l="${k}|${t}"><span class="ib ${cls}">${ic(icn)}</span><span><b>${t}</b><small>${d}</small></span><span class="ar">${ic('chev')}</span></button>`;
+  const cb = comboList(), from = cb.length ? Math.min(...cb.map(c => c.p)) : 0;
+  shell(`<div class="wrapw fade"><h2 style="margin:6px 0 2px;font-size:21px">📚 Notes</h2><div class="small mut" style="margin-bottom:12px">Read free notes, or get the full notes – read in the app and download.</div>
+    <div class="nhub">
+      <button type="button" class="nhc" style="background:#ECFDF5" data-n="free"><span class="e">📗</span><span><b>Free Notes</b><small>Short notes &amp; one-liners · read &amp; download</small></span><span class="go">Open ›</span></button>
+      <button type="button" class="nhc" style="background:var(--cy)" data-n="buy"><span class="e">🛒</span><span><b>Buy Notes</b><small>${cb.length ? 'Combos from ₹' + from + ' · ' : ''}one subject ₹${slabP(1)}</small></span><span class="go">Open ›</span></button>
+      <button type="button" class="nhc" style="background:#EFF6FF" data-n="my"><span class="e">📂</span><span><b>My Notes</b><small>Notes you bought · view &amp; download</small></span><span class="go">Open ›</span></button>
+    </div>
+    <button type="button" class="link" id="ncp" style="margin:4px 0 14px">🎟 Have a coupon code?</button>
+    <div class="sec">More</div>${row('pyq', 'pyq', 'k2', 'Previous Year Papers', 'OSSSC · SSC · Railway · TET')}
+    <div class="sec">Follow us</div><div class="qlk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}${qLink('yt', 'yt', 'cyt', 'YouTube')}</div></div>${footHtml()}`, 'notes');
+  $$('[data-n]').forEach(b => b.onclick = () => go('notes/' + b.dataset.n));
+  $('#ncp').onclick = couponSheet;
+  $$('[data-l]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.l.split('|'); openLink(k, t); });
+}
+function notesSoon() {   // Notes Store OFF → the old page with links
+  topMain(); $('#topin').querySelector('.t2').textContent = 'Notes & PYQs';
+  const row = (k, icn, cls, t, d) => `<button type="button" class="nl" data-l="${k}|${t}"><span class="ib ${cls}">${ic(icn)}</span><span><b>${t}</b><small>${d}</small></span><span class="ar">${ic('chev')}</span></button>`;
+  shell(`<div class="wrapw fade"><div class="card" style="margin-top:6px"><div style="display:flex;gap:10px;align-items:center"><span class="ib k5" style="width:44px;height:44px;font-size:21px">${ic('book')}</span><div><b>📚 Notes Store – coming soon</b><div class="small mut">Read and download notes inside the app.</div></div></div></div>
+    <div class="sec" style="margin-top:12px">More</div>${row('tg', 'free', 'k3', 'Free Notes', 'One-liners · short notes PDF') + row('notes', 'cart', 'k5', 'Buy Notes', 'Subject-wise premium notes') + row('combo', 'combo', 'k4', 'Combo Pack', 'All notes at one price')}${row('pyq', 'pyq', 'k2', 'Previous Year Papers', 'OSSSC · SSC · Railway · TET')}
+    <div class="sec">Follow us</div><div class="qlk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}${qLink('yt', 'yt', 'cyt', 'YouTube')}</div></div>${footHtml()}`, 'notes');
+  $$('[data-l]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.l.split('|'); openLink(k, t); });
+}
+const nrow = (n, btns) => `<div class="nrw"><span class="e">${n.kind === 'ol' ? '⚡' : '📄'}</span><span class="t"><b>${esc(n.title)}</b><small>${esc(n.sub || '')}${n.kind === 'ol' ? ' · One-liners' : ''}${n.pages ? ' · ' + n.pages + ' pages' : ''}${n.size ? ' · ' + (n.size / 1048576).toFixed(1) + ' MB' : ''}</small></span><span class="b">${btns}</span></div>`;
+// 📗 Free Notes – everybody (logged in) reads and downloads; the download has the IQ FOR U brand on every page
+async function freeNotes() {
+  topBack('Free Notes', 'notes');
+  shell(`<div class="wrapw fade" id="nfr"><div class="card center mut">Loading notes…</div></div>${footHtml()}`, 'notes');
+  await loadNotesList(); if (!$('#nfr')) return;
+  const F = NSTORE.filter(n => n.free), subs = ['All', ...new Set(F.map(n => n.sub || 'Other'))], L = F.filter(n => FSUB === 'All' || (n.sub || 'Other') === FSUB);
+  $('#nfr').innerHTML = `<h2 style="margin:6px 0 2px;font-size:20px">📗 Free Notes</h2><div class="small mut" style="margin-bottom:10px">${USER ? 'Read in the app or ⬇ download.' : 'Login to read and download – it is free.'}</div>
+    ${subs.length > 2 ? `<div class="chips" style="margin:2px 0 10px">${subs.map(s => `<button type="button" data-fs="${esc(s)}" class="${s === FSUB ? 'on' : ''}">${esc(s)}</button>`).join('')}</div>` : ''}
+    ${L.length ? L.map(n => nrow(n, `<button class="btn gh sm" type="button" data-rv="${esc(n.id)}">👁 Read</button><button class="btn sm" type="button" data-dl="${esc(n.id)}" aria-label="Download">⬇</button>`)).join('') : '<div class="card center mut">Free notes are coming soon.</div>'}
+    <button type="button" class="nhc" style="background:var(--cy);margin-top:14px" id="fbuy"><span class="e">🛒</span><span><b>Want the full notes?</b><small>Combos with a FREE Pass · one subject ₹${slabP(1)}</small></span><span class="go">Buy ›</span></button>`;
+  $$('[data-fs]').forEach(b => b.onclick = () => { FSUB = b.dataset.fs; freeNotes(); });
+  $('#fbuy').onclick = () => go('notes/buy');
+  bindNoteBtns();
+}
+function bindNoteBtns(root) {
+  const R = root || document, find = id => (NSTORE || []).find(n => n.id === id);
+  R.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { if (!USER) return needLogin(location.hash); const n = find(b.dataset.rv); if (n) openNote(n); });
+  R.querySelectorAll('[data-pv]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!USER) return needLogin(location.hash); const n = subPrev(b.dataset.pv); if (n) openNote(n, true); else toast('Preview coming soon', 'info'); });
+  R.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { if (!USER) return needLogin(location.hash); const n = find(b.dataset.dl); if (n) dlNotes([n]); });
+}
+// 🛒 Buy Notes – combo tabs + "pick your subjects"
+async function buyNotesView() {
+  topBack('Buy Notes', 'notes');
+  shell(`<div class="wrapw fade" id="nby"><div class="card center mut">Loading…</div></div>${footHtml()}`, 'notes');
+  await Promise.all([loadNotesList(), loadOwn(true)]); if (!$('#nby')) return;
+  const CB = comboList(); if (!NBTAB || !CB.find(c => c.id === NBTAB)) NBTAB = CB.length ? CB[0].id : null;
+  const c = CB.find(x => x.id === NBTAB), short = n => n.replace(/ Combo$/, '').replace('General Studies', 'GS').replace('General Science', 'Science');
+  let card = '';
+  if (c) {
+    const q = comboQuote(c), pass = +c.days > 0 ? `<span class="nbonus">🎁 + ${passTxt(+c.days)} FREE</span>` : '';
+    card = `<div class="ncombo nc-${esc(c.id)}"><div class="nch"><b>${esc(c.n)}</b><span>${c.m > q.price ? `<s>₹${c.m}</s>` : ''}<em>₹${q.price}</em></span></div>${pass}
+      <div class="nchips">${q.give.map(s => `<button type="button" class="${ownsSub(s) ? 'own' : ''}" data-pv="${esc(s)}">${nIcon(s)} ${esc(s)}${ownsSub(s) ? ' ✓' : ''}</button>`).join('')}</div>
+      ${c.ol ? `<div class="nol">➕ ${esc(c.ol)}</div>` : ''}
+      ${q.credit > 0 && !q.all ? `<div class="msg ok" style="margin:8px 0">✓ You already have ${q.give.filter(ownsSub).length} of these subjects → upgrade price <b>₹${q.price}</b> (₹${c.p} − ₹${q.credit})</div>` : ''}
+      ${q.all ? `<div class="msg ok" style="margin:8px 0">✓ You have every subject of this combo.${+c.days > 0 ? ' Buying again gives only the free Pass days.' : ''}</div>` : ''}
+      ${q.all && !(+c.days > 0) ? `<button class="btn gh block" type="button" onclick="location.hash='#/notes/my'">📂 Open My Notes</button>` : `<button class="btn dk block" type="button" id="cbuy">Buy ${esc(short(c.n))} Combo · ₹${q.price}</button>`}
+      <div class="tiny mut center" style="margin-top:6px">👁 Tap a subject to read its free preview</div></div>`;
+  }
+  $('#nby').innerHTML = `${CB.length ? `<div class="ntabs">${CB.map(x => `<button type="button" data-cb="${esc(x.id)}" class="${x.id === NBTAB ? 'on' : ''}">${esc(short(x.n))}</button>`).join('')}</div>${card}` : ''}
+    <div class="sec">Only some subjects?</div>
+    <button type="button" class="nhc" style="background:#fff" id="npk"><span class="e">☑️</span><span><b>Pick your subjects</b><small>${[1, 3, 5].filter(i => i < (NP().slab || []).length).map(i => i + ' = ₹' + slabP(i)).join(' · ')} (notes + one-liners)</small></span><span class="go">Select ›</span></button>
+    <button type="button" class="link" id="ncp" style="margin:6px 0">🎟 Have a coupon code?</button>
+    <div class="tiny mut center" style="margin-top:8px">${payLine()}<br>Notes open in 📂 My Notes right after payment – read in the app and download (your name is printed on the downloaded PDF).</div>`;
+  $$('[data-cb]').forEach(b => b.onclick = () => { NBTAB = b.dataset.cb; buyNotesView(); });
+  $('#npk').onclick = () => go('notes/pick'); $('#ncp').onclick = couponSheet;
+  if ($('#cbuy')) $('#cbuy').onclick = () => { const q = comboQuote(c); checkout({ plan: 'ncombo:' + c.id, title: c.n, price: q.price, mrp: Math.round(c.p), credit: q.credit, subs: q.give, days: +c.days || 0, ol: c.ol }); };
+  bindNoteBtns($('#nby'));
+}
+// ☑️ choose subjects – slab price, live total, best-deal tip
+async function pickNotes() {
+  topBack('Pick your subjects', 'notes/buy');
+  shell(`<div class="wrapw fade" id="npi" style="padding-bottom:190px"><div class="card center mut">Loading…</div></div><div class="nbar" id="nbar"></div>`, 'notes');
+  await Promise.all([loadNotesList(), loadOwn(true)]); if (!$('#npi')) return;
+  const cfg = NP(), S = cfg.subs || [];
+  [...PICK].forEach(s => { if (ownsSub(s) || !S.includes(s) || !subNotes(s).length) PICK.delete(s); });
+  const top = (cfg.slab || []).length - 1;
+  $('#npi').innerHTML = `<h2 style="margin:6px 0 2px;font-size:20px">☑️ Select subjects</h2><div class="small mut" style="margin-bottom:8px">More subjects = cheaper per subject. Each subject = notes + its one-liners.</div>
+    <table class="nslab">${Array.from({ length: top }, (_, i) => i + 1).map(i => `<tr data-sl="${i}"><td>${i} subject${i > 1 ? 's' : ''}</td><td>₹${slabP(i)}</td></tr>`).join('')}${+cfg.extra ? `<tr data-sl="${top + 1}"><td>${top + 1}+ subjects</td><td>+₹${cfg.extra} each${+cfg.cap ? ' (max ₹' + cfg.cap + ')' : ''}</td></tr>` : ''}</table>
+    <div class="ntip" id="ntip"></div>
+    ${S.map(s => { const has = ownsSub(s), none = !subNotes(s).length, pv = subPrev(s);
+      return `<button type="button" class="npk ${PICK.has(s) ? 'on' : ''} ${has || none ? 'dis' : ''}" data-pk="${esc(s)}" ${has || none ? 'aria-disabled="true"' : ''}><span class="cb">${PICK.has(s) || has ? '✓' : ''}</span><span class="e">${nIcon(s)}</span><span class="t"><b>${esc(s)}</b><small>${has ? 'Already yours ✓' : none ? 'Coming soon' : 'Notes + one-liners'}</small></span>${pv && !has ? `<span class="pv" data-pv="${esc(s)}">👁 Preview</span>` : ''}</button>`; }).join('')}`;
+  const draw = () => {
+    const n = PICK.size, p = slabP(n), full = n * slabP(1);
+    $$('#npi [data-sl]').forEach(r => r.classList.toggle('on', +r.dataset.sl === Math.min(n, top + 1) && n > 0));
+    // best deal: a combo that has all the chosen subjects and costs about the same → say so
+    let tip = '';
+    if (n) { const best = comboList().map(c => Object.assign({ q: comboQuote(c) }, c)).filter(c => [...PICK].every(s => c.q.give.includes(s)) && !c.q.all).sort((a, b) => a.q.price - b.q.price)[0];
+      if (best && best.q.price - p <= Math.max(60, best.q.price * 0.35)) tip = `💡 <b>${esc(best.n)} ₹${best.q.price}</b> has ${best.q.give.length} subjects${best.ol ? ' + ' + esc(best.ol) : ''}${+best.days > 0 ? ' + 🎁 ' + passTxt(+best.days) : ''}${best.q.price > p ? ` – only ₹${best.q.price - p} more` : ''}. <button type="button" class="link" data-gocb="${esc(best.id)}">See combo ›</button>`; }
+    const t = $('#ntip'); t.innerHTML = tip; t.classList.toggle('show', !!tip);
+    $$('#npi [data-gocb]').forEach(b => b.onclick = () => { NBTAB = b.dataset.gocb; go('notes/buy'); });
+    $('#nbar').innerHTML = `<div class="in"><div class="t"><b>${n ? '₹' + p : '—'}</b><small>${n ? n + ' subject' + (n > 1 ? 's' : '') + (full > p ? ' · you save ₹' + (full - p) : '') : 'Select subjects'}</small></div><button class="btn dk" type="button" id="npay" ${n ? '' : 'disabled'}>Pay ₹${p} ›</button></div>`;
+    const bn = $('#bn'), r = bn && !bn.classList.contains('hide') ? bn.getBoundingClientRect() : null; $('#nbar').style.bottom = r && r.top > innerHeight / 2 ? Math.max(0, innerHeight - r.top) + 'px' : '0px';
+    if (n) $('#npay').onclick = () => { const L = S.filter(s => PICK.has(s)); checkout({ plan: 'nsub:' + L.join('|'), title: L.length === 1 ? L[0] + ' notes' : L.length + ' subjects notes', price: p, mrp: full, credit: 0, subs: L, days: 0 }); };
+  };
+  $$('#npi [data-pk]').forEach(b => b.onclick = e => { if (e.target.closest('[data-pv]') || b.classList.contains('dis')) return; const s = b.dataset.pk; PICK.has(s) ? PICK.delete(s) : PICK.add(s); b.classList.toggle('on', PICK.has(s)); b.querySelector('.cb').textContent = PICK.has(s) ? '✓' : ''; draw(); });
+  bindNoteBtns($('#npi')); draw();
+}
+// order summary → payment window → My Notes
+function checkout(o) {
+  if (!USER) return needLogin(location.hash);
+  if (BLOCKED) return toast('Your account is blocked.', 'err');
+  if (!payOn()) return toast('Online payment is coming soon.', 'info');
+  const s = sheet(`<h3 style="margin:0 0 8px">Order summary</h3><div class="nsum">
+      <div><span>${esc(o.title)}</span><span>₹${o.mrp}</span></div>
+      ${o.credit > 0 ? `<div class="g"><span>Subjects you already have</span><span>− ₹${o.credit}</span></div>` : o.mrp > o.price ? `<div class="g"><span>Bundle discount</span><span>− ₹${o.mrp - o.price}</span></div>` : ''}
+      ${o.days > 0 ? `<div class="g"><span>🎁 ${passTxt(o.days)}</span><span>FREE</span></div>` : ''}
+      <div class="tot"><span>Total</span><span>₹${o.price}</span></div></div>
+    <div class="small" style="margin:8px 0">${o.subs.map(s => nIcon(s) + ' ' + esc(s)).join(' · ')}${o.ol ? ' · ➕ ' + esc(o.ol) : ''}</div>
+    <button class="btn dk block" type="button" id="cpay">Pay ₹${o.price}</button>
+    <div class="tiny mut center" style="margin-top:8px">${payLine()}<br>By paying you agree to the <a href="#/page/terms">Terms</a> &amp; <a href="#/page/refund">Refund policy</a>.</div>`);
+  s.querySelector('#cpay').onclick = async () => {
+    const b = s.querySelector('#cpay'); if (b.disabled) return; b.disabled = true; b.textContent = '⏳ Opening payment…';
+    let od; try { od = await payApi({ a: 'order', plan: o.plan, ret: location.origin + location.pathname }); }
+    catch (e) { b.disabled = false; b.textContent = 'Pay ₹' + o.price; return toast(e.message, 'err'); }
+    if (od.amount && od.amount !== o.price) toast('Price updated: ₹' + od.amount, 'info');
+    try {
+      const r = await gwOpen(od);
+      if (!r.paid) return notDone(r);
+      $$('.ov').forEach(z => z.remove()); PICK = new Set();
+      await Promise.all([loadOwn(true), loadPass()]); loadNotes().catch(() => {});
+      unlockedSheet(o.title, o.days);
+    } catch (e) { $$('.ov').forEach(z => z.remove()); receivedSheet(e, 'open'); }
+  };
+}
+function unlockedSheet(title, days) {
+  const s = sheet(`<div class="center"><div style="font-size:46px">🎉</div><h3 style="margin:4px 0">Notes unlocked!</h3><p class="small">${esc(title)} is yours – read in the app or download.${days > 0 && passActive() ? `<br>🎁 Your Pass is active${PASS.until != null ? ' till <b>' + esc(fmtD(PASS.until)) + '</b>' : ''}.` : ''}</p>
+    <button class="btn dk block" type="button" id="umy">📂 Open My Notes</button></div>`);
+  s.querySelector('#umy').onclick = () => { s.remove(); go('notes/my'); if (location.hash === '#/notes/my') myNotes(); };
+}
+// 🎟 coupon code (WhatsApp buyers etc.)
+function couponSheet() {
+  if (!USER) return needLogin(location.hash);
+  const s = sheet(`<h3 style="margin:0 0 4px">🎟 Coupon code</h3><div class="small mut" style="margin-bottom:10px">Enter the code you got from IQ FOR U (e.g. IQ-GS-7KQ2PX).</div>
+    <input class="inp" id="cpc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IQ-XX-XXXXXX" style="text-transform:uppercase;font-weight:800;letter-spacing:.06em">
+    <div id="cpm"></div><button class="btn dk block" type="button" id="cpgo" style="margin-top:10px">Apply code</button>`);
+  const inp = s.querySelector('#cpc'); setTimeout(() => inp.focus(), 100);
+  const go2 = async () => {
+    const code = inp.value.trim().toUpperCase(), b = s.querySelector('#cpgo'); if (code.length < 6) return msgIn(s.querySelector('#cpm'), 'Enter the full code.');
+    if (!PUB.payUrl) return msgIn(s.querySelector('#cpm'), 'Coupons are not open yet.');
+    b.disabled = true; b.textContent = '⏳ Checking…';
+    try { const r = await payApi({ a: 'coupon', code }); s.remove(); await Promise.all([loadOwn(true), loadPass()]); loadNotes().catch(() => {}); unlockedSheet(r.title || 'Your notes', r.days || 0); }
+    catch (e) { b.disabled = false; b.textContent = 'Apply code'; msgIn(s.querySelector('#cpm'), esc(e.message)); }
+  };
+  s.querySelector('#cpgo').onclick = go2; inp.onkeydown = e => { if (e.key === 'Enter') go2(); };
+}
+const msgIn = (el, h) => { el.innerHTML = `<div class="msg err" style="margin-top:8px">${h}</div>`; };
+// 📂 My Notes – everything bought: by subject, read + download (+ download all)
+async function myNotes() {
+  if (!USER) return needLogin('#/notes/my');
+  topBack('My Notes', 'notes');
+  shell(`<div class="wrapw fade" id="nmy"><div class="card center mut">Loading your notes…</div></div>${footHtml()}`, 'notes');
+  await Promise.all([loadNotesList(true), loadOwn(true)]); if (!$('#nmy')) return;
+  const L = NSTORE.filter(n => !n.free && (ownsSub(n.sub || '') || (OWN && OWN[n.id])));
+  const subs = [...new Set(L.map(n => n.sub || 'Other'))], waUrl = waHelp();
+  const waiting = ownSubs().filter(s => !L.some(n => n.sub === s));
+  $('#nmy').innerHTML = `<h2 style="margin:6px 0 2px;font-size:20px">📂 My Notes</h2><div class="small mut" style="margin-bottom:10px">${L.length ? `${subs.length} subject${subs.length > 1 ? 's' : ''} · ${L.length} PDF${L.length > 1 ? 's' : ''}` : 'You have not bought notes yet.'}</div>
+    ${L.length > 1 ? `<button class="btn block" type="button" id="dla" style="margin-bottom:12px">⬇ Download all (${L.length})</button>` : ''}
+    ${subs.map(s => `<div class="nsh">${nIcon(s)} ${esc(s)}</div>${L.filter(n => (n.sub || 'Other') === s).map(n => nrow(n, `<button class="btn gh sm" type="button" data-rv="${esc(n.id)}">👁 View</button><button class="btn sm" type="button" data-dl="${esc(n.id)}" aria-label="Download">⬇</button>`)).join('')}`).join('')}
+    ${waiting.length ? `<div class="note" style="margin-top:10px">⏳ ${waiting.map(esc).join(', ')} – notes will appear here as soon as they are uploaded.</div>` : ''}
+    ${L.length ? '<div class="tiny mut" style="margin:10px 2px">⬇ Downloaded PDFs have your name, Gmail and mobile on every page. Please do not share them.</div>' : `<button type="button" class="nhc" style="background:var(--cy)" onclick="location.hash='#/notes/buy'"><span class="e">🛒</span><span><b>Buy Notes</b><small>Combos with a FREE Pass</small></span><span class="go">Open ›</span></button>`}
+    <button type="button" class="link" id="ncp" style="margin:8px 0">🎟 Have a coupon code?</button>
+    ${waUrl ? `<a class="nwa" href="${esc(waUrl)}" target="_blank" rel="noopener">💬 Download problem? WhatsApp us</a>` : ''}`;
+  if ($('#dla')) $('#dla').onclick = () => dlNotes(L);
+  $('#ncp').onclick = couponSheet;
+  bindNoteBtns($('#nmy'));
+}
+function waHelp() {
+  const num = String(PUB.waHelp || '').replace(/\D/g, '').replace(/^(?=\d{10}$)/, '91');
+  const txt = `Hi IQ FOR U, I need help with My Notes.\nName: ${PROFILE ? PROFILE.name : ''}\nGmail: ${USER ? USER.email : ''}`;
+  return num.length >= 11 ? 'https://wa.me/' + num + '?text=' + encodeURIComponent(txt) : linkOf('wa') || '';
+}
+// ⬇ download: paid → name + Gmail + mobile on every page · free → IQ FOR U brand only
+function pdfLibW() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'; sc.onload = () => ok(window.PDFLib); sc.onerror = () => no(new Error('Could not load the PDF tool – check internet.')); document.head.appendChild(sc); });
+}
+const ascii = t => String(t || '').normalize('NFKD').replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+let LOGOB = null;
+async function stampPdf(bytes, n) {
+  const L = await pdfLibW(), d = await L.PDFDocument.load(bytes, { ignoreEncryption: true }), f = await d.embedFont(L.StandardFonts.HelveticaBold), f2 = await d.embedFont(L.StandardFonts.Helvetica);
+  const site = ascii(location.host || 'iqforu.in'), grey = L.rgb(0.45, 0.45, 0.5);
+  if (!LOGOB) { try { LOGOB = new Uint8Array(await (await fetch('logo-s.png')).arrayBuffer()); } catch (e) { LOGOB = null; } }
+  let logo = null; try { if (LOGOB) logo = await d.embedPng(LOGOB); } catch (e) {}
+  const who = n.free ? '' : ascii([PROFILE && PROFILE.name, USER && USER.email, PROFILE && PROFILE.mobile].filter(Boolean).join(' | ')) || ascii(USER && USER.email);
+  d.getPages().forEach(pg => {
+    const { width: W, height: H } = pg.getSize(), s = Math.max(0.6, Math.min(1.6, W / 595));
+    if (logo) pg.drawImage(logo, { x: W - 30 * s - 10, y: H - 30 * s - 8, width: 30 * s, height: 30 * s, opacity: n.free ? 0.9 : 0.55 });
+    if (n.free) {
+      pg.drawText(ascii(NAME) + '  |  ' + site + '  |  Free notes', { x: 14, y: 10, size: 8 * s, font: f, color: grey });
+      pg.drawText(ascii(NAME), { x: W * 0.17, y: H * 0.42, size: 54 * s, font: f, color: L.rgb(0.6, 0.6, 0.65), opacity: 0.07, rotate: L.degrees(35) });
+    } else {
+      pg.drawText('Licensed to: ' + who + '  |  ' + ascii(NAME) + ' ' + site + '  |  Do not share', { x: 12, y: 9, size: 7 * s, font: f2, color: grey, maxWidth: W - 24 });
+      [0.22, 0.5, 0.78].forEach(y => pg.drawText(who, { x: W * 0.08, y: H * y - 60 * s, size: 15 * s, font: f, color: L.rgb(0.55, 0.55, 0.6), opacity: 0.13, rotate: L.degrees(30) }));
+    }
+  });
+  d.setTitle(ascii(n.title)); d.setAuthor(ascii(NAME)); d.setSubject(n.free ? 'Free notes' : 'Licensed to ' + who); d.setCreator(ascii(NAME) + ' ' + site);
+  return d.save();
+}
+async function dlNotes(list) {
+  if (!list.length) return;
+  const s = sheet(`<div class="center"><div style="font-size:34px">⬇</div><b id="dlt">Preparing…</b><div class="small mut" id="dls" style="margin-top:4px">Keep this page open.</div><div class="dlbar"><i id="dlb"></i></div></div>`, true);
+  let ok = 0;
+  for (let i = 0; i < list.length; i++) {
+    const n = list[i], set = (t, m) => { const a = s.querySelector('#dlt'), b = s.querySelector('#dls'); if (a) a.textContent = t; if (b && m != null) b.textContent = m; };
+    set(`${list.length > 1 ? (i + 1) + ' / ' + list.length + ' · ' : ''}${n.title}`, 'Downloading…'); s.querySelector('#dlb').style.width = Math.round(i / list.length * 100) + '%';
+    try {
+      const raw = await noteBytes(n, m => set(`${list.length > 1 ? (i + 1) + ' / ' + list.length + ' · ' : ''}${n.title}`, m));
+      set(null, n.free ? 'Adding IQ FOR U logo…' : 'Adding your name to every page…');
+      const out = await stampPdf(raw, n), blob = new Blob([out], { type: 'application/pdf' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = ('IQFORU_' + ascii(n.sub || '') + '_' + ascii(n.title)).replace(/[^A-Za-z0-9_-]+/g, '_').replace(/_+/g, '_').slice(0, 80) + '.pdf';
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 8000); ok++;
+      if (i < list.length - 1) await new Promise(r => setTimeout(r, 1200));   // phones allow one download at a time
+    } catch (e) { const c = String((e && (e.code || e.message)) || e); toast((n.title || '') + ': ' + (/unauthorized|permission|403/i.test(c) ? 'locked for you' : /network|Failed to fetch|retry/i.test(c) ? 'check internet and try again' : c), 'err'); }
+  }
+  s.remove(); if (ok) toast(`⬇ ${ok} PDF${ok > 1 ? 's' : ''} downloaded – see the Downloads folder`, 'ok');
+}
+
 // ================================================================ ADMIN (loaded only when opened)
 async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=74');
+    const m = await import('./admin.js?v=741');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
       rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }

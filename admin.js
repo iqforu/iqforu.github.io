@@ -1108,13 +1108,14 @@ async function student(uid) {
       <label class="sw"><input type="checkbox" id="hn" ${u.hideName ? 'checked' : ''}> 🔒 Hide name in merit lists / Top 10 (shows “IQ Student 🔒”)</label>
       ${u._ph ? '<button class="btn red sm" id="rph" type="button" style="margin-top:8px">🖼 Remove profile photo</button>' : ''}</div>
     <div class="card" style="${passOn(pass) ? 'border:1.5px solid var(--ink);background:var(--y2)' : ''}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>🎟 Monthly Pass</b><div class="small">${passTxt(pass)}</div>${pass && pass.note ? `<div class="tiny mut">Note: ${esc(pass.note)}</div>` : ''}</div>
-      <button class="btn dk sm" id="gp" type="button">🎁 ${passOn(pass) ? 'Extend pass' : 'Give Pass'}</button>${pass ? '<button class="btn red sm" id="rp" type="button">Remove pass</button>' : ''}</div></div>
+      <button class="btn dk sm" id="gp" type="button">🎁 ${passOn(pass) ? 'Extend pass' : 'Give Pass'}</button><button class="btn sm" id="gnt" type="button">📚 Give notes</button>${pass ? '<button class="btn red sm" id="rp" type="button">Remove pass</button>' : ''}</div></div>
     ${progressCard(u, rows, u._ps)}
     <div class="tbl"><table><tr><th>Mock</th><th>Status</th><th class="n">Score</th><th class="n">Rank</th><th></th></tr>
       ${rows.map(o => `<tr><td>${esc(o.x.title)}</td><td>${o.a.submitted ? 'Submitted' : 'Not submitted'}</td><td class="n">${o.r ? o.r.score : '–'}</td><td class="n">${o.r ? '#' + o.r.rank : '–'}</td><td><button class="btn red sm" type="button" data-rs="${esc(o.x.id)}">Reset</button></td></tr>`).join('') || '<tr><td colspan="5" class="mut">No attempts.</td></tr>'}</table></div>
     <button class="btn ${blocked ? 'dk' : 'red'} block" id="bl" type="button" style="margin-top:12px">${blocked ? '✅ Unblock student' : '⛔ Block student'}</button>`);
   $$('[data-rs]').forEach(b => b.onclick = async () => { if (!await C.confirmBox('<h3 style="margin:0">Reset this attempt?</h3><p class="small">The student can write this mock again.</p>', 'Reset')) return; try { await resetAttempt(b.dataset.rs, uid); toast('Reset ✓', 'ok'); replace(() => student(uid)); } catch (e) { toast(errText(e), 'err'); } });
   $('#gp').onclick = () => givePass(uid, u, pass);
+  $('#gnt').onclick = () => giveNotes(uid, u, pass);
   if ($('#pmsg')) $('#pmsg').onclick = () => progMsg(uid, u, u._pk);
   if ($('#rph')) $('#rph').onclick = async () => { if (!await C.confirmBox('<h3 style="margin:0">Remove this photo?</h3><p class="small">Use it for a wrong / unsuitable photo. The student can upload another one.</p>', 'Remove')) return;
     try { await deleteDoc(doc(db, 'photos', uid)); toast('Photo removed', 'ok'); replace(() => student(uid)); } catch (e) { toast(errText(e), 'err'); } };
@@ -2162,38 +2163,40 @@ async function notesAdmin() {
   let L = [];
   try { L = (await getDocs(collection(db, 'notes'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.sub || '').localeCompare(b.sub || '') || (ms(b.at) || 0) - (ms(a.at) || 0)); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   const on = !!P.notesOn;
-  page(`<div class="card" style="${on ? '' : 'border:1.5px solid var(--or)'}"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${on ? '✅ Notes Store is ON' : '⏳ Notes Store is OFF'}</b><label class="sw" style="margin:0"><input type="checkbox" id="non" ${on ? 'checked' : ''}> ON</label></div>
+  const SUBS = [...new Set(npCfg(P).subs.concat(NSUBS()))];
+  page(`<div class="g2" style="margin-bottom:10px"><button class="btn dk" id="npr0" type="button">💰 Notes Prices</button><button class="btn" id="ncp0" type="button">🎟 Coupons</button></div>
+    <div class="card" style="${on ? '' : 'border:1.5px solid var(--or)'}"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${on ? '✅ Notes Store is ON' : '⏳ Notes Store is OFF'}</b><label class="sw" style="margin:0"><input type="checkbox" id="non" ${on ? 'checked' : ''}> ON</label></div>
       <div class="small mut" style="margin-top:4px">${on ? 'Students see the notes below in the 📚 Notes tab.' : 'Students see “Notes coming soon”. Turn ON after the one-time setup: <b>Blaze plan + budget alert → Storage (US-CENTRAL1) → Storage rules → CORS</b> (see the v7 guide).'}</div>
       <label class="l" for="nbk">Storage bucket (Firebase console → Storage → top: gs://…)</label><input class="inp" id="nbk" value="${esc(P.bucket || '')}" placeholder="gs://iqforu-mock.firebasestorage.app">
       <button class="btn gh sm" id="nbs" type="button" style="margin-top:6px">💾 Save bucket</button></div>
     <div class="card"><b>➕ Upload notes (PDF)</b>
       <label class="l" for="nti">Title</label><input class="inp" id="nti" maxlength="80" placeholder="History – Ancient India (Part 1)">
-      <div class="g2"><div><label class="l" for="nsu">Subject</label><select class="inp" id="nsu">${NSUBS().map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
-        <div><label class="l" for="nty">Type</label><select class="inp" id="nty"><option value="free">🆓 Free (all logged-in students)</option><option value="paid">🔒 Paid (Pass or buy)</option></select></div></div>
-      <div class="g2"><div><label class="l" for="npr">Price (₹) – paid only</label><input class="inp" id="npr" type="number" min="1" value="29"></div><div><label class="l">&nbsp;</label><label class="sw" style="margin:0"><input type="checkbox" id="npb" checked> Publish now</label></div></div>
+      <div class="g2"><div><label class="l" for="nsu">Subject</label><select class="inp" id="nsu">${SUBS.map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
+        <div><label class="l" for="nkd">PDF is</label><select class="inp" id="nkd"><option value="notes">📄 Notes</option><option value="ol">⚡ One-liners</option></select></div></div>
+      <div class="g2"><div><label class="l" for="nty">Type</label><select class="inp" id="nty"><option value="paid">🔒 Paid (students who buy this subject)</option><option value="free">🆓 Free (all logged-in students)</option></select></div><div><label class="l">&nbsp;</label><label class="sw" style="margin:0"><input type="checkbox" id="npb" checked> Publish now</label></div></div>
+      <div class="tiny mut" style="margin-top:4px">Paid PDFs are sold by <b>subject</b> and in combos – prices in 💰 Notes Prices.</div>
       <label class="l" for="nfi">PDF file (max 40 MB · best 2–20 MB)</label><input class="inp" id="nfi" type="file" accept="application/pdf,.pdf">
       <div id="nup"></div><button class="btn dk block" id="ngo" type="button" style="margin-top:10px">⬆ Upload</button></div>
     <div class="sec">Notes (${L.length})</div>
-    ${L.map((n, i) => `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap">${n.free ? '<span class="chip c-free">FREE</span>' : `<span class="chip c-pass">🔒 ₹${n.price}</span>`}${n.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Hidden</span>'}<span class="chip c-cat">${esc(n.sub || '')}</span></div>
+    ${L.map((n, i) => `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap">${n.free ? '<span class="chip c-free">FREE</span>' : '<span class="chip c-pass">🔒 Paid</span>'}${n.kind === 'ol' ? '<span class="chip c-cat">⚡ One-liners</span>' : ''}${n.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Hidden</span>'}<span class="chip c-cat">${esc(n.sub || '')}</span></div>
       <h3>${esc(n.title)}</h3><div class="meta"><span>${n.pages ? n.pages + ' pages · ' : ''}${(n.size / 1048576).toFixed(1)} MB</span><span>🕘 ${esc(fmtJ(n.at))}</span><span id="nb${i}">${n.free ? '' : '🛒 …'}</span>${n.free ? '' : `<span>${n.prev ? '👁 Preview ' + n.prev + ' pages' : '⚠️ No preview'}</span>`}</div>
       <div class="acts"><button class="btn gh sm" type="button" data-no="${i}">👁 Open</button><button class="btn gh sm" type="button" data-ne="${i}">✏️ Edit</button>${n.free ? '' : `<button class="btn gh sm" type="button" data-nv="${i}">👁 ${n.prev ? 'Remake' : 'Make'} preview</button>`}<button class="btn gh sm" type="button" data-np="${i}">${n.published ? 'Hide' : '✅ Publish'}</button><button class="btn red sm" type="button" data-nd="${i}">🗑</button></div></div>`).join('') || '<div class="card center mut">No notes yet.</div>'}`);
   L.forEach((n, i) => { if (n.free) return; getCountFromServer(collection(db, 'nbuys', n.id, 'u')).then(c => { const el = $('#nb' + i); if (el) el.textContent = '🛒 ' + c.data().count + ' bought'; }).catch(() => { const el = $('#nb' + i); if (el) el.textContent = ''; }); });
   $('#non').onchange = async e => { try { await savePub({ notesOn: e.target.checked }); toast(e.target.checked ? '✅ Notes Store ON – students can see the notes' : 'Notes Store OFF', 'ok'); replace(notesAdmin); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
   $('#nbs').onclick = async () => { const v = $('#nbk').value.trim(); if (v && !/^gs:\/\/[a-z0-9._-]+$/i.test(v)) return toast('Bucket looks like gs://name.firebasestorage.app', 'err'); try { await savePub({ bucket: v }); STOR = null; toast('Saved ✓', 'ok'); } catch (e) { toast(errText(e), 'err'); } };
-  $('#nty').onchange = () => { $('#npr').disabled = $('#nty').value === 'free'; }; $('#nty').onchange();
+  $('#npr0').onclick = notesPrices; $('#ncp0').onclick = couponsView;
   $('#ngo').onclick = async () => {
-    const f = $('#nfi').files[0], title = $('#nti').value.trim(), free = $('#nty').value === 'free', price = Math.round(Number($('#npr').value)), box = $('#nup');
+    const f = $('#nfi').files[0], title = $('#nti').value.trim(), free = $('#nty').value === 'free', price = 0, box = $('#nup');
     if (!title) return msg(box, 'Enter a title.'); if (!f) return msg(box, 'Choose the PDF file.');
     if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return msg(box, 'Only PDF files.');
     if (f.size > 40 * 1048576) return msg(box, `File is ${(f.size / 1048576).toFixed(1)} MB. Max 40 MB – compress it first.`);
-    if (!free && !(price >= 1)) return msg(box, 'Enter the price.');
     $('#ngo').disabled = true;
     try {
       const { m, s } = await storage(), id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), path = 'notes/' + id + '/notes.pdf', pages = await pdfPages(f);
       const task = m.uploadBytesResumable(m.ref(s, path), f, { contentType: 'application/pdf' });
       await new Promise((res, rej) => task.on('state_changed', sn => { box.innerHTML = `<div class="msg info">⬆ Uploading… <b>${Math.round(sn.bytesTransferred / sn.totalBytes * 100)}%</b> (${(sn.bytesTransferred / 1048576).toFixed(1)} / ${(sn.totalBytes / 1048576).toFixed(1)} MB) – keep this page open</div>`; }, rej, res));
       let prev = 0; if (!free) { box.innerHTML = '<div class="msg info">👁 Making the free 5-page preview…</div>'; try { prev = await makePreview(await f.arrayBuffer(), path); } catch (e) { toast('Preview not made: ' + (e.message || e) + ' – use 👁 Make preview later', 'err'); } }
-      await setDoc(doc(db, 'notes', id), { title, sub: $('#nsu').value, free, price: free ? 0 : price, size: f.size, pages, path, prev, published: $('#npb').checked, at: serverTimestamp(), v: Date.now(), by: auth.currentUser.email });
+      await setDoc(doc(db, 'notes', id), { title, sub: $('#nsu').value, kind: $('#nkd').value, free, price: 0, size: f.size, pages, path, prev, published: $('#npb').checked, at: serverTimestamp(), v: Date.now(), by: auth.currentUser.email });
       toast('✓ Notes uploaded', 'ok'); replace(notesAdmin);
     } catch (e) { $('#ngo').disabled = false; msg(box, esc(/storage\/|bucket|CORS|unauthorized/i.test(String(e.code || e.message)) ? 'Upload failed – finish the Storage setup (Blaze, Storage, rules, bucket name). ' + (e.code || e.message) : errText(e))); }
   };
@@ -2204,14 +2207,13 @@ async function notesAdmin() {
   $$('[data-np]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.np]; try { await updateDoc(doc(db, 'notes', n.id), { published: !n.published }); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
   $$('[data-ne]').forEach(b => b.onclick = () => { const n = L[+b.dataset.ne];
     const o = C.sheet(`<h3 style="margin:0 0 6px">✏️ Edit notes</h3><label class="l">Title</label><input class="inp" id="eti" maxlength="80" value="${esc(n.title)}">
-      <div class="g2"><div><label class="l">Subject</label><select class="inp" id="esu">${[...new Set([n.sub].concat(NSUBS()))].map(s => `<option ${s === n.sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-      <div><label class="l">Type</label><select class="inp" id="ety"><option value="free" ${n.free ? 'selected' : ''}>🆓 Free</option><option value="paid" ${n.free ? '' : 'selected'}>🔒 Paid</option></select></div></div>
-      <label class="l">Price (₹)</label><input class="inp" id="epr" type="number" min="1" value="${n.price || 29}">
+      <div class="g2"><div><label class="l">Subject</label><select class="inp" id="esu">${[...new Set([n.sub].concat(SUBS))].map(s => `<option ${s === n.sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      <div><label class="l">PDF is</label><select class="inp" id="ekd"><option value="notes">📄 Notes</option><option value="ol" ${n.kind === 'ol' ? 'selected' : ''}>⚡ One-liners</option></select></div></div>
+      <label class="l">Type</label><select class="inp" id="ety"><option value="free" ${n.free ? 'selected' : ''}>🆓 Free</option><option value="paid" ${n.free ? '' : 'selected'}>🔒 Paid (bought subject)</option></select>
       <label class="l">Replace PDF (optional)</label><input class="inp" id="efi" type="file" accept="application/pdf,.pdf"><div id="emsg"></div>
       <button class="btn dk block" id="esv" type="button" style="margin-top:12px">💾 Save</button>`);
-    o.querySelector('#esv').onclick = async () => { const free = o.querySelector('#ety').value === 'free', price = Math.round(Number(o.querySelector('#epr').value)), f = o.querySelector('#efi').files[0];
-      if (!free && !(price >= 1)) return msg(o.querySelector('#emsg'), 'Enter the price.');
-      try { const upd = { title: o.querySelector('#eti').value.trim() || n.title, sub: o.querySelector('#esu').value, free, price: free ? 0 : price };
+    o.querySelector('#esv').onclick = async () => { const free = o.querySelector('#ety').value === 'free', f = o.querySelector('#efi').files[0];
+      try { const upd = { title: o.querySelector('#eti').value.trim() || n.title, sub: o.querySelector('#esu').value, kind: o.querySelector('#ekd').value, free };
         if (f) { if (f.size > 40 * 1048576) return msg(o.querySelector('#emsg'), 'Max 40 MB.'); const { m, s } = await storage(); msg(o.querySelector('#emsg'), '⬆ Uploading…', 'info');
           await m.uploadBytes(m.ref(s, n.path), f, { contentType: 'application/pdf' }); Object.assign(upd, { size: f.size, pages: await pdfPages(f), v: Date.now() }); }
         if (!free && (f || !n.prev)) { msg(o.querySelector('#emsg'), '👁 Making the 5-page preview…', 'info'); try { const { m, s } = await storage(); upd.prev = await makePreview(f ? await f.arrayBuffer() : await m.getBytes(m.ref(s, n.path), 60 * 1048576), n.path); upd.v = Date.now(); } catch (e2) { toast('Preview not made – use 👁 Make preview', 'err'); } }
@@ -2222,5 +2224,156 @@ async function notesAdmin() {
     try { try { const { m, s } = await storage(); await m.deleteObject(m.ref(s, n.path)); if (n.prev) await m.deleteObject(m.ref(s, n.path.replace(/[^/]+$/, 'preview.pdf'))).catch(() => {}); } catch (e2) {} await deleteDoc(doc(db, 'notes', n.id)); toast('Deleted', 'ok'); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
 }
 
+// ============================================================ v7.4.1 · 💰 NOTES PRICES · 🎟 COUPONS · 🎁 GIVE NOTES
+const NP_DEF = { slab: [0, 59, 99, 129, 149, 169], extra: 25, cap: 349, floor: 29, upgrade: true,
+  subs: ['History', 'Geography', 'Polity', 'Economics', 'Art & Culture', 'EVS', 'Physics', 'Chemistry', 'Biology', 'Maths', 'Computer', 'Geometry', 'Reasoning', 'English Grammar', 'Current Affairs', 'CDP'],
+  combos: {
+    gs: { n: 'General Studies Combo', p: 199, m: 0, on: true, days: 30, ol: '5,000 One-liners', subs: ['History', 'Geography', 'Polity', 'Economics', 'EVS', 'Art & Culture'] },
+    sc: { n: 'General Science Combo', p: 199, m: 0, on: true, days: 30, ol: '4,000 One-liners', subs: ['Biology', 'Chemistry', 'Physics', 'EVS', 'Maths', 'Computer'] },
+    ap: { n: 'Aptitude Combo', p: 199, m: 0, on: true, days: 30, ol: '', subs: ['Maths', 'Geometry', 'Reasoning', 'English Grammar', 'Computer', 'Current Affairs'] },
+    mg: { n: 'Mega Combo', p: 349, m: 0, on: true, days: 90, ol: '9,000 One-liners', subs: ['History', 'Geography', 'Polity', 'Economics', 'Art & Culture', 'EVS', 'Physics', 'Chemistry', 'Biology', 'Maths', 'Computer', 'Geometry', 'Reasoning', 'English Grammar', 'Current Affairs', 'CDP'] } } };
+const npCfg = P => { const c = (P || C.getPub() || {}).nprice || {}, o = {}; Object.keys(NP_DEF).forEach(k => o[k] = JSON.parse(JSON.stringify(c[k] != null ? c[k] : NP_DEF[k]))); return o; };
+const CB_IDS = ['gs', 'sc', 'ap', 'mg'];
+async function notesPrices() {
+  mark('notesPrices');
+  top('💰 Notes Prices', notesAdmin); loading();
+  const P = await readPub(), cf = npCfg(P);
+  let extraSubs = []; try { extraSubs = [...new Set((await getDocs(collection(db, 'notes'))).docs.map(d => d.data().sub).filter(Boolean))]; } catch (e) {}
+  const allSubs = () => [...new Set((cf.subs || []).concat(extraSubs))];
+  const num = (id, v, w) => `<input class="inp" id="${id}" type="number" min="0" inputmode="numeric" value="${esc(v)}" style="max-width:${w || 110}px;text-align:right;font-weight:800">`;
+  const draw = () => {
+    const S = allSubs();
+    page(`<div class="note">These prices are for <b>notes only</b>. Monthly Pass prices stay in ⚙️ Settings. The payment server always works the price out again, so students cannot change it.</div>
+    <div class="card"><b>☑️ Pick-your-subjects price (slab)</b><div class="tiny mut">Price for 1, 2, 3 … subjects together. Add a row for more.</div>
+      <div id="slab">${cf.slab.slice(1).map((v, i) => `<div class="pr"><span>${i + 1} subject${i ? 's' : ''}</span>${num('sl' + (i + 1), v)}</div>`).join('')}</div>
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="btn gh sm" id="sla" type="button">➕ Add row</button>${cf.slab.length > 2 ? '<button class="btn gh sm" id="slr" type="button">➖ Remove last</button>' : ''}</div>
+      <div class="pr"><span>Each extra subject after that (₹)</span>${num('npx', cf.extra)}</div>
+      <div class="pr"><span>Maximum price (cap, ₹)</span>${num('npc', cf.cap)}</div>
+      <div class="pr"><span>Lowest upgrade price for a combo (₹)</span>${num('npf', cf.floor)}</div>
+      <label class="sw" style="margin-top:8px"><input type="checkbox" id="npu" ${cf.upgrade ? 'checked' : ''}> Upgrade price – what a student already paid for a subject is taken off the combo price</label></div>
+    ${CB_IDS.map(id => { const c = cf.combos[id] || { n: id, p: 0, subs: [] }; return `<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(c.n)}</b><label class="sw" style="margin:0"><input type="checkbox" id="con_${id}" ${c.on !== false ? 'checked' : ''}> ON</label></div>
+      <label class="l">Name</label><input class="inp" id="cn_${id}" maxlength="40" value="${esc(c.n)}">
+      <div class="pr"><span>Price (₹)</span>${num('cp_' + id, c.p)}</div>
+      <div class="pr"><span>MRP – shown cut (₹, 0 = none)</span>${num('cm_' + id, c.m || 0)}</div>
+      <div class="pr"><span>🎁 Free Pass days (0 = none)</span>${num('cd_' + id, c.days || 0)}</div>
+      <label class="l">One-liners text (shown on the card)</label><input class="inp" id="co_${id}" maxlength="40" value="${esc(c.ol || '')}" placeholder="5,000 One-liners">
+      <div class="tiny mut" style="margin:8px 0 4px">Subjects in this combo:</div><div class="cbt">${S.map(s => `<label><input type="checkbox" data-cs="${id}" value="${esc(s)}" ${(c.subs || []).includes(s) ? 'checked' : ''}> ${esc(s)}</label>`).join('')}</div></div>`; }).join('')}
+    <div class="card"><b>📚 Subjects students can pick</b><div class="tiny mut">One per line. The notes PDFs use the same subject names (📚 Notes → Upload).</div>
+      <textarea class="inp" id="nps" rows="8" style="font-family:inherit">${esc((cf.subs || []).join('\n'))}</textarea></div>
+    <div class="card"><b>💬 WhatsApp number for help</b><div class="tiny mut">Shown in My Notes as “Download problem? WhatsApp us”. 10-digit mobile.</div><input class="inp" id="npw" inputmode="numeric" maxlength="13" value="${esc(P.waHelp || '')}" placeholder="9XXXXXXXXX"></div>
+    <button class="btn dk block" id="nps0" type="button">💾 Save prices</button><div style="height:20px"></div>`);
+    const keep = () => { cf.slab = [0].concat($$('#slab input').map(i => Math.max(0, Math.round(+i.value || 0)))); };
+    $('#sla').onclick = () => { keep(); cf.slab.push(cf.slab[cf.slab.length - 1] + 20); draw(); };
+    if ($('#slr')) $('#slr').onclick = () => { keep(); cf.slab.pop(); draw(); };
+    $('#nps0').onclick = async () => {
+      keep();
+      const subs = [...new Set($('#nps').value.split(/\n|,/).map(s => s.trim()).filter(Boolean))];
+      const out = { slab: cf.slab, extra: Math.max(0, +$('#npx').value || 0), cap: Math.max(0, +$('#npc').value || 0), floor: Math.max(1, +$('#npf').value || 1), upgrade: $('#npu').checked, subs, combos: {} };
+      for (let i = 2; i < out.slab.length; i++) if (out.slab[i] < out.slab[i - 1]) return toast(`${i} subjects price must not be less than ${i - 1} subject${i > 2 ? 's' : ''}.`, 'err');
+      if (!(out.slab[1] >= 1)) return toast('Enter the price for 1 subject.', 'err');
+      for (const id of CB_IDS) {
+        const c = { n: $('#cn_' + id).value.trim() || NP_DEF.combos[id].n, p: Math.round(+$('#cp_' + id).value || 0), m: Math.round(+$('#cm_' + id).value || 0), days: Math.round(+$('#cd_' + id).value || 0),
+          on: $('#con_' + id).checked, ol: $('#co_' + id).value.trim(), subs: $$(`[data-cs="${id}"]`).filter(x => x.checked).map(x => x.value) };
+        if (c.on && !(c.p >= 1)) return toast(c.n + ': enter the price.', 'err');
+        if (c.on && !c.subs.length) return toast(c.n + ': tick its subjects.', 'err');
+        out.combos[id] = c;
+      }
+      const wa = $('#npw').value.replace(/\D/g, ''); if (wa && !/^(91)?[6-9]\d{9}$/.test(wa)) return toast('WhatsApp number: 10 digits.', 'err');
+      try { await savePub({ nprice: out, waHelp: wa }); toast('💾 Notes prices saved – the app shows them now', 'ok'); replace(notesPrices); } catch (e) { toast(errText(e), 'err'); }
+    };
+  };
+  draw();
+}
+// 🎟 coupon codes – one use each; the payment server checks and uses them
+const CPA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const cpCode = pre => { const a = new Uint32Array(6); crypto.getRandomValues(a); return 'IQ-' + pre + '-' + Array.from(a, v => CPA[v % CPA.length]).join(''); };
+async function couponsView() {
+  mark('couponsView');
+  top('🎟 Coupons', notesAdmin); loading();
+  const P = await readPub(), cf = npCfg(P);
+  let L = []; try { L = (await getDocs(query(collection(db, 'coupons'), orderBy('at', 'desc'), limit(300)))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  const used = L.filter(c => c.used).length, batches = [...new Set(L.map(c => c.batch).filter(Boolean))];
+  page(`<div class="card"><b>➕ Make coupon codes</b><div class="tiny mut">For students who already paid on WhatsApp, prizes, etc. Each code works <b>once</b> and opens the notes (+ the free Pass days).</div>
+      <label class="l" for="cpk">Gives</label><select class="inp" id="cpk">${CB_IDS.filter(id => cf.combos[id]).map(id => `<option value="${id}">${esc(cf.combos[id].n)} (${(cf.combos[id].subs || []).length} subjects)</option>`).join('')}<option value="">Choose subjects…</option><option value="-">Only Pass days (no notes)</option></select>
+      <div id="cps" class="cbt hide" style="margin-top:8px">${(cf.subs || []).map(s => `<label><input type="checkbox" data-cps value="${esc(s)}"> ${esc(s)}</label>`).join('')}</div>
+      <div class="g2"><div><label class="l" for="cpd">🎁 Free Pass days</label><input class="inp" id="cpd" type="number" min="0" value="30"></div><div><label class="l" for="cpn">How many codes</label><input class="inp" id="cpn" type="number" min="1" max="1000" value="10"></div></div>
+      <label class="l" for="cpt">Label (only admin sees)</label><input class="inp" id="cpt" maxlength="60" placeholder="WhatsApp buyers – Nov 2026">
+      <button class="btn dk block" id="cpgo" type="button" style="margin-top:10px">🎟 Make codes</button><div id="cpout"></div></div>
+    <div class="sec">Codes (${L.length}${L.length >= 300 ? '+' : ''}) · ✅ used ${used} · 🆕 free ${L.length - used}</div>
+    ${batches.length ? `<div class="chips" style="margin-bottom:8px"><button type="button" data-cb="" class="on">All</button>${batches.slice(0, 12).map(b => `<button type="button" data-cb="${esc(b)}">${esc((L.find(c => c.batch === b) || {}).label || b)}</button>`).join('')}</div>` : ''}
+    <div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn gh sm" id="cpc" type="button">📋 Copy unused codes</button><button class="btn gh sm" id="cpx" type="button">⬇ Excel (CSV)</button></div>
+    <div class="tbl"><table id="cpl"><tr><th>Code</th><th>Gives</th><th>Status</th></tr>${L.map(c => `<tr data-b="${esc(c.batch || '')}"><td><b style="font-family:monospace">${esc(c.id)}</b><div class="tiny mut">${esc(c.label || '')}</div></td><td>${esc(c.title || '')}${c.days ? ' · 🎁 ' + c.days + 'd' : ''}</td><td>${c.used ? `✅ ${esc(c.usedName || '')}<div class="tiny mut">${esc(c.usedEmail || '')} · ${esc(fmtJ(c.usedAt))}</div>` : '🆕 Not used'}</td></tr>`).join('')}</table></div>`);
+  let BT = '';
+  const shown = () => L.filter(c => !BT || c.batch === BT);
+  $$('[data-cb]').forEach(b => b.onclick = () => { BT = b.dataset.cb; $$('[data-cb]').forEach(z => z.classList.toggle('on', z === b)); $$('#cpl tr[data-b]').forEach(r => r.classList.toggle('hide', !!BT && r.dataset.b !== BT)); });
+  const copy = t => { try { navigator.clipboard.writeText(t).then(() => toast('📋 Copied', 'ok'), () => toast('Copy failed', 'err')); } catch (e) { toast('Copy failed', 'err'); } };
+  $('#cpc').onclick = () => { const U = shown().filter(c => !c.used); if (!U.length) return toast('No unused codes', 'info'); copy(U.map(c => c.id).join('\n')); };
+  $('#cpx').onclick = () => { const R = [['Code', 'Gives', 'Pass days', 'Label', 'Used', 'Student', 'Gmail', 'Used at']].concat(shown().map(c => [c.id, c.title || '', c.days || 0, c.label || '', c.used ? 'Yes' : 'No', c.usedName || '', c.usedEmail || '', c.usedAt ? fmtJ(c.usedAt) : '']));
+    const csv = '﻿' + R.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'IQFORU_coupons.csv'; a.click(); };
+  const kind = () => $('#cpk').value;
+  $('#cpk').onchange = () => { const k = kind(); $('#cps').classList.toggle('hide', k !== ''); if (k && k !== '-') $('#cpd').value = cf.combos[k].days || 0; };
+  $('#cpk').onchange();
+  $('#cpgo').onclick = async () => {
+    const k = kind(), n = Math.round(+$('#cpn').value || 0), days = Math.max(0, Math.round(+$('#cpd').value || 0)), label = $('#cpt').value.trim().slice(0, 60);
+    const subs = k === '' ? $$('[data-cps]').filter(x => x.checked).map(x => x.value) : [];
+    if (!(n >= 1 && n <= 1000)) return toast('How many codes: 1 to 1000', 'err');
+    if (k === '' && !subs.length) return toast('Tick the subjects', 'err');
+    if (k === '-' && !days) return toast('Enter the Pass days', 'err');
+    const title = k && k !== '-' ? cf.combos[k].n : k === '-' ? passDaysTxt(days) : (subs.length === 1 ? subs[0] + ' notes' : subs.length + ' subjects notes');
+    const pre = k && k !== '-' ? k.toUpperCase() : k === '-' ? 'PS' : 'NT', batch = 'b' + Date.now().toString(36), codes = new Set();
+    while (codes.size < n) codes.add(cpCode(pre));
+    $('#cpgo').disabled = true; $('#cpout').innerHTML = '<div class="msg info">Making codes…</div>';
+    try {
+      const A = [...codes];
+      for (let i = 0; i < A.length; i += 400) { const wb = writeBatch(db);
+        A.slice(i, i + 400).forEach(c => wb.set(doc(db, 'coupons', c), { combo: k && k !== '-' ? k : '', subs, days, title, label, batch, used: false, at: serverTimestamp(), by: auth.currentUser.email }));
+        await wb.commit(); }
+      $('#cpout').innerHTML = `<div class="msg ok" style="margin-top:10px">✅ ${A.length} codes ready – <b>${esc(title)}</b>${days ? ' + 🎁 ' + passDaysTxt(days) : ''}</div><textarea class="inp" rows="6" readonly style="font-family:monospace">${A.join('\n')}</textarea>
+        <button class="btn block" id="cpcp" type="button" style="margin-top:6px">📋 Copy all ${A.length} codes</button><div class="tiny mut" style="margin-top:6px">Send one code to each student on WhatsApp. They open 📚 Notes → “Have a coupon code?”.</div>`;
+      $('#cpcp').onclick = () => copy(A.join('\n'));
+      $('#cpgo').disabled = false; toast('🎟 ' + A.length + ' codes made', 'ok');
+    } catch (e) { $('#cpgo').disabled = false; $('#cpout').innerHTML = `<div class="msg err">${esc(errText(e))}</div>`; }
+  };
+}
+const passDaysTxt = d => d >= 30 && d % 30 === 0 ? (d / 30) + ' month Pass' : d + ' days Pass';
+// 🎁 give notes (+ Pass days) to one student by hand – e.g. paid on WhatsApp
+async function giveNotes(uid, u, curPass) {
+  const cf = npCfg();
+  let own = {}; try { const s = await getDoc(doc(db, 'nown', uid)); own = s.exists() ? s.data() : {}; } catch (e) {}
+  const have = own.subs || [];
+  const o = C.sheet(`<h3 style="margin:0 0 4px">🎁 Give notes</h3><div class="small mut">${esc(u.name || '')} · ${esc(u.email || '')}</div>
+    ${have.length ? `<div class="note" style="margin-top:8px">Already has: ${have.map(esc).join(', ')}</div>` : ''}
+    <label class="l" for="gnk">Give</label><select class="inp" id="gnk">${CB_IDS.filter(id => cf.combos[id]).map(id => `<option value="${id}">${esc(cf.combos[id].n)}</option>`).join('')}<option value="">Choose subjects…</option></select>
+    <div id="gns" class="cbt hide" style="margin-top:8px">${(cf.subs || []).map(s => `<label><input type="checkbox" data-gs value="${esc(s)}" ${have.includes(s) ? 'checked disabled' : ''}> ${esc(s)}</label>`).join('')}</div>
+    <div class="g2"><div><label class="l" for="gnd">🎁 Free Pass days</label><input class="inp" id="gnd" type="number" min="0" value="30"></div><div><label class="l" for="gna">Money received (₹)</label><input class="inp" id="gna" type="number" min="0" value="0"></div></div>
+    <label class="l" for="gnn">Note (only admin sees)</label><input class="inp" id="gnn" maxlength="80" placeholder="Paid on WhatsApp UPI, 20 Nov">
+    <button class="btn dk block" id="gngo" type="button" style="margin-top:12px">🎁 Give</button>`);
+  const k = () => o.querySelector('#gnk').value;
+  o.querySelector('#gnk').onchange = () => { o.querySelector('#gns').classList.toggle('hide', k() !== ''); o.querySelector('#gnd').value = k() ? cf.combos[k()].days || 0 : 0; };
+  o.querySelector('#gnk').onchange();
+  o.querySelector('#gngo').onclick = async () => {
+    const id = k(), subs = id ? (cf.combos[id].subs || []) : [...o.querySelectorAll('[data-gs]')].filter(x => x.checked && !x.disabled).map(x => x.value);
+    const days = Math.max(0, Math.round(+o.querySelector('#gnd').value || 0)), amount = Math.max(0, Math.round(+o.querySelector('#gna').value || 0)), note = o.querySelector('#gnn').value.trim().slice(0, 80);
+    if (!subs.length && !days) return toast('Choose subjects or Pass days', 'err');
+    const title = id ? cf.combos[id].n : subs.length === 1 ? subs[0] + ' notes' : subs.length + ' subjects notes', ref = 'MAN-' + Date.now().toString(36);
+    o.querySelector('#gngo').disabled = true;
+    try {
+      const s0 = await getDoc(doc(db, 'nown', uid)), d = s0.exists() ? s0.data() : {}, S = (d.subs || []).slice(), fresh = subs.filter(s => !S.includes(s)), pay = d.pay || {}, ord = d.ord || {}, combos = (d.combos || []).slice();
+      fresh.forEach(s => { S.push(s); pay[s] = Math.round(((+pay[s] || 0) + (fresh.length ? amount / fresh.length : 0)) * 100) / 100; });
+      if (id && !combos.includes(id)) combos.push(id); ord[ref] = subs.slice();
+      await setDoc(doc(db, 'nown', uid), { subs: S, pay, ord, combos, at: serverTimestamp() }, { merge: true });
+      let till = null;
+      if (days) { const on = passOn(curPass), base = on && curPass.until != null ? ms(curPass.until) : Date.now();
+        if (!(on && curPass.until == null)) { till = base + days * 86400000;
+          await setDoc(doc(db, 'passes', uid), { until: Timestamp.fromMillis(till), days, note: '🎁 Free with ' + title + (note ? ' · ' + note : ''), name: u.name || '', email: u.email || '', mobile: u.mobile || '', since: curPass && curPass.since ? curPass.since : serverTimestamp(), at: serverTimestamp(), by: 'admin' }); } }
+      await setDoc(doc(db, 'payments', ref), { uid, name: u.name || '', roll: u.roll || '', email: u.email || '', mobile: u.mobile || '', kind: 'nshop', gw: 'manual', mode: 'live', status: 'paid', planName: '📚 ' + title, plan: id ? 'ncombo:' + id : 'nsub:' + subs.join('|'),
+        subs, fresh, combo: id, days, amount, note, at: serverTimestamp(), paidAt: serverTimestamp(), until: till ? Timestamp.fromMillis(till) : null, by: auth.currentUser.email });
+      try { await personal(uid, { kind: 'pass', title: '🎁 Notes unlocked: ' + title, body: title + ' is open for you in 📂 My Notes.' + (till ? ' 🎁 Your Pass is valid till ' + fmtJ(till) + '.' : '') + ' All the best! 💪', link: '#/notes/my' }); } catch (e) {}
+      o.remove(); toast('🎁 Given ✓', 'ok'); replace(() => student(uid));
+    } catch (e) { o.querySelector('#gngo').disabled = false; toast(errText(e), 'err'); }
+  };
+}
+
+Object.assign(VIEWS, { notesPrices, couponsView });
 Object.assign(VIEWS, { drafts: draftsView, rep: repView, rtab: resultsTab, notesAdmin, practice: g => practiceAdmin(g), psubj: practiceSubject, pedit: pEdit, team: teamView, notify: notifyView, dash, pick, edit: editMock, tools, preview: previewMock, attempts, results: resultsPage, students, allStudents, student,
   feedbackView, analysisView, reportsView, notice, settings, payments, passes: passesView });
