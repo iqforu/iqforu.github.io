@@ -836,6 +836,8 @@ async function resultsPage(id) {
       ${x.calcReq && !x.calcReq.done ? `<div class="tiny" style="color:var(--or);font-weight:700">⏳ ${esc(x.calcReq.by || 'Team')} asked the server to publish – within ~5 minutes.</div>` : ''}
       ${R ? '<button class="btn dk block" id="rsa" type="button" style="margin-top:8px">📄 Response sheets – view · print · download (all students)</button>' : ''}
       <div class="tiny mut" style="margin-top:8px">Fixed an answer key or cancelled a question? Just calculate again – ranks update.</div></div>
+    <div class="card"><label class="sw" style="margin:0"><input type="checkbox" id="lat" ${x.late ? 'checked' : ''}> 📝 <b>Late attempt</b> – students who missed this mock can write it <b>once</b> after the result is out (own score + rank they would have got; not added to the merit list)</label>
+      <button class="btn gh sm" id="lal" type="button" style="margin-top:8px">👀 See late attempts</button><div id="lab"></div></div>
     ${R ? `<p class="small mut">Calculated ${esc(fmtDT(R.calcAt))} · Participants <b>${R.n}</b> · Highest ${R.high} · Average ${R.avg}</p>
       <div class="tbl"><table><tr><th>Rank</th><th>Roll No.</th><th>Name</th>${x.sets > 1 ? '<th>Set</th>' : ''}<th>State</th><th>Mobile</th><th>Gmail</th>${(R.sections || []).map(s => `<th class="n">${esc(s)}</th>`).join('')}<th class="n">Score</th><th class="n">Acc.</th><th class="n">✓</th><th class="n">✗</th><th class="n">Min</th></tr>
       ${(R.all || []).map(t => `<tr><td>${t.rank}</td><td style="white-space:nowrap">${esc(t.roll || '')}</td><td><b>${esc(t.name)}</b>${t.submitted ? '' : ' <span class="chip c-paid">auto</span>'}</td>${x.sets > 1 ? `<td>${esc(t.set || '')}</td>` : ''}<td>${esc(t.state || '')}</td><td>${esc(t.mobile || '')}</td><td>${esc(t.email || '')}</td>
@@ -844,6 +846,18 @@ async function resultsPage(id) {
   $('#co').onclick = () => calculate(x, false);
   $('#aut').onchange = async e => { try { await updateDoc(doc(db, 'exams', id), { autoCalc: e.target.checked }); x.autoCalc = e.target.checked; toast(e.target.checked ? '⏰ Auto publish ON' : 'Auto publish OFF', 'ok'); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
   if ($('#rsa')) $('#rsa').onclick = () => responseSheets(x);
+  $('#lat').onchange = async e => { try { await updateDoc(doc(db, 'exams', id), { late: e.target.checked }); x.late = e.target.checked; toast(e.target.checked ? '📝 Late attempt ON' : 'Late attempt OFF', 'ok'); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
+  $('#lal').onclick = async () => {   // v7.4: who wrote it late + their score
+    const box = $('#lab'); box.innerHTML = '<div class="tiny mut">Loading…</div>';
+    try {
+      const [ls, ks, ps] = await Promise.all([getDocs(collection(db, 'lattempts', id, 'u')), getDoc(doc(db, 'keys', id)), getDoc(doc(db, 'exams', id, 'paper', 'main'))]);
+      if (!ls.size) { box.innerHTML = '<div class="tiny mut" style="margin-top:6px">No late attempts yet.</div>'; return; }
+      const key = ks.exists() ? ks.data().ans || {} : {}, qs = ps.exists() ? ps.data().questions || [] : [];
+      const atts = ls.docs.map(d => { const a = d.data(); return { uid: d.id, a: Object.assign({}, a, { startedAt: ms(a.startedAt), savedAt: ms(a.savedAt), submittedAt: a.submittedAt ? ms(a.submittedAt) : 0 }) }; });
+      const { rows } = calcCore(x, key, qs, atts, {});
+      box.innerHTML = `<div class="tiny mut" style="margin:8px 0 4px">${rows.length} late attempt(s)</div><div class="tbl"><table><tr><th>Name</th><th>State</th><th class="n">Score</th><th class="n">Acc.</th><th>Status</th></tr>${rows.map(r => `<tr><td><b>${esc(r.name || '')}</b></td><td>${esc(r.state || '')}</td><td class="n"><b>${r.score}</b></td><td class="n">${r.acc}%</td><td>${r.submitted ? 'Submitted' : 'Writing…'}</td></tr>`).join('')}</table></div>`;
+    } catch (e) { box.innerHTML = `<div class="msg err">${esc(errText(e))}</div>`; }
+  };
   if ($('#hd')) $('#hd').onclick = async () => { try { const h = !x.resultsHold; await updateDoc(doc(db, 'exams', id), h ? { resultsHold: true, resultsOut: false } : { resultsHold: false }); x.resultsHold = h; if (h) x.resultsOut = false; replace(() => resultsPage(id)); } catch (e) { toast(errText(e), 'err'); } };
   if ($('#t10')) $('#t10').onclick = () => top10Image(x, R);
   if ($('#wa')) $('#wa').onclick = () => { const t = waText(x, R); window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); };
@@ -925,7 +939,7 @@ async function calculate(x, publish) {
       msg(m, `Calculating… ${Math.min(i + 400, rows.length)} / ${rows.length} students saved`, 'info');
     }
     await setDoc(doc(db, 'results', x.id), { title: X2.title, total: X2.total, ...nPub, high, avg, secAvg, sections: secs, key, cancelled: can, calcAt: serverTimestamp(),
-      merit });
+      merit, top: rows.slice(0, 101).map(r => [r.score, r.acc]) });   // v7.4: top 101 scores → late-attempt rank
     await saveAR(x.id, { title: X2.title, total: X2.total, n, high, avg, sections: secs, calcAt: serverTimestamp(),
       qstats: qs.map(q => Object.assign({ id: q.id }, QS[q.id])),
       all: rows.map(r => ({ uid: r.uid, roll: r.roll, set: (X2.sets || 1) > 1 ? 'ABCD'[C.examSet({ id: x.id, sets: X2.sets }, r.uid)] : '', rank: r.rank, name: r.name, state: r.state, email: r.email, mobile: r.mobile, score: r.score, acc: r.acc, cor: r.cor, wrong: r.wrong, skip: r.skip, mins: r.mins, submitted: r.submitted,
@@ -945,31 +959,48 @@ async function calculate(x, publish) {
 }
 
 // ------------------------------------------------------------------ students
+// v7.4 · quick search: type 2 letters → matching students appear at once.
+// A light list (name, mobile, Gmail, roll) is kept on this admin device for 12 h; only students who joined after it are read again.
+const SIDX = 'iq_sidx_v1';
+async function stuIndex(force) {
+  let c = null; try { c = JSON.parse(localStorage.getItem(SIDX) || 'null'); } catch (e) {}
+  const pick = d => { const u = d.data(); return [d.id, u.name || '', u.mobile || '', u.email || '', u.roll || '', u.state || '', ms(u.createdAt) || 0]; };
+  if (!c || force || Date.now() - c.t > 12 * 3600000) {
+    const L = (await getDocs(collection(db, 'users'))).docs.map(pick); c = { t: Date.now(), L };
+  } else {
+    const nw = (await getDocs(query(collection(db, 'users'), where('createdAt', '>', Timestamp.fromMillis(c.t - 120000))))).docs.map(pick);
+    const m = new Map(c.L.map(r => [r[0], r])); nw.forEach(r => m.set(r[0], r)); c = { t: Date.now(), L: [...m.values()], full: c.full || c.t };
+  }
+  try { localStorage.setItem(SIDX, JSON.stringify(c)); } catch (e) {}
+  return c.L;
+}
 async function students() {
   mark('students');
   top('Students', dash);
   page(`<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b style="font-size:16px">📋 All registered students</b><div class="tiny mut" id="cnt">Counting…</div></div>
       <button class="btn dk" id="all" type="button">Show all students</button></div></div>
-    <div class="card"><input class="inp" id="q" placeholder="🔍 Search name / mobile / Gmail" autocomplete="off">
-    <button class="btn dk block" id="go" type="button" style="margin-top:8px">Search</button>
-    <div class="tiny mut" style="margin-top:6px">Mobile and Gmail: type the full number / Gmail. Name: type the starting letters (capital letters matter, e.g. “Ram”). The list loads only after you search – this saves the free quota.</div></div><div id="sr"></div>`);
-  const run = async () => {
-    const v = $('#q').value.trim(), out = $('#sr'); if (!v) return;
-    out.innerHTML = '<div class="card center mut">Searching…</div>';
-    const col = collection(db, 'users'); let docs = [];
-    try {
-      if (/^\+?\d[\d\s]{8,}$/.test(v)) docs = (await getDocs(query(col, where('mobile', '==', v.replace(/\D/g, '').slice(-10))))).docs;
-      else if (v.includes('@')) docs = (await getDocs(query(col, where('email', '==', v.toLowerCase())))).docs;
-      else {
-        const forms = [...new Set([v, v.replace(/\b\w/g, c => c.toUpperCase()), v.toUpperCase()])];
-        const seen = {};
-        for (const f of forms) (await getDocs(query(col, where('name', '>=', f), where('name', '<=', f + '')))).docs.forEach(d => { if (!seen[d.id]) { seen[d.id] = 1; docs.push(d); } });
-      }
-    } catch (e) { out.innerHTML = `<div class="msg err">${esc(errText(e))}</div>`; return; }
-    out.innerHTML = docs.length ? docs.slice(0, 50).map(d => { const u = d.data(); return `<button class="xc" type="button" data-u="${esc(d.id)}" style="width:100%;text-align:left;display:flex;gap:10px;align-items:center"><div style="width:36px;height:36px;border-radius:50%;background:var(--y);border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:900;flex:none">${esc((u.name || '?')[0].toUpperCase())}</div><div style="min-width:0"><b>${esc(u.name)}</b><div class="tiny mut">${esc(u.state)} · ${esc(u.mobile)} · ${esc(u.email)}<br>Joined ${esc(fmtJ(u.createdAt))}</div></div></button>`; }).join('') : '<div class="card mut center">No student found.</div>';
-    $$('[data-u]').forEach(b => b.onclick = () => student(b.dataset.u));
+    <div class="card"><input class="inp" id="q" placeholder="🔍 Type 2 letters: name / mobile / Gmail / roll" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="tiny mut" style="margin-top:6px;display:flex;gap:8px;align-items:center"><span id="sst" style="flex:1">Loading student list…</span><button class="btn gh sm" id="srf" type="button">↻ Refresh</button></div></div><div id="sr"></div>`);
+  let L = null;
+  const row = r => `<button class="xc" type="button" data-u="${esc(r[0])}" style="width:100%;text-align:left;display:flex;gap:10px;align-items:center"><div style="width:36px;height:36px;border-radius:50%;background:var(--y);border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:900;flex:none">${esc((r[1] || '?')[0].toUpperCase())}</div><div style="min-width:0"><b>${hl(r[1], Q)}</b>${r[4] ? ` <span class="tiny mut">${hl(r[4], Q)}</span>` : ''}<div class="tiny mut">${esc(r[5])} · ${hl(r[2], Q)} · ${hl(r[3], Q)}<br>Joined ${r[6] ? esc(fmtJ(r[6])) : '—'}</div></div></button>`;
+  let Q = '';
+  const hl = (t, q) => { t = String(t || ''); const i = q ? t.toLowerCase().indexOf(q) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+  const draw = () => {
+    const out = $('#sr'); if (!out) return; Q = $('#q').value.trim().toLowerCase();
+    if (Q.length < 2) { out.innerHTML = ''; return; }
+    if (!L) { out.innerHTML = '<div class="card center mut">Loading student list…</div>'; return; }
+    const d = Q.replace(/\D/g, ''), sc = r => { const n = r[1].toLowerCase();
+      return n.startsWith(Q) ? 0 : n.split(/\s+/).some(w => w.startsWith(Q)) ? 1 : n.includes(Q) ? 2 : (d.length >= 2 && r[2].includes(d)) ? 3 : r[3].toLowerCase().includes(Q) ? 4 : r[4].toLowerCase().includes(Q) ? 5 : -1; };
+    const F = L.map(r => [sc(r), r]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[1][1].localeCompare(b[1][1])).map(x => x[1]);
+    out.innerHTML = F.length ? `<div class="tiny mut" style="margin:2px 4px 6px">${F.length} found${F.length > 40 ? ' · showing 40 – type more letters' : ''}</div>` + F.slice(0, 40).map(row).join('') : '<div class="card mut center">No student found.</div>';
+    $$('#sr [data-u]').forEach(b => b.onclick = () => student(b.dataset.u));
   };
-  $('#go').onclick = run; $('#q').onkeydown = e => { if (e.key === 'Enter') run(); };
+  const load = async force => { const st = $('#sst'); try { L = await stuIndex(force); if (st) st.textContent = `${L.length.toLocaleString('en-IN')} students ready · type 2+ letters`; draw(); }
+    catch (e) { if (st) st.textContent = errText(e); } };
+  let tm; $('#q').oninput = () => { clearTimeout(tm); tm = setTimeout(draw, 120); };
+  $('#q').onkeydown = e => { if (e.key === 'Enter') draw(); };
+  $('#srf').onclick = () => { $('#sst').textContent = 'Refreshing…'; load(true); };
+  $('#q').focus(); load(false);
   let N = 0;
   getCountFromServer(collection(db, 'users')).then(c => { N = c.data().count; if ($('#cnt')) $('#cnt').textContent = `${N.toLocaleString('en-IN')} students · opens full list with Excel & Print (uses ${N.toLocaleString('en-IN')} reads of your free 50,000/day)`; }).catch(() => {});
   $('#all').onclick = allStudents;
