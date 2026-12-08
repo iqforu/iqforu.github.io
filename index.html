@@ -473,7 +473,7 @@ body.noscroll{overflow:hidden}
 .nrd .back{background:transparent;border:0;color:#fff;font-size:20px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}
 .nrd .zb{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FACC15;font-size:22px;font-weight:900;cursor:pointer}
 .nrd .nb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}
-.npg{position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden;min-height:120px}.npg canvas{display:block}
+.npg{position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden;min-height:120px}.npg canvas{display:block;width:100%;height:auto}
 .npg em{position:absolute;right:8px;bottom:6px;font-style:normal;font-size:11px;font-weight:800;color:#94A3B8}
 .npg .nlg{position:absolute;right:8px;top:8px;width:34px;opacity:.35;pointer-events:none}
 .nwm{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none;overflow:hidden}
@@ -1093,7 +1093,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4.4';
+const APPV = '7.4.5';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -2575,26 +2575,36 @@ async function openNote(n, prev) {
     + (prev ? `<div class="card center nend"><div style="font-size:30px">🔒</div><b>Free preview ends here</b><div class="small mut" style="margin:4px 0 10px">${n.pages ? 'Full notes: <b>' + n.pages + ' pages</b>' : 'Get the full notes'}</div>
       <button class="btn dk block" type="button" id="nunl">🔓 Get ${esc(n.sub || 'these notes')} · ₹${slabP(1)}</button><button class="btn gh block" type="button" id="npas" style="margin-top:8px">🛒 See combos (with FREE Pass)</button></div>` : '');
   if (prev) { o.querySelector('#nunl').onclick = () => { close(); noteBuy(n); }; o.querySelector('#npas').onclick = () => { close(); go('notes/buy'); }; }
-  const done = new Set(), drawing = new Set();
+  // v7.4.5 · fast zoom: the page size changes at once (CSS); sharp pages are drawn again a moment later
+  const done = new Set(), drawing = new Set(), W0 = () => body.clientWidth - 16;
+  const size = el => { const ar = +el.dataset.ar || 1.414, w = W0() * zoom; el.style.width = w + 'px'; if (!el.dataset.r) el.style.height = (w * ar) + 'px'; };
   const render = async el => {
-    const p = +el.dataset.p; if (done.has(p + ':' + zoom) || drawing.has(p)) return; drawing.add(p);
-    try { const pg = await pdf.getPage(p), w = body.clientWidth - 16, vp0 = pg.getViewport({ scale: 1 }), sc = Math.min(3, (w * zoom) / vp0.width), dpr = Math.min(2, window.devicePixelRatio || 1);
-      const vp = pg.getViewport({ scale: sc * dpr }), cv = el.querySelector('canvas'); cv.width = vp.width; cv.height = vp.height; cv.style.width = vp.width / dpr + 'px'; cv.style.height = vp.height / dpr + 'px';
-      el.style.width = vp.width / dpr + 'px'; await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; done.add(p + ':' + zoom); }
-    catch (e) {} drawing.delete(p);
+    const p = +el.dataset.p, z = zoom; if (done.has(p + ':' + z) || drawing.has(p + ':' + z)) return; drawing.add(p + ':' + z);
+    try { const pg = await pdf.getPage(p), vp0 = pg.getViewport({ scale: 1 }), sc = Math.min(3, (W0() * z) / vp0.width), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const k = Math.min(sc * dpr, 3000 / vp0.width), vp = pg.getViewport({ scale: k });   // never wider than 3000 px (fast on phones)
+      const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      if (z !== zoom && done.has(p + ':' + zoom)) return;
+      const old = el.querySelector('canvas'); old.replaceWith(cv); el.dataset.ar = vp0.height / vp0.width; el.dataset.r = 1; el.style.height = ''; size(el); done.add(p + ':' + z); }
+    catch (e) {} finally { drawing.delete(p + ':' + z); }
   };
   // page size placeholders (so scrolling to the last page works before drawing)
-  try { const p1 = await pdf.getPage(1), v1 = p1.getViewport({ scale: 1 }), w = body.clientWidth - 16; pgs().forEach(el => { el.style.width = w + 'px'; el.style.height = (w * v1.height / v1.width) + 'px'; }); } catch (e) {}
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.style.height = ''; render(e.target); } }), { root: body, rootMargin: '600px 0px' });
+  try { const p1 = await pdf.getPage(1), v1 = p1.getViewport({ scale: 1 }); pgs().forEach(el => { el.dataset.ar = v1.height / v1.width; size(el); }); } catch (e) {}
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) render(e.target); }), { root: body, rootMargin: '600px 0px' });
   pgs().forEach(el => io.observe(el));
   let t0 = 0; const cur = () => { const els = pgs(), top = body.scrollTop + 80; let p = 1; els.forEach(el => { if (el.offsetTop <= top) p = +el.dataset.p; }); return p; };
   const upd = () => { const p = cur(); o.querySelector('#npg').textContent = `${prev ? 'Preview p' : 'P'}age ${p} / ${prev && n.pages ? n.pages : N} · ${Math.round(zoom * 100)}%`; clearTimeout(t0); t0 = setTimeout(() => lsSetS(LS, String(p)), 400); };
   body.addEventListener('scroll', upd, { passive: true }); upd();
   const last = +lsGetS(LS) || 1;
   if (last > 1) { const el = body.querySelector(`[data-p="${last}"]`); if (el) { body.scrollTop = el.offsetTop - 8; toast('Continuing from page ' + last, 'info'); } }
-  const setZoom = z => { const p = cur(), vh = body.clientHeight; zoom = Math.max(1, Math.min(2.5, Math.round(z * 4) / 4));
-    pgs().forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom > -vh && r.top < vh * 2) render(el); });
-    setTimeout(() => { const el = body.querySelector(`[data-p="${p}"]`); if (el) body.scrollTop = el.offsetTop - 8; upd(); }, 350); };
+  let tz = 0;
+  const setZoom = z => {
+    z = Math.max(1, Math.min(2.5, Math.round(z * 4) / 4)); if (z === zoom) return;
+    const p = cur(), el0 = body.querySelector(`[data-p="${p}"]`), f = el0 ? (body.scrollTop - el0.offsetTop) / (el0.offsetHeight || 1) : 0, fx = (body.scrollLeft + body.clientWidth / 2) / (body.scrollWidth || 1);
+    zoom = z; pgs().forEach(size);   // instant
+    if (el0) body.scrollTop = el0.offsetTop + f * el0.offsetHeight; body.scrollLeft = fx * body.scrollWidth - body.clientWidth / 2; upd();
+    clearTimeout(tz); tz = setTimeout(() => { const vh = body.clientHeight; pgs().forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom > -vh && r.top < vh * 2) render(el); }); }, 250);
+  };
   o.querySelector('#nzi').onclick = () => setZoom(zoom + 0.25); o.querySelector('#nzo').onclick = () => setZoom(zoom - 0.25);
 }
 function noteBuy(n) {   // v7.4.1: a paid note is bought with its subject (or a combo)
