@@ -384,6 +384,11 @@ body.inexam #app,.nocopy{-webkit-user-select:none;user-select:none;-webkit-touch
 .q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .q4 button,.q4 a{background:var(--cy);border:1px solid var(--bd);border-radius:14px;padding:11px 2px 9px;text-align:center;font-size:12px;font-weight:800;color:var(--ink2);text-decoration:none;position:relative;min-width:0}
 .q4 .ib{width:42px;height:42px;font-size:21px;margin:0 auto 6px;display:grid}
+.mynb{display:flex;align-items:center;gap:11px;width:100%;margin-top:8px;padding:10px 12px;background:#F0FDFA;border:1px solid #5EEAD4;border-radius:14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.mynb .ni{width:40px;height:40px;border-radius:12px;background:#0D9488;color:#fff;display:grid;place-items:center;flex:none}.mynb .ni svg{width:22px;height:22px}
+.mynb .t{flex:1;min-width:0}.mynb b{display:block;font-size:15px}.mynb small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.mynb .go{font-size:12px;font-weight:800;color:#0F766E;white-space:nowrap}
+.myh{display:flex;align-items:center;gap:8px;margin:4px 0 10px}.myh h2{margin:0;font-size:20px}.myh button{border:1px solid var(--line);background:#fff;border-radius:10px;width:36px;height:36px;font-size:20px;font-weight:800;color:var(--ink)}
 .q4 .lvt{background:#FEF2F2;color:#B91C1C}.q4 .lvt .ib{background:#DC2626;color:#fff;border-color:#991B1B}
 .lvb{display:inline-flex;align-items:center;gap:4px;background:#DC2626;color:#fff;font-size:10px;font-weight:900;border-radius:20px;padding:2px 8px;letter-spacing:.3px}
 .lvb:before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:pl 1.3s infinite}
@@ -1090,7 +1095,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4.6';
+const APPV = '7.4.7';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -1477,6 +1482,7 @@ function renderHome() {
       <button type="button" data-go="practice"><span class="ib k2">${ic('practice')}</span>Practice</button>
       <button type="button" id="hbn"><span class="ib k5">${ic('notes')}</span>Notes</button>
       <button type="button" id="hpq"><span class="ib k2">${ic('pyq')}</span>PYQs${linkOf('pyq') ? '' : '<br><span class="tiny">soon</span>'}</button></div>
+    ${PUB.notesOn ? `<button type="button" class="mynb" id="hmy"><span class="ni">${nsvg('lib')}</span><span class="t"><b>My Notes</b><small id="hmyc">Notes you bought · read &amp; download</small></span><span class="go">Open ›</span></button>` : ''}
     ${hero ? `<div class="livec" style="margin-top:12px"><div style="display:flex;gap:5px;flex-wrap:wrap">${live[0] ? '<span class="lvb">LIVE NOW</span>' : `<span class="lvb" style="background:#B91C1C">LIVE IN ${esc(leftTxt(ms(hero.startAt) - now()).toUpperCase())}</span>`} ${catChip(hero)} ${priceChip(hero)}</div>
         <h3>${esc(hero.title)}</h3><div class="m">${(hero.sections || []).map(esc).join(' · ')}</div>
         <div class="m" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">${ic('help')} ${hero.count} Q <span>${ic('clock')} ${hero.duration} min</span><span>${ic('cal')} ${esc(fmtDT(hero.startAt))}</span></div>
@@ -1496,6 +1502,7 @@ function renderHome() {
   $$('#hm [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-soon]').forEach(b => b.onclick = () => toast(b.dataset.soon + ' – coming soon!', 'info'));
   $('#hnt').onclick = () => PUB.notesOn ? go('notes') : openLink('notes', 'Notes'); $('#hpy').onclick = () => openLink('pyq', 'PYQs'); $('#hpq').onclick = () => openLink('pyq', 'PYQs'); $('#hbn').onclick = () => PUB.notesOn ? go('notes') : buyNotes();
+  if ($('#hmy')) { $('#hmy').onclick = () => go('notes/my'); if (USER) loadOwn().then(o => { const k = ((o && o.subs) || []).length, c = $('#hmyc'); if (c && k) c.textContent = k + ' subject' + (k > 1 ? 's' : '') + ' bought · read & download'; }).catch(() => {}); }
   if ($('#hr')) $('#hr').onclick = () => go('register');
   if ($('#hs')) $('#hs').onclick = () => { const s = st(hero); if (s === 'live' || s === 'resume') { if (locked(hero) && s === 'live') return payInfo(hero.id); go('start/' + hero.id); } else go('tests'); };
 }
@@ -1852,7 +1859,7 @@ async function pageView(k) {
     if (PUB.notesOn) { const cf = NP(), CB = comboList(), top = (cf.slab || []).length - 1;   // v7.4.1 · notes prices
       nl = `<h2>📚 Study notes (PDF)</h2>${CB.length ? `<table class="sum"><tr><th>Combo</th><th>Subjects</th><th>Price</th></tr>${CB.map(c => `<tr><td>${esc(c.n)}${+c.days > 0 ? '<br><small>🎁 + ' + passTxt(+c.days) + ' free</small>' : ''}</td><td>${esc((c.subs || []).join(', '))}${c.ol ? ' + ' + esc(c.ol) : ''}</td><td><b>₹${esc(c.p)}</b></td></tr>`).join('')}</table>` : ''}
         <table class="sum"><tr><th>Choose your subjects</th><th>Price</th></tr>${Array.from({ length: top }, (_, i) => i + 1).map(i => `<tr><td>${i} subject${i > 1 ? 's' : ''}</td><td><b>₹${slabP(i)}</b></td></tr>`).join('')}${+cf.extra ? `<tr><td>Each extra subject</td><td>+₹${esc(cf.extra)}${+cf.cap ? ' (max ₹' + esc(cf.cap) + ')' : ''}</td></tr>` : ''}</table>
-        <p class="small">Each subject = its notes + one-liners (PDF). Bought notes open in <b>My Notes</b> with no expiry – read in the app or download (the PDF carries the buyer's name). A subject you already bought is taken off the combo price. Free notes are free for every registered student.</p>`; }
+        <p class="small">Each subject = its notes + one-liners (PDF). Bought notes open in <b>My Notes</b> (Home page) with no expiry – read in the app or download (the PDF carries the buyer's name). A subject you already bought is taken off the combo price. Free notes are free for every registered student.</p>`; }
     P.pricing = ['Pricing', `<p>All prices are in Indian Rupees (₹ INR) and include all charges shown at checkout. Products are digital and open on your account immediately after payment – nothing is shipped.</p>
       <h2>🆓 Free</h2><ul><li>Registration and all free live mocks.</li><li>First <b>${freeN()}</b> practice mocks of every subject.</li><li>Results, rank, merit list and answer review.</li></ul>
       <h2>🎟 ${esc(NAME)} Pass</h2>${pl.length ? `<table class="sum"><tr><th>Plan</th><th>Validity</th><th>Price</th></tr>${pl.map(x => `<tr><td>${esc(x.name || '')}</td><td>${x.days} day${x.days > 1 ? 's' : ''}</td><td><b>₹${esc(x.price)}</b></td></tr>`).join('')}</table>` : '<p>Pass plans will be announced soon.</p>'}
@@ -2387,7 +2394,7 @@ const FAQ = [
   ['How is the rank decided?', 'Higher <b>score</b> first. Same score → higher <b>accuracy</b>. Same accuracy → <b>less time</b> taken.'],
   ['My internet went off during the test', 'Your answers are saved on your phone and on our server every few minutes. Open the app again and tap <b>Resume</b> – the timer keeps running.'],
   ['How do I revise my mistakes?', 'Results → <b>🔁 Revise wrong questions</b>. Answer them again; tap “I learnt it” to remove a question from the list.'],
-  ['How do I get notes?', 'Open <b>📚 Notes</b>. <b>Free Notes</b> open for every logged-in student (read + download). In <b>Buy Notes</b> choose a combo (with a FREE Pass) or pick subjects. Bought notes are in <b>📂 My Notes</b> – read in the app or download (your name is printed on the PDF). The Monthly Pass is for mocks.'],
+  ['How do I get notes?', 'Open <b>📚 Notes</b>. <b>Free Notes</b> open for every logged-in student (read + download). In <b>Buy Notes</b> choose a combo (with a FREE Pass) or pick subjects. Bought notes are in <b>📂 My Notes</b> on the Home page – read in the app or download (your name is printed on the PDF). The Monthly Pass is for mocks.'],
   ['I forgot my password', 'Login → <b>Forgot password?</b> → enter your Gmail. A reset link comes to your Gmail (check Spam too).'],
   ['How do I get notifications?', 'Tap the 🔔 bell → <b>Turn on phone alerts</b>. You get new mock, 30-minute reminder, LIVE and result alerts.'],
   ['Can I hide my name in the merit list?', 'Yes. Profile → Edit profile → <b>Hide my name</b>. You will show as “IQ Student 🔒”.']
@@ -2697,7 +2704,7 @@ function notesSoon() {   // Notes Store OFF → the old page with links
     <div class="sec">Follow us</div><div class="qlk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}${qLink('yt', 'yt', 'cyt', 'YouTube')}</div></div>${footHtml()}`, 'notes');
   $$('[data-l]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.l.split('|'); openLink(k, t); });
 }
-const nTabs = on => `<div class="mtabs ntb">${[['free', 'Free Notes'], ['buy', 'Buy Notes'], ['my', 'My Notes']].map(([k, t]) => `<button type="button" data-ntb="${k}" class="${on === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+const nTabs = on => `<div class="mtabs ntb">${[['free', 'Free Notes'], ['buy', 'Buy Notes']].map(([k, t]) => `<button type="button" data-ntb="${k}" class="${on === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 const bindNTabs = () => $$('[data-ntb]').forEach(b => b.onclick = () => { if (!b.classList.contains('on')) go('notes/' + b.dataset.ntb); });
 const nTop = () => { topMain(); const t = $('#topin').querySelector('.t2'); if (t) t.textContent = 'Notes'; };
 const nrow = (n, btns) => `<div class="nrw">${nSubIc(n.sub || '')}<span class="t"><b>${esc(n.title)}</b><small>${esc(n.sub || '')}${n.kind === 'ol' ? ' · One-liners' : ''}${n.pages ? ' · ' + n.pages + ' pages' : ''}${n.size ? ' · ' + (n.size / 1048576).toFixed(1) + ' MB' : ''}</small></span><span class="b">${btns}</span></div>`;
@@ -2818,7 +2825,7 @@ function checkout(o) {
   };
 }
 function unlockedSheet(title, days) {
-  const s = sheet(`<div class="center"><div style="font-size:46px">🎉</div><h3 style="margin:4px 0">Notes unlocked!</h3><p class="small">${esc(title)} is yours – read in the app or download.${days > 0 && passActive() ? `<br>🎁 Your Pass is active${PASS.until != null ? ' till <b>' + esc(fmtD(PASS.until)) + '</b>' : ''}.` : ''}</p>
+  const s = sheet(`<div class="center"><div style="font-size:46px">🎉</div><h3 style="margin:4px 0">Notes unlocked!</h3><p class="small">${esc(title)} is yours ✅<br><b>Your notes are now in 📂 My Notes</b> (Home page → My Notes) – read in the app or download.${days > 0 && passActive() ? `<br>🎁 Your Pass is active${PASS.until != null ? ' till <b>' + esc(fmtD(PASS.until)) + '</b>' : ''}.` : ''}</p>
     <button class="btn dk block" type="button" id="umy">📂 Open My Notes</button></div>`);
   s.querySelector('#umy').onclick = () => { s.remove(); go('notes/my'); if (location.hash === '#/notes/my') myNotes(); };
 }
@@ -2843,7 +2850,7 @@ const msgIn = (el, h) => { el.innerHTML = `<div class="msg err" style="margin-to
 async function myNotes() {
   if (!USER) return needLogin('#/notes/my');
   nTop();
-  shell(`<div class="wrapw fade">${nTabs('my')}<div id="nmy"><div class="card center mut">Loading your notes…</div></div></div>${footHtml()}`, 'notes'); bindNTabs();
+  shell(`<div class="wrapw fade"><div class="myh"><button type="button" id="myb" aria-label="Back">‹</button><div><h2>📂 My Notes</h2><div class="tiny mut">Notes you bought · read in the app &amp; download</div></div></div><div id="nmy"><div class="card center mut">Loading your notes…</div></div></div>${footHtml()}`, 'notes'); $('#myb').onclick = () => go('home');
   await Promise.all([loadNotesList(true), loadOwn(true)]); if (!$('#nmy')) return;
   const L = NSTORE.filter(n => !n.free && (ownsSub(n.sub || '') || (OWN && OWN[n.id])));
   const subs = [...new Set(L.map(n => n.sub || 'Other'))], waUrl = waHelp();
