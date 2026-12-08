@@ -2143,6 +2143,85 @@ async function pdfPages(file) {
     const d = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; return d.numPages; } catch (e) { return 0; }
 }
 const NSUBS = () => { const P = C.getPub() || {}; return [...new Set(['gs', 'sci', 'apt'].flatMap(g => pSubjects(g, P)).concat(['Current Affairs', 'Previous Papers', 'Other']))]; };
+// v7.4.3 · ⚡ PDF compressor – runs on this phone / laptop only (the file never goes to any other website)
+// every page → JPG at the chosen DPI & quality → a new, much smaller PDF (best for image notes: GPT / scanned pages)
+const CMP = { dpi: 150, q: 75 };
+const mb = b => (b / 1048576).toFixed(1) + ' MB';
+async function compressPdf(file, o, prog) {
+  const lib = await loadLib(LIBS.pdf); if (!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const PL = await pdfLibW(), src = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, out = await PL.PDFDocument.create();
+  const scale = Math.max(0.5, Math.min(4, (+o.dpi || 150) / 72)), q = Math.max(0.3, Math.min(0.95, (+o.q || 75) / 100));
+  let first = '';
+  for (let i = 1; i <= src.numPages; i++) {
+    if (o.stop && o.stop()) throw new Error('Stopped');
+    prog && prog(i, src.numPages);
+    const pg = await src.getPage(i), v1 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale });
+    const cv = document.createElement('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+    await pg.render({ canvasContext: cx, viewport: v }).promise;
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+    if (i === 1) first = URL.createObjectURL(blob);
+    const img = await out.embedJpg(new Uint8Array(await blob.arrayBuffer())), page = out.addPage([v1.width, v1.height]);
+    page.drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
+    cv.width = cv.height = 0; pg.cleanup();
+  }
+  out.setTitle(file.name.replace(/\.pdf$/i, '')); out.setCreator('IQ FOR U');
+  const bytes = await out.save({ useObjectStreams: true });
+  try { src.destroy(); } catch (e) {}
+  return { blob: new File([bytes], file.name.replace(/\.pdf$/i, '') + '.pdf', { type: 'application/pdf' }), pages: out.getPageCount(), first };
+}
+// a file input + a box: when a PDF is chosen it is compressed at once; the input then carries ._out (the file to upload)
+function attachCompressor(inp, box) {
+  let run = 0;
+  const show = h => { box.innerHTML = h; };
+  const go = async () => {
+    const f = inp.files[0]; inp._out = f || null; if (!f) return show('');
+    if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return show('');
+    if (f.size < 1.5 * 1048576) return show(`<div class="cmpb"><div class="tiny mut">📄 ${esc(mb(f.size))} – small already, no need to compress.</div></div>`);
+    const me = ++run;
+    show(`<div class="cmpb"><b>⚡ Making it smaller…</b> <span class="tiny mut">${esc(mb(f.size))} · DPI ${CMP.dpi} · quality ${CMP.q}%</span><div class="dlbar"><i id="cmpbar"></i></div><div class="tiny mut" id="cmpt">Reading the PDF…</div><button class="btn gh sm" type="button" id="cmpx" style="margin-top:6px">Stop – upload the original</button></div>`);
+    let stop = false; box.querySelector('#cmpx').onclick = () => { stop = true; };
+    try {
+      const r = await compressPdf(f, { dpi: CMP.dpi, q: CMP.q, stop: () => stop || me !== run }, (i, n) => { if (me !== run) return; const b = box.querySelector('#cmpbar'), t = box.querySelector('#cmpt'); if (b) b.style.width = Math.round(i / n * 100) + '%'; if (t) t.textContent = `Page ${i} / ${n}…`; });
+      if (me !== run) return;
+      const save = Math.round((1 - r.blob.size / f.size) * 100), better = r.blob.size < f.size * 0.95;
+      inp._out = better ? r.blob : f;
+      show(`<div class="cmpb ok"><div style="display:flex;gap:10px;align-items:center">${r.first ? `<img src="${r.first}" alt="Page 1" class="cmpi">` : ''}<div style="flex:1">
+        ${better ? `<b>✅ ${esc(mb(f.size))} → ${esc(mb(r.blob.size))}</b><div class="small" style="color:#16A34A;font-weight:800">${save}% smaller · ${r.pages} pages</div>` : `<b>📄 ${esc(mb(f.size))}</b><div class="small mut">Could not make it smaller – the original will be uploaded.</div>`}
+        <div class="tiny mut" style="margin-top:4px">Tap the page to zoom and check the small letters.</div></div></div>
+        ${better ? `<div class="g2" style="margin-top:8px"><label class="sw" style="margin:0"><input type="radio" name="cmpu_${inp.id}" value="c" checked> Upload small (${esc(mb(r.blob.size))})</label><label class="sw" style="margin:0"><input type="radio" name="cmpu_${inp.id}" value="o"> Upload original</label></div>` : ''}
+        <button class="btn gh sm" type="button" id="cmpre" style="margin-top:6px">⚙️ Quality: DPI ${CMP.dpi} · ${CMP.q}% – change</button></div>`);
+      const im = box.querySelector('.cmpi'); if (im) im.onclick = () => { const z = C.sheet(`<img src="${r.first}" alt="Page 1" style="width:100%;border:1px solid var(--line);border-radius:8px">`); };
+      box.querySelectorAll(`[name="cmpu_${inp.id}"]`).forEach(x => x.onchange = () => { inp._out = x.value === 'c' ? r.blob : f; });
+      box.querySelector('#cmpre').onclick = () => cmpSettings(go);
+    } catch (e) {
+      if (me !== run) return;
+      inp._out = f; show(`<div class="cmpb"><div class="tiny mut">${stop ? 'Stopped' : '⚠️ Could not compress (' + esc(e.message || e) + ')'} – the original (${esc(mb(f.size))}) will be uploaded.</div></div>`);
+    }
+  };
+  inp.addEventListener('change', go);
+  return go;
+}
+function cmpSettings(after) {
+  const o = C.sheet(`<h3 style="margin:0 0 6px">⚙️ Compress quality</h3><div class="small mut">Higher = clearer but bigger. Best for notes: <b>DPI 150 · 75%</b>. Small letters blurred? Use 180 · 80%.</div>
+    <div class="g2" style="margin-top:8px"><div><label class="l">DPI</label><select class="inp" id="csd">${[100, 120, 150, 180, 200].map(v => `<option ${v === CMP.dpi ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div><label class="l">Image quality</label><select class="inp" id="csq">${[60, 70, 75, 80, 85, 90].map(v => `<option value="${v}" ${v === CMP.q ? 'selected' : ''}>${v}%</option>`).join('')}</select></div></div>
+    <button class="btn dk block" id="csgo" type="button" style="margin-top:12px">⚡ Compress again</button>`);
+  o.querySelector('#csgo').onclick = () => { CMP.dpi = +o.querySelector('#csd').value; CMP.q = +o.querySelector('#csq').value; try { localStorage.setItem('iq_cmp', JSON.stringify(CMP)); } catch (e) {} o.remove(); after(); };
+}
+try { Object.assign(CMP, JSON.parse(localStorage.getItem('iq_cmp') || '{}')); } catch (e) {}
+// 🗜 the same compressor as a tool – compress & download (for Telegram / WhatsApp PDFs)
+async function pdfTool() {
+  mark('pdfTool');
+  top('🗜 PDF Compressor', notesAdmin);
+  page(`<div class="note">Makes PDFs smaller <b>on this device</b> – your notes are not sent to any website. Best for image / handwritten-style notes.</div>
+    <div class="card"><label class="l" for="ptf">Choose PDF</label><input class="inp" id="ptf" type="file" accept="application/pdf,.pdf"><div id="ptb"></div>
+    <button class="btn dk block" id="ptd" type="button" style="margin-top:10px" disabled>⬇ Download small PDF</button></div>`);
+  const inp = $('#ptf'), box = $('#ptb'); attachCompressor(inp, box);
+  const chk = () => { $('#ptd').disabled = !(inp._out && inp.files[0] && inp._out !== inp.files[0]); };
+  new MutationObserver(chk).observe(box, { childList: true, subtree: true }); box.addEventListener('change', chk);
+  $('#ptd').onclick = () => { const f = inp._out; if (!f) return; const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name.replace(/\.pdf$/i, '') + '_small.pdf'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 8000); toast('⬇ Saved ' + mb(f.size), 'ok'); };
+}
 // v7.3 · 👁 free preview of a paid note = its first 5 pages, made here in the browser (pdf-lib) → notes/{id}/preview.pdf
 const PREV_N = 5;
 function pdfLibW() {
@@ -2165,6 +2244,7 @@ async function notesAdmin() {
   const on = !!P.notesOn;
   const SUBS = [...new Set(npCfg(P).subs.concat(NSUBS()))];
   page(`<div class="g2" style="margin-bottom:10px"><button class="btn dk" id="npr0" type="button">💰 Notes Prices</button><button class="btn" id="ncp0" type="button">🎟 Coupons</button></div>
+    <button class="btn gh block" id="npt0" type="button" style="margin-bottom:10px">🗜 PDF Compressor (make a PDF smaller &amp; download)</button>
     <div class="card" style="${on ? '' : 'border:1.5px solid var(--or)'}"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${on ? '✅ Notes Store is ON' : '⏳ Notes Store is OFF'}</b><label class="sw" style="margin:0"><input type="checkbox" id="non" ${on ? 'checked' : ''}> ON</label></div>
       <div class="small mut" style="margin-top:4px">${on ? 'Students see the notes below in the 📚 Notes tab.' : 'Students see “Notes coming soon”. Turn ON after the one-time setup: <b>Blaze plan + budget alert → Storage (US-CENTRAL1) → Storage rules → CORS</b> (see the v7 guide).'}</div>
       <label class="l" for="nbk">Storage bucket (Firebase console → Storage → top: gs://…)</label><input class="inp" id="nbk" value="${esc(P.bucket || '')}" placeholder="gs://iqforu-mock.firebasestorage.app">
@@ -2175,8 +2255,8 @@ async function notesAdmin() {
         <div><label class="l" for="nkd">PDF is</label><select class="inp" id="nkd"><option value="notes">📄 Notes</option><option value="ol">⚡ One-liners</option></select></div></div>
       <div class="g2"><div><label class="l" for="nty">Type</label><select class="inp" id="nty"><option value="paid">🔒 Paid (students who buy this subject)</option><option value="free">🆓 Free (all logged-in students)</option></select></div><div><label class="l">&nbsp;</label><label class="sw" style="margin:0"><input type="checkbox" id="npb" checked> Publish now</label></div></div>
       <div class="tiny mut" style="margin-top:4px">Paid PDFs are sold by <b>subject</b> and in combos – prices in 💰 Notes Prices.</div>
-      <label class="l" for="nfi">PDF file (max 40 MB · best 2–20 MB)</label><input class="inp" id="nfi" type="file" accept="application/pdf,.pdf">
-      <div id="nup"></div><button class="btn dk block" id="ngo" type="button" style="margin-top:10px">⬆ Upload</button></div>
+      <label class="l" for="nfi">PDF file – big files are made smaller here automatically ⚡</label><input class="inp" id="nfi" type="file" accept="application/pdf,.pdf">
+      <div id="ncb"></div><div id="nup"></div><button class="btn dk block" id="ngo" type="button" style="margin-top:10px">⬆ Upload</button></div>
     <div class="sec">Notes (${L.length})</div>
     ${L.map((n, i) => `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap">${n.free ? '<span class="chip c-free">FREE</span>' : '<span class="chip c-pass">🔒 Paid</span>'}${n.kind === 'ol' ? '<span class="chip c-cat">⚡ One-liners</span>' : ''}${n.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Hidden</span>'}<span class="chip c-cat">${esc(n.sub || '')}</span></div>
       <h3>${esc(n.title)}</h3><div class="meta"><span>${n.pages ? n.pages + ' pages · ' : ''}${(n.size / 1048576).toFixed(1)} MB</span><span>🕘 ${esc(fmtJ(n.at))}</span><span id="nb${i}">${n.free ? '' : '🛒 …'}</span>${n.free ? '' : `<span>${n.prev ? '👁 Preview ' + n.prev + ' pages' : '⚠️ No preview'}</span>`}</div>
@@ -2184,12 +2264,14 @@ async function notesAdmin() {
   L.forEach((n, i) => { if (n.free) return; getCountFromServer(collection(db, 'nbuys', n.id, 'u')).then(c => { const el = $('#nb' + i); if (el) el.textContent = '🛒 ' + c.data().count + ' bought'; }).catch(() => { const el = $('#nb' + i); if (el) el.textContent = ''; }); });
   $('#non').onchange = async e => { try { await savePub({ notesOn: e.target.checked }); toast(e.target.checked ? '✅ Notes Store ON – students can see the notes' : 'Notes Store OFF', 'ok'); replace(notesAdmin); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
   $('#nbs').onclick = async () => { const v = $('#nbk').value.trim(); if (v && !/^gs:\/\/[a-z0-9._-]+$/i.test(v)) return toast('Bucket looks like gs://name.firebasestorage.app', 'err'); try { await savePub({ bucket: v }); STOR = null; toast('Saved ✓', 'ok'); } catch (e) { toast(errText(e), 'err'); } };
-  $('#npr0').onclick = notesPrices; $('#ncp0').onclick = couponsView;
+  $('#npr0').onclick = notesPrices; $('#ncp0').onclick = couponsView; $('#npt0').onclick = pdfTool;
+  attachCompressor($('#nfi'), $('#ncb'));
   $('#ngo').onclick = async () => {
-    const f = $('#nfi').files[0], title = $('#nti').value.trim(), free = $('#nty').value === 'free', price = 0, box = $('#nup');
+    const f = $('#nfi')._out || $('#nfi').files[0], title = $('#nti').value.trim(), free = $('#nty').value === 'free', price = 0, box = $('#nup');
     if (!title) return msg(box, 'Enter a title.'); if (!f) return msg(box, 'Choose the PDF file.');
     if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return msg(box, 'Only PDF files.');
-    if (f.size > 40 * 1048576) return msg(box, `File is ${(f.size / 1048576).toFixed(1)} MB. Max 40 MB – compress it first.`);
+    if ($('#ncb .dlbar')) return msg(box, '⚡ Wait – the PDF is still being made smaller.');
+    if (f.size > 40 * 1048576) return msg(box, `File is ${(f.size / 1048576).toFixed(1)} MB. Max 40 MB – use ⚙️ Quality (lower DPI) to make it smaller.`);
     $('#ngo').disabled = true;
     try {
       const { m, s } = await storage(), id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), path = 'notes/' + id + '/notes.pdf', pages = await pdfPages(f);
@@ -2197,7 +2279,7 @@ async function notesAdmin() {
       await new Promise((res, rej) => task.on('state_changed', sn => { box.innerHTML = `<div class="msg info">⬆ Uploading… <b>${Math.round(sn.bytesTransferred / sn.totalBytes * 100)}%</b> (${(sn.bytesTransferred / 1048576).toFixed(1)} / ${(sn.totalBytes / 1048576).toFixed(1)} MB) – keep this page open</div>`; }, rej, res));
       let prev = 0; if (!free) { box.innerHTML = '<div class="msg info">👁 Making the free 5-page preview…</div>'; try { prev = await makePreview(await f.arrayBuffer(), path); } catch (e) { toast('Preview not made: ' + (e.message || e) + ' – use 👁 Make preview later', 'err'); } }
       await setDoc(doc(db, 'notes', id), { title, sub: $('#nsu').value, kind: $('#nkd').value, free, price: 0, size: f.size, pages, path, prev, published: $('#npb').checked, at: serverTimestamp(), v: Date.now(), by: auth.currentUser.email });
-      toast('✓ Notes uploaded', 'ok'); replace(notesAdmin);
+      toast(`✓ Notes uploaded · ${mb(f.size)}`, 'ok'); replace(notesAdmin);
     } catch (e) { $('#ngo').disabled = false; msg(box, esc(/storage\/|bucket|CORS|unauthorized/i.test(String(e.code || e.message)) ? 'Upload failed – finish the Storage setup (Blaze, Storage, rules, bucket name). ' + (e.code || e.message) : errText(e))); }
   };
   $$('[data-no]').forEach(b => b.onclick = () => C.openNote(L[+b.dataset.no]));
@@ -2210,9 +2292,11 @@ async function notesAdmin() {
       <div class="g2"><div><label class="l">Subject</label><select class="inp" id="esu">${[...new Set([n.sub].concat(SUBS))].map(s => `<option ${s === n.sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
       <div><label class="l">PDF is</label><select class="inp" id="ekd"><option value="notes">📄 Notes</option><option value="ol" ${n.kind === 'ol' ? 'selected' : ''}>⚡ One-liners</option></select></div></div>
       <label class="l">Type</label><select class="inp" id="ety"><option value="free" ${n.free ? 'selected' : ''}>🆓 Free</option><option value="paid" ${n.free ? '' : 'selected'}>🔒 Paid (bought subject)</option></select>
-      <label class="l">Replace PDF (optional)</label><input class="inp" id="efi" type="file" accept="application/pdf,.pdf"><div id="emsg"></div>
+      <label class="l">Replace PDF (optional) – made smaller automatically ⚡</label><input class="inp" id="efi" type="file" accept="application/pdf,.pdf"><div id="ecb"></div><div id="emsg"></div>
       <button class="btn dk block" id="esv" type="button" style="margin-top:12px">💾 Save</button>`);
-    o.querySelector('#esv').onclick = async () => { const free = o.querySelector('#ety').value === 'free', f = o.querySelector('#efi').files[0];
+    attachCompressor(o.querySelector('#efi'), o.querySelector('#ecb'));
+    o.querySelector('#esv').onclick = async () => { const free = o.querySelector('#ety').value === 'free', f = o.querySelector('#efi')._out || o.querySelector('#efi').files[0];
+      if (o.querySelector('#ecb .dlbar')) return msg(o.querySelector('#emsg'), '⚡ Wait – the PDF is still being made smaller.');
       try { const upd = { title: o.querySelector('#eti').value.trim() || n.title, sub: o.querySelector('#esu').value, kind: o.querySelector('#ekd').value, free };
         if (f) { if (f.size > 40 * 1048576) return msg(o.querySelector('#emsg'), 'Max 40 MB.'); const { m, s } = await storage(); msg(o.querySelector('#emsg'), '⬆ Uploading…', 'info');
           await m.uploadBytes(m.ref(s, n.path), f, { contentType: 'application/pdf' }); Object.assign(upd, { size: f.size, pages: await pdfPages(f), v: Date.now() }); }
@@ -2374,6 +2458,6 @@ async function giveNotes(uid, u, curPass) {
   };
 }
 
-Object.assign(VIEWS, { notesPrices, couponsView });
+Object.assign(VIEWS, { notesPrices, couponsView, pdfTool });
 Object.assign(VIEWS, { drafts: draftsView, rep: repView, rtab: resultsTab, notesAdmin, practice: g => practiceAdmin(g), psubj: practiceSubject, pedit: pEdit, team: teamView, notify: notifyView, dash, pick, edit: editMock, tools, preview: previewMock, attempts, results: resultsPage, students, allStudents, student,
   feedbackView, analysisView, reportsView, notice, settings, payments, passes: passesView });

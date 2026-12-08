@@ -312,7 +312,7 @@ table.mt tr.me td{background:var(--y2);font-weight:800}
 .gc{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}.gc>*{width:100%}.gc>.gi{width:46px}
 .gc .gi{display:grid;width:46px;height:46px;font-size:23px;border-radius:12px;margin-bottom:10px}.gc .gi .ic{font-size:1em}.gc b{font-size:15px;display:block;margin-top:0;line-height:1.25;overflow-wrap:normal;word-break:normal}.gc small{font-size:11px;color:var(--ink2);display:block;line-height:1.35;margin-top:2px}
 .gc i{position:absolute;left:11px;bottom:7px;font-style:normal;font-size:11px;font-weight:800}
-.g1{background:#FFF6B3}.g2{background:#DCFCE7}.g3{background:#E0E7FF}.g4{background:#FFE4E6}.g5{background:#FFEDD5;grid-column:1/-1}
+.gc.g1{background:#FFF6B3}.gc.g2{background:#DCFCE7}.gc.g3{background:#E0E7FF}.gc.g4{background:#FFE4E6}.gc.g5{background:#FFEDD5;grid-column:1/-1}
 /* v5.1 home big cards · graphs · roll watermark */
 .plan{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;position:relative;cursor:pointer}
 .plan span{flex:1;min-width:0}.plan small{display:block;color:var(--mut);font-size:12px}.plan em{font-style:normal;font-weight:900;font-size:20px}
@@ -521,6 +521,9 @@ body.noscroll{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.top img{animation:none}}
 body.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--y);z-index:99;animation:snapb 1s ease-in-out infinite}
 @keyframes snapb{0%{left:-40%}100%{left:100%}}
+/* v7.4.3 · admin PDF compressor */
+.cmpb{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:#F8FAFC}.cmpb.ok{background:#F0FDF4;border-color:#86EFAC}
+.cmpi{width:64px;height:auto;max-height:90px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;flex:none;background:#fff}
 /* v7.4.2 · compact professional tabs, practice rows, notes */
 .mtabs{background:#F1F5F9;border:0;border-radius:12px;padding:4px;gap:4px;overflow:visible}
 .mtabs button{padding:8px 4px;font-size:13.5px;border:0!important;border-radius:9px;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
@@ -1084,7 +1087,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4.2';
+const APPV = '7.4.3';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -2899,7 +2902,7 @@ async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=741');
+    const m = await import('./admin.js?v=743');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
       rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }
