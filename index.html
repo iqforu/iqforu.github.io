@@ -475,10 +475,7 @@ body.noscroll{overflow:hidden}
 .nrd .nb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}
 .npg{position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden;min-height:120px}.npg canvas{display:block;width:100%;height:auto}
 .npg em{position:absolute;right:8px;bottom:6px;font-style:normal;font-size:11px;font-weight:800;color:#94A3B8}
-.npg .nlg{position:absolute;right:8px;top:8px;width:34px;opacity:.35;pointer-events:none}
-.nwm{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none;overflow:hidden}
-.nwm span{transform:rotate(-28deg);font-size:15px;font-weight:800;color:rgba(15,23,42,.13);white-space:nowrap}
-.nwm span.big{font-size:24px;color:rgba(15,23,42,.10)}
+.nft{display:block;padding:3px 40px 4px 8px;font-size:10px;font-weight:600;color:#94A3B8;background:#fff;border-top:1px solid #F1F5F9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .nrd.nhide .nb{filter:blur(18px) brightness(.6);transition:filter .05s}
 .nrd.nshield .nb{visibility:hidden}
 .nrd .nshieldmsg{display:none}.nrd.nshield .nshieldmsg{display:flex;position:absolute;inset:60px 0 0;align-items:center;justify-content:center;font-weight:800;color:#334155}
@@ -1093,7 +1090,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4.5';
+const APPV = '7.4.6';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -2571,7 +2568,7 @@ async function openNote(n, prev) {
     return;
   }
   const N = pdf.numPages, body = o.querySelector('#nbd'), LS = 'iq_np_' + n.id + (prev ? 'p' : ''), pgs = () => Array.from(body.querySelectorAll('.npg')); let zoom = 1;
-  body.innerHTML = Array.from({ length: N }, (_, i) => `<div class="npg" data-p="${i + 1}"><canvas></canvas><div class="nwm">${Array.from({ length: 7 }, (_, j) => `<span class="${j === 3 ? 'big' : ''}">${esc(who)}</span>`).join('')}</div><img src="logo-s.png" alt="" class="nlg"><em>${i + 1}</em></div>`).join('')
+  body.innerHTML = Array.from({ length: N }, (_, i) => `<div class="npg" data-p="${i + 1}"><canvas></canvas><span class="nft">${esc(who)}</span><em>${i + 1}</em></div>`).join('')
     + (prev ? `<div class="card center nend"><div style="font-size:30px">🔒</div><b>Free preview ends here</b><div class="small mut" style="margin:4px 0 10px">${n.pages ? 'Full notes: <b>' + n.pages + ' pages</b>' : 'Get the full notes'}</div>
       <button class="btn dk block" type="button" id="nunl">🔓 Get ${esc(n.sub || 'these notes')} · ₹${slabP(1)}</button><button class="btn gh block" type="button" id="npas" style="margin-top:8px">🛒 See combos (with FREE Pass)</button></div>` : '');
   if (prev) { o.querySelector('#nunl').onclick = () => { close(); noteBuy(n); }; o.querySelector('#npas').onclick = () => { close(); go('notes/buy'); }; }
@@ -2580,7 +2577,7 @@ async function openNote(n, prev) {
   const size = el => { const ar = +el.dataset.ar || 1.414, w = W0() * zoom; el.style.width = w + 'px'; if (!el.dataset.r) el.style.height = (w * ar) + 'px'; };
   const render = async el => {
     const p = +el.dataset.p, z = zoom; if (done.has(p + ':' + z) || drawing.has(p + ':' + z)) return; drawing.add(p + ':' + z);
-    try { const pg = await pdf.getPage(p), vp0 = pg.getViewport({ scale: 1 }), sc = Math.min(3, (W0() * z) / vp0.width), dpr = Math.min(2, window.devicePixelRatio || 1);
+    try { const pg = await pdf.getPage(p), vp0 = pg.getViewport({ scale: 1 }), sc = Math.min(3, (W0() * z) / vp0.width), dpr = Math.min(3, window.devicePixelRatio || 1);
       const k = Math.min(sc * dpr, 3000 / vp0.width), vp = pg.getViewport({ scale: k });   // never wider than 3000 px (fast on phones)
       const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
       await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
@@ -2873,23 +2870,17 @@ function pdfLibW() {
   return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'; sc.onload = () => ok(window.PDFLib); sc.onerror = () => no(new Error('Could not load the PDF tool – check internet.')); document.head.appendChild(sc); });
 }
 const ascii = t => String(t || '').normalize('NFKD').replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
-let LOGOB = null;
 async function stampPdf(bytes, n) {
   const L = await pdfLibW(), d = await L.PDFDocument.load(bytes, { ignoreEncryption: true }), f = await d.embedFont(L.StandardFonts.HelveticaBold), f2 = await d.embedFont(L.StandardFonts.Helvetica);
   const site = ascii(location.host || 'iqforu.in'), grey = L.rgb(0.45, 0.45, 0.5);
-  if (!LOGOB) { try { LOGOB = new Uint8Array(await (await fetch('logo-s.png')).arrayBuffer()); } catch (e) { LOGOB = null; } }
-  let logo = null; try { if (LOGOB) logo = await d.embedPng(LOGOB); } catch (e) {}
   const who = n.free ? '' : ascii([PROFILE && PROFILE.name, USER && USER.email, PROFILE && PROFILE.mobile].filter(Boolean).join(' | ')) || ascii(USER && USER.email);
   d.getPages().forEach(pg => {
-    const { width: W, height: H } = pg.getSize(), s = Math.max(0.6, Math.min(1.6, W / 595));
-    if (logo) pg.drawImage(logo, { x: W - 30 * s - 10, y: H - 30 * s - 8, width: 30 * s, height: 30 * s, opacity: n.free ? 0.9 : 0.55 });
-    if (n.free) {
-      pg.drawText(ascii(NAME) + '  |  ' + site + '  |  Free notes', { x: 14, y: 10, size: 8 * s, font: f, color: grey });
-      pg.drawText(ascii(NAME), { x: W * 0.17, y: H * 0.42, size: 54 * s, font: f, color: L.rgb(0.6, 0.6, 0.65), opacity: 0.07, rotate: L.degrees(35) });
-    } else {
-      pg.drawText('Licensed to: ' + who + '  |  ' + ascii(NAME) + ' ' + site + '  |  Do not share', { x: 12, y: 9, size: 7 * s, font: f2, color: grey, maxWidth: W - 24 });
-      [0.22, 0.5, 0.78].forEach(y => pg.drawText(who, { x: W * 0.08, y: H * y - 60 * s, size: 15 * s, font: f, color: L.rgb(0.55, 0.55, 0.6), opacity: 0.13, rotate: L.degrees(30) }));
-    }
+    const { width: W } = pg.getSize(), s = Math.max(0.6, Math.min(1.6, W / 595)), mb = pg.getMediaBox(), fh = 14 * s;
+    // v7.4.6 · one small line UNDER the page (page grows by fh) – the notes stay clean
+    const nb = [mb.x, mb.y - fh, mb.width, mb.height + fh]; pg.setMediaBox(...nb); try { pg.setCropBox(...nb); } catch (e) {}
+    pg.drawRectangle({ x: mb.x, y: mb.y - fh, width: mb.width, height: fh, color: L.rgb(1, 1, 1) });
+    const t = n.free ? ascii(NAME) + '  |  ' + site + '  |  Free notes' : 'Licensed to: ' + who + '  |  ' + ascii(NAME) + ' ' + site + '  |  Do not share';
+    pg.drawText(t, { x: mb.x + 10, y: mb.y - fh + 4 * s, size: 6.5 * s, font: n.free ? f : f2, color: grey, maxWidth: W - 20 });
   });
   d.setTitle(ascii(n.title)); d.setAuthor(ascii(NAME)); d.setSubject(n.free ? 'Free notes' : 'Licensed to ' + who); d.setCreator(ascii(NAME) + ' ' + site);
   return d.save();
