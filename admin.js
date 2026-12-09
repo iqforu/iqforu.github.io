@@ -202,6 +202,7 @@ async function edDash() {
   try { await loadEx(); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   page(`<div class="card small">👋 <b>${esc(auth.currentUser.email)}</b> · ✏️ Editor<br>${pubOK() ? 'You can add, edit and <b>🚀 publish</b> mocks (the owner gave you publish rights).' : 'You can add &amp; edit <b>draft</b> mocks. The owner checks and publishes them.'}</div>
     <div class="at" style="grid-template-columns:repeat(4,1fr)"><button class="tl" type="button" data-a="new"><span>＋</span>New Live Mock</button><button class="tl" type="button" data-a="practice"><span>📚</span>Practice Library</button><button class="tl" type="button" data-a="drafts"><span>📝</span>Drafts</button><button class="tl" type="button" data-a="rep"><span>🔁</span>Repeated</button></div>
+    ${TEAMDOC.canNotes ? `<div class="at" style="grid-template-columns:repeat(2,1fr);margin-top:8px"><button class="tl" type="button" data-a="fnotes"><span>📗</span>Free Notes</button><button class="tl" type="button" data-a="pdft"><span>🗜</span>PDF Compressor</button></div>` : ''}
     ${TEAMDOC.canPublish ? '<div class="card small">✅ The owner allowed you to <b>publish results</b>. The server calculates them – students\' mobile / Gmail stay hidden from you.</div>' : ''}
     <div class="sec">Live mocks (${EX.length})</div>
     ${EX.map(x => `<div class="xc"><div style="display:flex;gap:5px;flex-wrap:wrap">${x.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Draft</span>'}<span class="chip c-cat">${esc(x.category || 'Other')}</span>${x.resultsOut ? '<span class="chip c-free">RESULT OUT</span>' : ''}</div>
@@ -210,7 +211,7 @@ async function edDash() {
         <button class="btn ${x.autoCalc ? 'dk' : 'gh'} sm" type="button" data-ac="${esc(x.id)}">⏰ Publish on time: ${x.autoCalc ? 'ON' : 'OFF'}</button></div>
         ${x.calcReq && !x.calcReq.done ? '<div class="tiny" style="color:var(--or);font-weight:700;margin-top:6px">⏳ Requested – the server publishes within ~5 minutes.</div>' : ''}` : ''}
       <div class="acts">${x.published && !pubOK() ? '<span class="tiny mut">Published – only the owner can change it</span>' : `<button class="btn gh sm" type="button" data-edit="${esc(x.id)}">✏️ ${x.published ? 'Edit' : 'Edit draft'}</button>`}</div></div>`).join('') || '<div class="card mut">No mocks yet.</div>'}`);
-  $$('[data-a]').forEach(b => b.onclick = () => ({ new: () => editMock(null), practice: () => practiceAdmin(), drafts: draftsView, rep: () => repView() })[b.dataset.a]());
+  $$('[data-a]').forEach(b => b.onclick = () => ({ new: () => editMock(null), practice: () => practiceAdmin(), drafts: draftsView, rep: () => repView(), fnotes: teamNotes, pdft: pdfTool })[b.dataset.a]());
   $$('[data-edit]').forEach(b => b.onclick = () => editMock(b.dataset.edit));
   $$('[data-cr]').forEach(b => b.onclick = async () => { const x = EX.find(e => e.id === b.dataset.cr);
     if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Publish result of ${esc(x.title)}?</h3><p class="small">The server calculates ranks and opens the result for students within ~5 minutes, with a notification.</p>`, 'Publish')) return;
@@ -241,7 +242,7 @@ async function dash() {
       <button class="tl" type="button" data-a="feedback"><span>💬</span>Feedback</button>
       <button class="tl" type="button" data-a="rtab"><span>📊</span>Results</button>
       <button class="tl" type="button" data-a="drafts"><span>📝</span>Drafts<em id="ddc" class="hide">0</em></button>
-      <button class="tl" type="button" data-a="notes"><span>📚</span>Notes</button>
+      <button class="tl" type="button" data-a="notes"><span>📚</span>Notes<em id="nac" class="hide">0</em></button>
       <button class="tl" type="button" data-a="rep"><span>🔁</span>Repeated</button>
       <button class="tl" type="button" data-a="reports"><span>🚩</span>Reports</button>
       <button class="tl" type="button" data-a="notify"><span>🔔</span>Notify</button>
@@ -260,6 +261,7 @@ async function dash() {
   $$('[data-a]').forEach(b => b.onclick = () => ({ new: () => editMock(null), practice: () => practiceAdmin(), team: teamView, students, passes: passesView, feedback: () => pick('feedback'), analysis: () => pick('analysis'),
     reports: () => pick('reports'), notice, notify: notifyView, payments, settings, rtab: () => resultsTab(), drafts: draftsView, notes: notesAdmin, rep: () => repView() })[b.dataset.a]());
   payReview().then(L => { const el = $('#pyc'); if (el && L.length) { el.textContent = '⚠️ ' + L.length; el.classList.remove('hide'); } }).catch(() => {});
+  getCountFromServer(query(collection(db, 'notes'), where('pend', '==', true))).then(c => { const n = c.data().count, el = $('#nac'); if (el && n) { el.textContent = n; el.classList.remove('hide'); } }).catch(() => {});
   Promise.all([getCountFromServer(query(collection(db, 'pexams'), where('published', '==', false))).catch(() => null)]).then(([c]) => { const n = (c ? c.data().count : 0) + EX.filter(x => !x.published).length, el = $('#ddc'); if (el && n) { el.textContent = n; el.classList.remove('hide'); } });
   $$('[data-res]').forEach(b => b.onclick = () => resultsPage(b.dataset.res));
   $$('[data-edit]').forEach(b => b.onclick = () => editMock(b.dataset.edit));
@@ -1601,18 +1603,21 @@ async function teamView() {
   let T = [];
   try { T = (await getDocs(collection(db, 'team'))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   page(`<div class="card"><b>✏️ Editors</b><div class="small mut" style="margin:2px 0 8px">Editors log in at <b>${esc(location.host)}/#/admin</b> with their <b>own Gmail</b> (Google) and set their <b>own 8-digit code</b>. They can add &amp; edit <b>draft</b> mocks only. You check and publish.</div>
-      <div class="tbl"><table><tr><th>Gmail</th><th>Name</th><th>Code set</th><th>🚀 Mocks</th><th>✅ Results</th><th></th></tr>${T.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.name || '')}</td><td>${t.hash ? '✓' : '—'}</td><td><label class="sw" style="margin:0"><input type="checkbox" data-cm="${esc(t.id)}" ${t.canPubMock ? 'checked' : ''}> can publish</label></td><td><label class="sw" style="margin:0"><input type="checkbox" data-cp="${esc(t.id)}" ${t.canPublish ? 'checked' : ''}> can publish</label></td><td><button class="btn red sm" type="button" data-rm="${esc(t.id)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="6" class="mut">No editors yet.</td></tr>'}</table></div>
+      <div class="tbl"><table><tr><th>Gmail</th><th>Name</th><th>Code set</th><th>🚀 Mocks</th><th>✅ Results</th><th>📗 Free notes</th><th></th></tr>${T.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.name || '')}</td><td>${t.hash ? '✓' : '—'}</td><td><label class="sw" style="margin:0"><input type="checkbox" data-cm="${esc(t.id)}" ${t.canPubMock ? 'checked' : ''}> can publish</label></td><td><label class="sw" style="margin:0"><input type="checkbox" data-cp="${esc(t.id)}" ${t.canPublish ? 'checked' : ''}> can publish</label></td><td><label class="sw" style="margin:0"><input type="checkbox" data-cn="${esc(t.id)}" ${t.canNotes ? 'checked' : ''}> can upload</label><label class="sw" style="margin:4px 0 0"><input type="checkbox" data-cnp="${esc(t.id)}" ${t.canNotePub ? 'checked' : ''} ${t.canNotes ? '' : 'disabled'}> direct publish</label></td><td><button class="btn red sm" type="button" data-rm="${esc(t.id)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="7" class="mut">No editors yet.</td></tr>'}</table></div>
       <div class="tiny mut" style="margin-top:6px">🚀 <b>Mocks · can publish</b> = this editor can publish live &amp; practice mocks (and send the “new mock” notification). Untick any time – it stops immediately. Only you can delete a published mock.</div>
       <div class="tiny mut" style="margin-top:4px">✅ <b>Results · can publish</b> = this editor can press <b>Calculate &amp; Publish now</b> and turn on <b>Publish on time</b> for live mocks. The server calculates – the editor never sees students' mobile / Gmail.</div>
+      <div class="tiny mut" style="margin-top:4px">📗 <b>Free notes · can upload</b> = this editor can upload <b>FREE</b> notes only (never paid notes, prices or coupons). Their uploads wait for your <b>✅ Approve</b> in 📚 Notes. <b>Direct publish</b> = their free notes go live without your approval.</div>
       <div class="g2" style="margin-top:10px"><div><label class="l" for="te">Friend's Gmail</label><input class="inp" id="te" type="email" placeholder="friend@gmail.com"></div><div><label class="l" for="tn">Name</label><input class="inp" id="tn" maxlength="40" placeholder="Ravi"></div></div>
       <button class="btn dk block" id="ta" type="button" style="margin-top:10px">＋ Add editor</button><div id="tm"></div></div>
-    <div class="card small"><b>Editor can:</b> ✅ create / edit draft mocks (live &amp; practice), import Excel / PDF, preview<br><b>Editor cannot:</b> ❌ publish (unless you tick 🚀) · delete published mocks · students data · passes · results · notifications · settings · payments · team</div>`);
+    <div class="card small"><b>Editor can:</b> ✅ create / edit draft mocks (live &amp; practice), import Excel / PDF, preview<br><b>Editor can also (if you tick 📗):</b> upload FREE notes (with the PDF compressor)<br><b>Editor cannot:</b> ❌ publish (unless you tick 🚀) · delete published mocks · students data · passes · results · notifications · settings · payments · team</div>`);
   $('#ta').onclick = async () => { const e = $('#te').value.trim().toLowerCase(), n = $('#tn').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return msg($('#tm'), 'Enter a valid Gmail.');
     if (e === (auth.currentUser.email || '').toLowerCase()) return msg($('#tm'), 'That is your own owner Gmail.');
     try { await setDoc(doc(db, 'team', e), { name: n, addedAt: serverTimestamp(), hash: '' }); toast('Editor added ✓ Ask them to open ' + location.host + '/#/admin', 'ok'); replace(teamView); } catch (er) { msg($('#tm'), esc(errText(er))); } };
   $$('[data-cp]').forEach(c => c.onchange = async () => { try { await updateDoc(doc(db, 'team', c.dataset.cp), { canPublish: c.checked }); toast(c.checked ? '✓ Can publish results' : 'Result permission removed', 'ok'); } catch (e) { c.checked = !c.checked; toast(errText(e), 'err'); } });
   $$('[data-cm]').forEach(c => c.onchange = async () => { try { await updateDoc(doc(db, 'team', c.dataset.cm), { canPubMock: c.checked }); toast(c.checked ? '🚀 Can publish mocks' : 'Mock publish permission removed', 'ok'); } catch (e) { c.checked = !c.checked; toast(errText(e), 'err'); } });
+  $$('[data-cn]').forEach(c => c.onchange = async () => { try { await updateDoc(doc(db, 'team', c.dataset.cn), c.checked ? { canNotes: true } : { canNotes: false, canNotePub: false }); toast(c.checked ? '📗 Can upload free notes (with your approval)' : 'Free notes permission removed', 'ok'); replace(teamView); } catch (e) { c.checked = !c.checked; toast(errText(e), 'err'); } });
+  $$('[data-cnp]').forEach(c => c.onchange = async () => { try { await updateDoc(doc(db, 'team', c.dataset.cnp), { canNotePub: c.checked }); toast(c.checked ? '🚀 Free notes go live without approval' : '⏳ Free notes need your approval again', 'ok'); } catch (e) { c.checked = !c.checked; toast(errText(e), 'err'); } });
   $$('[data-rm]').forEach(b => b.onclick = async () => { if (!await C.confirmBox(`<h3 style="margin:0">Remove ${esc(b.dataset.rm)}?</h3><p class="small">Their access stops immediately.</p>`, 'Remove')) return;
     try { await deleteDoc(doc(db, 'team', b.dataset.rm)); toast('Removed', 'ok'); replace(teamView); } catch (e) { toast(errText(e), 'err'); } });
 }
@@ -2142,6 +2147,19 @@ async function pdfPages(file) {
   try { const lib = await loadLib(LIBS.pdf); lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const d = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; return d.numPages; } catch (e) { return 0; }
 }
+// v7.4.8 · 📝 PYQ upload: exam + year instead of subject; always FREE
+const PYQ_EX = ['OSSSC', 'OSSC', 'OPSC', 'Odisha Police', 'OTET', 'CTET', 'SSC', 'Railway (RRB)', 'Banking', 'Other'];
+const pyqBox = (ex, yr) => `<div id="npq" class="hide"><div class="g2"><div><label class="l" for="nex">Exam</label><input class="inp" id="nex" list="nexl" maxlength="40" value="${esc(ex || '')}" placeholder="OSSSC"><datalist id="nexl">${PYQ_EX.map(e => `<option value="${esc(e)}">`).join('')}</datalist></div>
+  <div><label class="l" for="nyr">Year</label><input class="inp" id="nyr" type="number" min="1990" max="2100" inputmode="numeric" value="${esc(yr || '')}" placeholder="2024"></div></div><div class="tiny mut" style="margin-top:4px">📝 PYQs are always <b>FREE</b> – students find them in the 📝 PYQs page (Home).</div></div>`;
+function pyqToggle(R0) {   // R0 = the form box; shows Exam + Year and hides Subject / Type for PYQ
+  const k = R0.querySelector('[data-kind]'), on = k && k.value === 'pyq';
+  R0.querySelector('#npq').classList.toggle('hide', !on);
+  R0.querySelectorAll('[data-nsub]').forEach(e => e.classList.toggle('hide', on));
+  const t = R0.querySelector('[data-ntype]'); if (t) { if (on) t.value = 'free'; t.disabled = on; }
+}
+const pyqRead = (R0, title) => { const ex = R0.querySelector('#nex').value.trim(), yr = Math.round(+R0.querySelector('#nyr').value || 0);
+  if (!ex) return { err: 'Enter the exam name (e.g. OSSSC).' }; if (!(yr >= 1990 && yr <= 2100)) return { err: 'Enter the year (e.g. 2024).' };
+  return { sub: ex, year: yr, title: title || ex + ' ' + yr + ' – Question Paper' }; };
 const NSUBS = () => { const P = C.getPub() || {}; return [...new Set(['gs', 'sci', 'apt'].flatMap(g => pSubjects(g, P)).concat(['Current Affairs', 'Previous Papers', 'Other']))]; };
 // v7.4.3 · ⚡ PDF compressor – runs on this phone / laptop only (the file never goes to any other website)
 // every page → JPG at the chosen DPI & quality → a new, much smaller PDF (best for image notes: GPT / scanned pages)
@@ -2226,7 +2244,7 @@ try { Object.assign(CMP, JSON.parse(localStorage.getItem('iq_cmp') || '{}')); } 
 // 🗜 the same compressor as a tool – compress & download (for Telegram / WhatsApp PDFs)
 async function pdfTool() {
   mark('pdfTool');
-  top('🗜 PDF Compressor', notesAdmin);
+  top('🗜 PDF Compressor', ROLE === 'owner' ? notesAdmin : dash);
   page(`<div class="note">Makes PDFs smaller <b>on this device</b> – your notes are not sent to any website. Best for image / handwritten-style notes.</div>
     <div class="card"><label class="l" for="ptf">Choose PDF</label><input class="inp" id="ptf" type="file" accept="application/pdf,.pdf"><div id="ptb"></div>
     <button class="btn dk block" id="ptd" type="button" style="margin-top:10px" disabled>⬇ Download small PDF</button></div>`);
@@ -2248,14 +2266,21 @@ async function makePreview(bytes, path) {   // → number of preview pages
   await m.uploadBytes(m.ref(s, path.replace(/[^/]+$/, 'preview.pdf')), new Blob([b], { type: 'application/pdf' }), { contentType: 'application/pdf' });
   return n;
 }
+let NATAB = 'paid', NATAB_SET = false;
+const NTABS = [['pend', '⏳ Approve'], ['paid', 'Paid'], ['free', 'Free'], ['pyq', 'PYQs']];
+const ncat = n => n.kind === 'pyq' ? 'pyq' : n.free ? 'free' : 'paid';
 async function notesAdmin() {
   mark('notesAdmin');
   top('📚 Notes Store', dash); loading();
   const P = await readPub();
   let L = [];
-  try { L = (await getDocs(collection(db, 'notes'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.sub || '').localeCompare(b.sub || '') || (ms(b.at) || 0) - (ms(a.at) || 0)); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  try { L = (await getDocs(collection(db, 'notes'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.sub || '').localeCompare(b.sub || '') || (ms(b.at) || 0) - (ms(a.at) || 0)).sort((a, b) => (b.pend ? 1 : 0) - (a.pend ? 1 : 0)); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   const on = !!P.notesOn;
   const SUBS = [...new Set(npCfg(P).subs.concat(NSUBS()))];
+  // v7.4.9 · list in tabs: ⏳ Waiting approval · 🔒 Paid · 🆓 Free · 📝 PYQs
+  const ncnt = k => k === 'pend' ? L.filter(n => n.pend).length : L.filter(n => ncat(n) === k).length;
+  if (NATAB === 'pend' && !ncnt('pend')) NATAB = 'paid';
+  if (!NATAB_SET && ncnt('pend')) NATAB = 'pend'; NATAB_SET = true;
   page(`<div class="g2" style="margin-bottom:10px"><button class="btn dk" id="npr0" type="button">💰 Notes Prices</button><button class="btn" id="ncp0" type="button">🎟 Coupons</button></div>
     <button class="btn gh block" id="npt0" type="button" style="margin-bottom:10px">🗜 PDF Compressor (make a PDF smaller &amp; download)</button>
     <div class="card" style="${on ? '' : 'border:1.5px solid var(--or)'}"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${on ? '✅ Notes Store is ON' : '⏳ Notes Store is OFF'}</b><label class="sw" style="margin:0"><input type="checkbox" id="non" ${on ? 'checked' : ''}> ON</label></div>
@@ -2263,24 +2288,28 @@ async function notesAdmin() {
       <label class="l" for="nbk">Storage bucket (Firebase console → Storage → top: gs://…)</label><input class="inp" id="nbk" value="${esc(P.bucket || '')}" placeholder="gs://iqforu-mock.firebasestorage.app">
       <button class="btn gh sm" id="nbs" type="button" style="margin-top:6px">💾 Save bucket</button></div>
     <div class="card"><b>➕ Upload notes (PDF)</b>
-      <label class="l" for="nti">Title</label><input class="inp" id="nti" maxlength="80" placeholder="History – Ancient India (Part 1)">
-      <div class="g2"><div><label class="l" for="nsu">Subject</label><select class="inp" id="nsu">${SUBS.map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
-        <div><label class="l" for="nkd">PDF is</label><select class="inp" id="nkd"><option value="notes">📄 Notes</option><option value="ol">⚡ One-liners</option></select></div></div>
-      <div class="g2"><div><label class="l" for="nty">Type</label><select class="inp" id="nty"><option value="paid">🔒 Paid (students who buy this subject)</option><option value="free">🆓 Free (all logged-in students)</option></select></div><div><label class="l">&nbsp;</label><label class="sw" style="margin:0"><input type="checkbox" id="npb" checked> Publish now</label></div></div>
+      <label class="l" for="nti">Title</label><input class="inp" id="nti" maxlength="80" placeholder="History – Ancient India (Part 1) · PYQ: empty = OSSSC 2024 – Question Paper">
+      <div class="g2"><div data-nsub><label class="l" for="nsu">Subject</label><select class="inp" id="nsu">${SUBS.map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
+        <div><label class="l" for="nkd">PDF is</label><select class="inp" id="nkd" data-kind><option value="notes">📄 Notes</option><option value="ol">⚡ One-liners</option><option value="pyq">📝 PYQ (Previous Year Paper)</option></select></div></div>
+      ${pyqBox()}
+      <div class="g2"><div><label class="l" for="nty">Type</label><select class="inp" id="nty" data-ntype><option value="paid">🔒 Paid (students who buy this subject)</option><option value="free">🆓 Free (all logged-in students)</option></select></div><div><label class="l">&nbsp;</label><label class="sw" style="margin:0"><input type="checkbox" id="npb" checked> Publish now</label></div></div>
       <div class="tiny mut" style="margin-top:4px">Paid PDFs are sold by <b>subject</b> and in combos – prices in 💰 Notes Prices.</div>
       <label class="l" for="nfi">PDF file – big files are made smaller here automatically ⚡</label><input class="inp" id="nfi" type="file" accept="application/pdf,.pdf">
       <div id="ncb"></div><div id="nup"></div><button class="btn dk block" id="ngo" type="button" style="margin-top:10px">⬆ Upload</button></div>
-    <div class="sec">Notes (${L.length})</div>
-    ${L.map((n, i) => `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap">${n.free ? '<span class="chip c-free">FREE</span>' : '<span class="chip c-pass">🔒 Paid</span>'}${n.kind === 'ol' ? '<span class="chip c-cat">⚡ One-liners</span>' : ''}${n.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Hidden</span>'}<span class="chip c-cat">${esc(n.sub || '')}</span></div>
+    <div class="mtabs" style="margin-top:14px">${NTABS.filter(([k]) => k !== 'pend' || ncnt('pend')).map(([k, t]) => `<button type="button" data-nat="${k}" class="${NATAB === k ? 'on' : ''}" style="font-size:13px;padding:10px 2px;white-space:nowrap">${t} <span style="display:inline-block;min-width:18px;padding:1px 5px;border-radius:9px;background:${k === 'pend' ? '#FDE68A' : '#E2E8F0'};font-size:11px">${ncnt(k)}</span></button>`).join('')}</div>
+    ${L.map((n, i) => ncat(n) !== NATAB && !(NATAB === 'pend' && n.pend) ? '' : `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap">${n.free ? '<span class="chip c-free">FREE</span>' : '<span class="chip c-pass">🔒 Paid</span>'}${n.kind === 'ol' ? '<span class="chip c-cat">⚡ One-liners</span>' : n.kind === 'pyq' ? `<span class="chip c-cat">📝 PYQ${n.year ? ' ' + n.year : ''}</span>` : ''}${n.published ? '<span class="chip c-free">Published</span>' : n.pend ? '<span class="chip c-paid">⏳ Waiting approval</span>' : '<span class="chip c-paid">Hidden</span>'}<span class="chip c-cat">${esc(n.sub || '')}</span>${n.by && n.by !== auth.currentUser.email ? `<span class="chip c-cat">✏️ ${esc(n.byName || n.by)}</span>` : ''}</div>
       <h3>${esc(n.title)}</h3><div class="meta"><span>${n.pages ? n.pages + ' pages · ' : ''}${(n.size / 1048576).toFixed(1)} MB</span><span>🕘 ${esc(fmtJ(n.at))}</span><span id="nb${i}">${n.free ? '' : '🛒 …'}</span>${n.free ? '' : `<span>${n.prev ? '👁 Preview ' + n.prev + ' pages' : '⚠️ No preview'}</span>`}</div>
-      <div class="acts"><button class="btn gh sm" type="button" data-no="${i}">👁 Open</button><button class="btn gh sm" type="button" data-ne="${i}">✏️ Edit</button>${n.free ? '' : `<button class="btn gh sm" type="button" data-nv="${i}">👁 ${n.prev ? 'Remake' : 'Make'} preview</button>`}<button class="btn gh sm" type="button" data-np="${i}">${n.published ? 'Hide' : '✅ Publish'}</button><button class="btn red sm" type="button" data-nd="${i}">🗑</button></div></div>`).join('') || '<div class="card center mut">No notes yet.</div>'}`);
-  L.forEach((n, i) => { if (n.free) return; getCountFromServer(collection(db, 'nbuys', n.id, 'u')).then(c => { const el = $('#nb' + i); if (el) el.textContent = '🛒 ' + c.data().count + ' bought'; }).catch(() => { const el = $('#nb' + i); if (el) el.textContent = ''; }); });
+      <div class="acts"><button class="btn gh sm" type="button" data-no="${i}">👁 Open</button><button class="btn gh sm" type="button" data-ne="${i}">✏️ Edit</button>${n.free ? '' : `<button class="btn gh sm" type="button" data-nv="${i}">👁 ${n.prev ? 'Remake' : 'Make'} preview</button>`}<button class="btn ${n.pend ? 'dk' : 'gh'} sm" type="button" data-np="${i}">${n.published ? 'Hide' : n.pend ? '✅ Approve' : '✅ Publish'}</button><button class="btn red sm" type="button" data-nd="${i}">🗑</button></div></div>`).join('') || ''}${ncnt(NATAB) ? '' : '<div class="card center mut">Nothing here yet.</div>'}`);
+  $$('[data-nat]').forEach(b => b.onclick = () => { NATAB = b.dataset.nat; replace(notesAdmin); });
+  L.forEach((n, i) => { if (n.free || NATAB !== 'paid') return; getCountFromServer(collection(db, 'nbuys', n.id, 'u')).then(c => { const el = $('#nb' + i); if (el) el.textContent = '🛒 ' + c.data().count + ' bought'; }).catch(() => { const el = $('#nb' + i); if (el) el.textContent = ''; }); });
   $('#non').onchange = async e => { try { await savePub({ notesOn: e.target.checked }); toast(e.target.checked ? '✅ Notes Store ON – students can see the notes' : 'Notes Store OFF', 'ok'); replace(notesAdmin); } catch (er) { e.target.checked = !e.target.checked; toast(errText(er), 'err'); } };
   $('#nbs').onclick = async () => { const v = $('#nbk').value.trim(); if (v && !/^gs:\/\/[a-z0-9._-]+$/i.test(v)) return toast('Bucket looks like gs://name.firebasestorage.app', 'err'); try { await savePub({ bucket: v }); STOR = null; toast('Saved ✓', 'ok'); } catch (e) { toast(errText(e), 'err'); } };
   $('#npr0').onclick = notesPrices; $('#ncp0').onclick = couponsView; $('#npt0').onclick = pdfTool;
   attachCompressor($('#nfi'), $('#ncb'));
+  const FB = $('#nkd').closest('.card'); $('#nkd').onchange = () => pyqToggle(FB);
   $('#ngo').onclick = async () => {
-    const f = $('#nfi')._out || $('#nfi').files[0], title = $('#nti').value.trim(), free = $('#nty').value === 'free', price = 0, box = $('#nup');
+    const f = $('#nfi')._out || $('#nfi').files[0], isP = $('#nkd').value === 'pyq', pq = isP ? pyqRead(FB, $('#nti').value.trim()) : null, title = isP ? (pq.title || '') : $('#nti').value.trim(), free = isP || $('#nty').value === 'free', price = 0, box = $('#nup');
+    if (pq && pq.err) return msg(box, pq.err);
     if (!title) return msg(box, 'Enter a title.'); if (!f) return msg(box, 'Choose the PDF file.');
     if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return msg(box, 'Only PDF files.');
     if ($('#ncb .dlbar')) return msg(box, '⚡ Wait – the PDF is still being made smaller.');
@@ -2291,26 +2320,29 @@ async function notesAdmin() {
       const task = m.uploadBytesResumable(m.ref(s, path), f, { contentType: 'application/pdf' });
       await new Promise((res, rej) => task.on('state_changed', sn => { box.innerHTML = `<div class="msg info">⬆ Uploading… <b>${Math.round(sn.bytesTransferred / sn.totalBytes * 100)}%</b> (${(sn.bytesTransferred / 1048576).toFixed(1)} / ${(sn.totalBytes / 1048576).toFixed(1)} MB) – keep this page open</div>`; }, rej, res));
       let prev = 0; if (!free) { box.innerHTML = '<div class="msg info">👁 Making the free 5-page preview…</div>'; try { prev = await makePreview(await f.arrayBuffer(), path); } catch (e) { toast('Preview not made: ' + (e.message || e) + ' – use 👁 Make preview later', 'err'); } }
-      await setDoc(doc(db, 'notes', id), { title, sub: $('#nsu').value, kind: $('#nkd').value, free, price: 0, size: f.size, pages, path, prev, published: $('#npb').checked, at: serverTimestamp(), v: Date.now(), by: auth.currentUser.email });
-      toast(`✓ Notes uploaded · ${mb(f.size)}`, 'ok'); replace(notesAdmin);
+      await setDoc(doc(db, 'notes', id), { title, sub: isP ? pq.sub : $('#nsu').value, kind: $('#nkd').value, free, price: 0, size: f.size, pages, path, prev, published: $('#npb').checked, at: serverTimestamp(), v: Date.now(), by: auth.currentUser.email, ...(isP ? { year: pq.year } : {}) });
+      NATAB = isP ? 'pyq' : free ? 'free' : 'paid'; toast(`✓ Notes uploaded · ${mb(f.size)}`, 'ok'); replace(notesAdmin);
     } catch (e) { $('#ngo').disabled = false; msg(box, esc(/storage\/|bucket|CORS|unauthorized/i.test(String(e.code || e.message)) ? 'Upload failed – finish the Storage setup (Blaze, Storage, rules, bucket name). ' + (e.code || e.message) : errText(e))); }
   };
   $$('[data-no]').forEach(b => b.onclick = () => C.openNote(L[+b.dataset.no]));
   $$('[data-nv]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.nv]; b.disabled = true; b.textContent = '⏳ Making…';
     try { const { m, s } = await storage(), buf = await m.getBytes(m.ref(s, n.path), 60 * 1048576), k = await makePreview(buf, n.path); await updateDoc(doc(db, 'notes', n.id), { prev: k, v: Date.now() }); toast('👁 Preview ready – first ' + k + ' pages', 'ok'); replace(notesAdmin); }
     catch (e) { b.disabled = false; b.textContent = '👁 Make preview'; toast(errText(e), 'err'); } });
-  $$('[data-np]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.np]; try { await updateDoc(doc(db, 'notes', n.id), { published: !n.published }); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
+  $$('[data-np]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.np]; try { await updateDoc(doc(db, 'notes', n.id), { published: !n.published, pend: false }); if (n.pend) toast('✅ Approved – students can see it now', 'ok'); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
   $$('[data-ne]').forEach(b => b.onclick = () => { const n = L[+b.dataset.ne];
     const o = C.sheet(`<h3 style="margin:0 0 6px">✏️ Edit notes</h3><label class="l">Title</label><input class="inp" id="eti" maxlength="80" value="${esc(n.title)}">
-      <div class="g2"><div><label class="l">Subject</label><select class="inp" id="esu">${[...new Set([n.sub].concat(SUBS))].map(s => `<option ${s === n.sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-      <div><label class="l">PDF is</label><select class="inp" id="ekd"><option value="notes">📄 Notes</option><option value="ol" ${n.kind === 'ol' ? 'selected' : ''}>⚡ One-liners</option></select></div></div>
-      <label class="l">Type</label><select class="inp" id="ety"><option value="free" ${n.free ? 'selected' : ''}>🆓 Free</option><option value="paid" ${n.free ? '' : 'selected'}>🔒 Paid (bought subject)</option></select>
+      <div class="g2"><div data-nsub><label class="l">Subject</label><select class="inp" id="esu">${[...new Set([n.sub].concat(SUBS))].map(s => `<option ${s === n.sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      <div><label class="l">PDF is</label><select class="inp" id="ekd" data-kind><option value="notes">📄 Notes</option><option value="ol" ${n.kind === 'ol' ? 'selected' : ''}>⚡ One-liners</option><option value="pyq" ${n.kind === 'pyq' ? 'selected' : ''}>📝 PYQ (Previous Year Paper)</option></select></div></div>
+      ${pyqBox(n.kind === 'pyq' ? n.sub : '', n.year)}
+      <label class="l" data-nsub>Type</label><select class="inp" id="ety" data-ntype data-nsub><option value="free" ${n.free ? 'selected' : ''}>🆓 Free</option><option value="paid" ${n.free ? '' : 'selected'}>🔒 Paid (bought subject)</option></select>
       <label class="l">Replace PDF (optional) – made smaller automatically ⚡</label><input class="inp" id="efi" type="file" accept="application/pdf,.pdf"><div id="ecb"></div><div id="emsg"></div>
       <button class="btn dk block" id="esv" type="button" style="margin-top:12px">💾 Save</button>`);
     attachCompressor(o.querySelector('#efi'), o.querySelector('#ecb'));
-    o.querySelector('#esv').onclick = async () => { const free = o.querySelector('#ety').value === 'free', f = o.querySelector('#efi')._out || o.querySelector('#efi').files[0];
+    o.querySelector('#ekd').onchange = () => pyqToggle(o); pyqToggle(o);
+    o.querySelector('#esv').onclick = async () => { const isP = o.querySelector('#ekd').value === 'pyq', pq = isP ? pyqRead(o, o.querySelector('#eti').value.trim()) : null, free = isP || o.querySelector('#ety').value === 'free', f = o.querySelector('#efi')._out || o.querySelector('#efi').files[0];
+      if (pq && pq.err) return msg(o.querySelector('#emsg'), pq.err);
       if (o.querySelector('#ecb .dlbar')) return msg(o.querySelector('#emsg'), '⚡ Wait – the PDF is still being made smaller.');
-      try { const upd = { title: o.querySelector('#eti').value.trim() || n.title, sub: o.querySelector('#esu').value, kind: o.querySelector('#ekd').value, free };
+      try { const upd = { title: (isP ? pq.title : o.querySelector('#eti').value.trim()) || n.title, sub: isP ? pq.sub : o.querySelector('#esu').value, kind: o.querySelector('#ekd').value, free, ...(isP ? { year: pq.year } : {}) };
         if (f) { if (f.size > 40 * 1048576) return msg(o.querySelector('#emsg'), 'Max 40 MB.'); const { m, s } = await storage(); msg(o.querySelector('#emsg'), '⬆ Uploading…', 'info');
           await m.uploadBytes(m.ref(s, n.path), f, { contentType: 'application/pdf' }); Object.assign(upd, { size: f.size, pages: await pdfPages(f), v: Date.now() }); }
         if (!free && (f || !n.prev)) { msg(o.querySelector('#emsg'), '👁 Making the 5-page preview…', 'info'); try { const { m, s } = await storage(); upd.prev = await makePreview(f ? await f.arrayBuffer() : await m.getBytes(m.ref(s, n.path), 60 * 1048576), n.path); upd.v = Date.now(); } catch (e2) { toast('Preview not made – use 👁 Make preview', 'err'); } }
@@ -2319,6 +2351,77 @@ async function notesAdmin() {
   $$('[data-nd]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.nd];
     if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Delete “${esc(n.title)}”?</h3><p class="small">The PDF is deleted. Students who bought it lose access.</p>`, 'Delete')) return;
     try { try { const { m, s } = await storage(); await m.deleteObject(m.ref(s, n.path)); if (n.prev) await m.deleteObject(m.ref(s, n.path.replace(/[^/]+$/, 'preview.pdf'))).catch(() => {}); } catch (e2) {} await deleteDoc(doc(db, 'notes', n.id)); toast('Deleted', 'ok'); replace(notesAdmin); } catch (e) { toast(errText(e), 'err'); } });
+}
+
+// ============================================================ v7.4.8 · 📗 TEAM – FREE NOTES (editor with “can upload”)
+// FREE notes only. Without “direct publish” every upload / change waits for the owner's ✅ Approve.
+async function teamNotes() {
+  mark('teamNotes');
+  top('📗 Free Notes', dash); loading();
+  const me = (auth.currentUser.email || '').toLowerCase();
+  try { const t = await getDoc(doc(db, 'team', me)); TEAMDOC = t.exists() ? t.data() : {}; } catch (e) {}
+  if (!TEAMDOC.canNotes) { page('<div class="msg err">The owner has not allowed you to upload notes.</div>'); return; }
+  const direct = !!TEAMDOC.canNotePub, SUBS = [...new Set(npCfg().subs.concat(NSUBS()))];
+  let L = [];
+  try { L = (await getDocs(query(collection(db, 'notes'), where('by', '==', me)))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (ms(b.at) || 0) - (ms(a.at) || 0)); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
+  const st = n => n.published ? '<span class="chip c-free">✅ Live</span>' : n.pend ? '<span class="chip c-paid">⏳ Waiting approval</span>' : '<span class="chip c-paid">Hidden</span>';
+  page(`<div class="card small">👋 You can upload <b>FREE notes</b> only (all logged-in students read &amp; download them, with the IQ FOR U brand line).<br>${direct ? '🚀 <b>Direct publish</b> is ON – your notes go live at once.' : '⏳ Your notes go live after the owner checks and taps <b>✅ Approve</b>.'}</div>
+    <button class="btn gh block" id="tpt" type="button" style="margin-bottom:10px">🗜 PDF Compressor (make a PDF smaller &amp; download)</button>
+    <div class="card"><b>➕ Upload free notes (PDF)</b>
+      <label class="l" for="nti">Title</label><input class="inp" id="nti" maxlength="80" placeholder="Polity – One-liners (Part 1)">
+      <div class="g2"><div data-nsub><label class="l" for="nsu">Subject</label><select class="inp" id="nsu">${SUBS.map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
+        <div><label class="l" for="nkd">PDF is</label><select class="inp" id="nkd" data-kind><option value="notes">📄 Notes</option><option value="ol">⚡ One-liners</option><option value="pyq">📝 PYQ (Previous Year Paper)</option></select></div></div>
+      ${pyqBox()}
+      ${direct ? '<label class="sw" style="margin-top:8px"><input type="checkbox" id="npb" checked> Publish now</label>' : ''}
+      <label class="l" for="nfi">PDF file – big files are made smaller here automatically ⚡</label><input class="inp" id="nfi" type="file" accept="application/pdf,.pdf">
+      <div id="ncb"></div><div id="nup"></div><button class="btn dk block" id="ngo" type="button" style="margin-top:10px">⬆ ${direct ? 'Upload' : 'Upload for approval'}</button></div>
+    <div class="sec">My uploads (${L.length})</div>
+    ${L.map((n, i) => `<div class="xc"><div style="display:flex;gap:6px;flex-wrap:wrap">${st(n)}<span class="chip c-free">FREE</span>${n.kind === 'ol' ? '<span class="chip c-cat">⚡ One-liners</span>' : n.kind === 'pyq' ? `<span class="chip c-cat">📝 PYQ${n.year ? ' ' + n.year : ''}</span>` : ''}<span class="chip c-cat">${esc(n.sub || '')}</span></div>
+      <h3>${esc(n.title)}</h3><div class="meta"><span>${n.pages ? n.pages + ' pages · ' : ''}${((n.size || 0) / 1048576).toFixed(1)} MB</span><span>🕘 ${esc(fmtJ(n.at))}</span></div>
+      <div class="acts"><button class="btn gh sm" type="button" data-no="${i}">👁 Open</button><button class="btn gh sm" type="button" data-ne="${i}">✏️ Edit</button>${direct ? `<button class="btn gh sm" type="button" data-np="${i}">${n.published ? 'Hide' : '✅ Publish'}</button>` : ''}${!n.published || direct ? `<button class="btn red sm" type="button" data-nd="${i}">🗑</button>` : ''}</div></div>`).join('') || '<div class="card center mut">No uploads yet.</div>'}`);
+  $('#tpt').onclick = pdfTool;
+  attachCompressor($('#nfi'), $('#ncb'));
+  const FB = $('#nkd').closest('.card'); $('#nkd').onchange = () => pyqToggle(FB);
+  $('#ngo').onclick = async () => {
+    const f = $('#nfi')._out || $('#nfi').files[0], isP = $('#nkd').value === 'pyq', pq = isP ? pyqRead(FB, $('#nti').value.trim()) : null, title = isP ? (pq.title || '') : $('#nti').value.trim(), box = $('#nup');
+    if (pq && pq.err) return msg(box, pq.err);
+    if (!title) return msg(box, 'Enter a title.'); if (!f) return msg(box, 'Choose the PDF file.');
+    if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return msg(box, 'Only PDF files.');
+    if ($('#ncb .dlbar')) return msg(box, '⚡ Wait – the PDF is still being made smaller.');
+    if (f.size > 40 * 1048576) return msg(box, `File is ${(f.size / 1048576).toFixed(1)} MB. Max 40 MB – use ⚙️ Quality (lower DPI) to make it smaller.`);
+    $('#ngo').disabled = true;
+    try {
+      const { m, s } = await storage(), id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), path = 'notes/' + id + '/notes.pdf', pages = await pdfPages(f);
+      const task = m.uploadBytesResumable(m.ref(s, path), f, { contentType: 'application/pdf' });
+      await new Promise((res, rej) => task.on('state_changed', sn => { box.innerHTML = `<div class="msg info">⬆ Uploading… <b>${Math.round(sn.bytesTransferred / sn.totalBytes * 100)}%</b> (${(sn.bytesTransferred / 1048576).toFixed(1)} / ${(sn.totalBytes / 1048576).toFixed(1)} MB) – keep this page open</div>`; }, rej, res));
+      const pub = direct && $('#npb') && $('#npb').checked;
+      await setDoc(doc(db, 'notes', id), { title, sub: isP ? pq.sub : $('#nsu').value, kind: $('#nkd').value, ...(isP ? { year: pq.year } : {}), free: true, price: 0, size: f.size, pages, path, prev: 0, published: pub, pend: !direct, at: serverTimestamp(), v: Date.now(), by: me, byName: TEAMDOC.name || '' });
+      toast(pub ? `✓ Uploaded & live · ${mb(f.size)}` : direct ? `✓ Uploaded (hidden) · ${mb(f.size)}` : `✓ Uploaded · ⏳ waiting for the owner's approval`, 'ok'); replace(teamNotes);
+    } catch (e) { $('#ngo').disabled = false; msg(box, esc(/storage\/|unauthorized/i.test(String(e.code || e.message)) ? 'Upload not allowed – ask the owner to turn on 📗 Free notes for you (and publish the new Storage rules). ' + (e.code || e.message) : errText(e))); }
+  };
+  $$('[data-no]').forEach(b => b.onclick = () => C.openNote(L[+b.dataset.no]));
+  $$('[data-np]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.np]; try { await updateDoc(doc(db, 'notes', n.id), { published: !n.published, pend: false }); replace(teamNotes); } catch (e) { toast(errText(e), 'err'); } });
+  $$('[data-ne]').forEach(b => b.onclick = () => { const n = L[+b.dataset.ne];
+    const o = C.sheet(`<h3 style="margin:0 0 6px">✏️ Edit notes</h3>${direct ? '' : '<div class="note small">After saving, the notes are hidden again until the owner approves.</div>'}<label class="l">Title</label><input class="inp" id="eti" maxlength="80" value="${esc(n.title)}">
+      <div class="g2"><div data-nsub><label class="l">Subject</label><select class="inp" id="esu">${[...new Set([n.sub].concat(SUBS))].map(s => `<option ${s === n.sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      <div><label class="l">PDF is</label><select class="inp" id="ekd" data-kind><option value="notes">📄 Notes</option><option value="ol" ${n.kind === 'ol' ? 'selected' : ''}>⚡ One-liners</option><option value="pyq" ${n.kind === 'pyq' ? 'selected' : ''}>📝 PYQ (Previous Year Paper)</option></select></div></div>
+      ${pyqBox(n.kind === 'pyq' ? n.sub : '', n.year)}
+      <label class="l">Replace PDF (optional) – made smaller automatically ⚡</label><input class="inp" id="efi" type="file" accept="application/pdf,.pdf"><div id="ecb"></div><div id="emsg"></div>
+      <button class="btn dk block" id="esv" type="button" style="margin-top:12px">💾 Save${direct ? '' : ' & send for approval'}</button>`);
+    attachCompressor(o.querySelector('#efi'), o.querySelector('#ecb'));
+    o.querySelector('#ekd').onchange = () => pyqToggle(o); pyqToggle(o);
+    o.querySelector('#esv').onclick = async () => { const f = o.querySelector('#efi')._out || o.querySelector('#efi').files[0], isP = o.querySelector('#ekd').value === 'pyq', pq = isP ? pyqRead(o, o.querySelector('#eti').value.trim()) : null;
+      if (pq && pq.err) return msg(o.querySelector('#emsg'), pq.err);
+      if (o.querySelector('#ecb .dlbar')) return msg(o.querySelector('#emsg'), '⚡ Wait – the PDF is still being made smaller.');
+      try { const upd = { title: (isP ? pq.title : o.querySelector('#eti').value.trim()) || n.title, sub: isP ? pq.sub : o.querySelector('#esu').value, kind: o.querySelector('#ekd').value, ...(isP ? { year: pq.year } : {}) };
+        if (!direct) Object.assign(upd, { published: false, pend: true });
+        if (f) { if (f.size > 40 * 1048576) return msg(o.querySelector('#emsg'), 'Max 40 MB.'); const { m, s } = await storage(); msg(o.querySelector('#emsg'), '⬆ Uploading…', 'info');
+          await m.uploadBytes(m.ref(s, n.path), f, { contentType: 'application/pdf' }); Object.assign(upd, { size: f.size, pages: await pdfPages(f), v: Date.now() }); }
+        await updateDoc(doc(db, 'notes', n.id), upd); o.remove(); toast(direct ? 'Saved ✓' : 'Saved ✓ · ⏳ waiting for approval', 'ok'); replace(teamNotes); } catch (e) { msg(o.querySelector('#emsg'), esc(errText(e))); } };
+  });
+  $$('[data-nd]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.nd];
+    if (!await C.confirmBox(`<h3 style="margin:0 0 6px">Delete “${esc(n.title)}”?</h3><p class="small">The PDF is deleted.</p>`, 'Delete')) return;
+    try { try { const { m, s } = await storage(); await m.deleteObject(m.ref(s, n.path)); } catch (e2) {} await deleteDoc(doc(db, 'notes', n.id)); toast('Deleted', 'ok'); replace(teamNotes); } catch (e) { toast(errText(e), 'err'); } });
 }
 
 // ============================================================ v7.4.1 · 💰 NOTES PRICES · 🎟 COUPONS · 🎁 GIVE NOTES
@@ -2471,6 +2574,6 @@ async function giveNotes(uid, u, curPass) {
   };
 }
 
-Object.assign(VIEWS, { notesPrices, couponsView, pdfTool });
+Object.assign(VIEWS, { notesPrices, couponsView, pdfTool, teamNotes });
 Object.assign(VIEWS, { drafts: draftsView, rep: repView, rtab: resultsTab, notesAdmin, practice: g => practiceAdmin(g), psubj: practiceSubject, pedit: pEdit, team: teamView, notify: notifyView, dash, pick, edit: editMock, tools, preview: previewMock, attempts, results: resultsPage, students, allStudents, student,
   feedbackView, analysisView, reportsView, notice, settings, payments, passes: passesView });

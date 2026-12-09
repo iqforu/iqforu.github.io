@@ -785,6 +785,7 @@ async function route() {
   switch (v) {
     case '': case 'home': return home();
     case 'tests': return tests();
+    case 'pyq': return pyqView();
     case 'practice': return practice(a, b);
     case 'pstart': return USER ? pInstr(a) : needLogin('#/pstart/' + a);
     case 'presult': return USER ? pResult(a, b) : needLogin('#/presult/' + a);
@@ -1095,7 +1096,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4.7';
+const APPV = '7.4.9';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -1475,13 +1476,13 @@ function renderHome() {
   $('#hm').innerHTML = `
     ${BLOCKED ? '<div class="banner b">⛔ Your account is blocked. Please contact IQ FOR U.</div>' : ''}
     <div class="hb"><div class="w">Welcome to</div><h2>${esc(NAME)} Mocks</h2><div class="a">All Competitive Exams</div><div class="e">PSC · SSC · TET · Police · Railway</div>
-      <div class="pl"><button type="button" class="p1" data-go="practice">Mocks ›</button><button type="button" class="p2" id="hnt">Notes ›</button><button type="button" id="hpy">PYQs${linkOf('pyq') ? ' ›' : ' · soon'}</button></div>${BOOKS}</div>
+      <div class="pl"><button type="button" class="p1" data-go="practice">Mocks ›</button><button type="button" class="p2" id="hnt">Notes ›</button><button type="button" id="hpy">PYQs${PUB.notesOn || linkOf('pyq') ? ' ›' : ' · soon'}</button></div>${BOOKS}</div>
     ${PUB.noticeOn && PUB.notice ? `<div class="hn">${ic('mega')}<span><b>Notice:</b> ${esc(PUB.notice)}</span></div>` : ''}
     ${USER ? '' : `<div class="newc" style="margin-top:12px"><div class="e">${ic('users')}</div><div style="flex:1"><b>New here?</b><div class="small mut">Register free to write tests &amp; get your rank</div></div><button class="btn dk sm" id="hr" type="button">Register</button></div>`}
     <div class="q4"><button type="button" class="lvt" data-go="tests"><span class="ib">${ic('live')}</span>Live Mocks${live.length ? '<br><span class="lvb">LIVE</span>' : ''}</button>
       <button type="button" data-go="practice"><span class="ib k2">${ic('practice')}</span>Practice</button>
       <button type="button" id="hbn"><span class="ib k5">${ic('notes')}</span>Notes</button>
-      <button type="button" id="hpq"><span class="ib k2">${ic('pyq')}</span>PYQs${linkOf('pyq') ? '' : '<br><span class="tiny">soon</span>'}</button></div>
+      <button type="button" id="hpq"><span class="ib k2">${ic('pyq')}</span>PYQs${PUB.notesOn || linkOf('pyq') ? '' : '<br><span class="tiny">soon</span>'}</button></div>
     ${PUB.notesOn ? `<button type="button" class="mynb" id="hmy"><span class="ni">${nsvg('lib')}</span><span class="t"><b>My Notes</b><small id="hmyc">Notes you bought · read &amp; download</small></span><span class="go">Open ›</span></button>` : ''}
     ${hero ? `<div class="livec" style="margin-top:12px"><div style="display:flex;gap:5px;flex-wrap:wrap">${live[0] ? '<span class="lvb">LIVE NOW</span>' : `<span class="lvb" style="background:#B91C1C">LIVE IN ${esc(leftTxt(ms(hero.startAt) - now()).toUpperCase())}</span>`} ${catChip(hero)} ${priceChip(hero)}</div>
         <h3>${esc(hero.title)}</h3><div class="m">${(hero.sections || []).map(esc).join(' · ')}</div>
@@ -1495,7 +1496,7 @@ function renderHome() {
     ${up.length > (hero && !live[0] ? 1 : 0) ? `<div class="sec">Upcoming tests <button type="button" data-go="tests">See all ›</button></div>
     <div class="ulist">${up.filter(x => x !== hero).slice(0, 3).map(x => `<div class="it"><div class="e ib k1" style="width:40px;height:40px;font-size:18px">${ic('cal')}</div><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(x.title)}</b><div class="tiny mut">${esc(fmtDT(x.startAt))} · ${x.count} Q · ${esc(x.category || 'Other')}</div></div>${priceChip(x)}</div>`).join('')}</div>` : ''}
     <div class="sec">Quick links</div>
-    <div class="qlk"><button type="button" data-go="results"><span class="ib k2">${ic('results')}</span>Results</button>${qLink('pyq', 'pyq', 'k7', 'PYQs')}${qLink('combo', 'combo', 'k4', 'Combo')}${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}</div>
+    <div class="qlk"><button type="button" data-go="results"><span class="ib k2">${ic('results')}</span>Results</button>${PUB.notesOn ? `<button type="button" data-go="pyq"><span class="ib k7">${ic('pyq')}</span>PYQs</button>` : qLink('pyq', 'pyq', 'k7', 'PYQs')}${qLink('combo', 'combo', 'k4', 'Combo')}${qLink('ig', 'ig', 'cig', 'Instagram')}${qLink('tgc', 'tg', 'ctg', 'Telegram')}${qLink('wa', 'wa', 'cwa', 'WhatsApp')}</div>
     ${footHtml()}`;
   if (USER && PROFILE) homePractice();
   homeSubjects(); homeCombos();
@@ -1508,7 +1509,7 @@ function renderHome() {
 }
 // links from Admin → Settings → Home links (combo falls back to the WhatsApp link, Telegram channel to Free notes)
 const lnk = k => k === 'combo' ? (linkOf('combo') || linkOf('wa')) : k === 'tgc' ? (linkOf('tgc') || linkOf('tg')) : linkOf(k);
-function openLink(k, label) { const u = lnk(k); if (u) window.open(u, '_blank', 'noopener'); else toast(label + ' – coming soon!', 'info'); }
+function openLink(k, label) { if (k === 'pyq' && PUB.notesOn) return go('pyq'); const u = lnk(k); if (u) window.open(u, '_blank', 'noopener'); else toast(label + ' – coming soon!', 'info'); }
 const qTile = (k, icn, cls, label) => { const u = lnk(k); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><span class="ib ${cls}">${ic(icn)}</span>${label}</a>` : `<button type="button" data-soon="${label}"><span class="ib ${cls}">${ic(icn)}</span>${label}</button>`; };
 const qLink = (k, icn, cls, label) => { const u = lnk(k); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><span class="ib ${cls}">${ic(icn)}</span>${label}</a>` : `<button type="button" data-soon="${label}"><span class="ib ${cls}">${ic(icn)}</span>${label}</button>`; };
 function buyNotes() {
@@ -2622,7 +2623,7 @@ async function notesStore() {
   const box = $('#nst'); if (!box) return;
   await Promise.all([loadNotesList(), loadOwn()]);
   if (!$('#nst')) return;
-  const subs = ['All', ...new Set(NSTORE.map(n => n.sub || 'Other'))], L = NSTORE.filter(n => NSUB === 'All' || (n.sub || 'Other') === NSUB);
+  const NS = NSTORE.filter(n => n.kind !== 'pyq'), subs = ['All', ...new Set(NS.map(n => n.sub || 'Other'))], L = NS.filter(n => NSUB === 'All' || (n.sub || 'Other') === NSUB);
   box.innerHTML = `${subs.length > 2 ? `<div class="chips" style="margin:2px 0 10px">${subs.map(s => `<button type="button" data-ns="${esc(s)}" class="${s === NSUB ? 'on' : ''}">${esc(s)}</button>`).join('')}</div>` : ''}
     ${L.map(n => { const open = noteOpen(n); return `<button type="button" class="nl ncard" data-nid="${esc(n.id)}"><span class="ib ${n.free ? 'k3' : 'k5'}">${ic(open ? 'book' : 'lock')}</span><span style="min-width:0"><b>${esc(n.title)}</b><small>${esc(n.sub || '')}${n.pages ? ' · ' + n.pages + ' pages' : ''} · ${((n.size || 0) / 1048576).toFixed(1)} MB</small></span>
       <span class="ar">${n.free ? '<span class="chip c-free">FREE</span>' : open ? `<span class="chip c-free">${OWN && OWN[n.id] ? '✓ Yours' : '🎟 Pass'}</span>` : `<span class="chip c-pass">₹${n.price}</span>${n.prev ? '<small class="tiny mut" style="display:block;text-align:right">👁 Preview</small>' : ''}`}</span></button>`; }).join('') || '<div class="card center mut">No notes here yet.</div>'}`;
@@ -2713,7 +2714,7 @@ async function freeNotes() {
   nTop();
   shell(`<div class="wrapw fade">${nTabs('free')}<div id="nfr"><div class="card center mut">Loading notes…</div></div></div>${footHtml()}`, 'notes'); bindNTabs();
   await loadNotesList(); if (!$('#nfr')) return;
-  const F = NSTORE.filter(n => n.free), subs = ['All', ...new Set(F.map(n => n.sub || 'Other'))], L = F.filter(n => FSUB === 'All' || (n.sub || 'Other') === FSUB);
+  const F = NSTORE.filter(n => n.free && n.kind !== 'pyq'), subs = ['All', ...new Set(F.map(n => n.sub || 'Other'))], L = F.filter(n => FSUB === 'All' || (n.sub || 'Other') === FSUB);
   const row = (k, icn, cls, t, d) => `<button type="button" class="nl" data-l="${k}|${t}"><span class="ib ${cls}">${ic(icn)}</span><span><b>${t}</b><small>${d}</small></span><span class="ar">${ic('chev')}</span></button>`;
   $('#nfr').innerHTML = `<div class="small mut" style="margin:2px 2px 10px">${USER ? 'Free short notes &amp; one-liners – read in the app or ⬇ download.' : 'Login to read and download – it is free.'}</div>
     ${subs.length > 2 ? `<div class="chips" style="margin:2px 0 10px">${subs.map(s => `<button type="button" data-fs="${esc(s)}" class="${s === FSUB ? 'on' : ''}">${esc(s)}</button>`).join('')}</div>` : ''}
@@ -2725,6 +2726,24 @@ async function freeNotes() {
   $$('[data-fs]').forEach(b => b.onclick = () => { FSUB = b.dataset.fs; freeNotes(); });
   $('#fbuy').onclick = () => go('notes/buy');
   bindNoteBtns();
+}
+// v7.4.8 · 📝 PYQs – previous year papers (PDF, free for every logged-in student) · exam chips · newest year first
+let PYQX = 'All';
+async function pyqView() {
+  if (!PUB.notesOn) { const u = lnk('pyq'); if (u) window.open(u, '_blank', 'noopener'); else toast('PYQs – coming soon!', 'info'); return go('home'); }
+  topMain(); $('#topin').querySelector('.t2').textContent = 'PYQs';
+  shell(`<div class="wrapw fade"><div class="myh"><button type="button" id="pqb" aria-label="Back">‹</button><div><h2>📝 Previous Year Papers</h2><div class="tiny mut">${USER ? 'Read in the app or ⬇ download – free' : 'Login to read and download – it is free'}</div></div></div><div id="pqr"><div class="card center mut">Loading papers…</div></div></div>${footHtml()}`, 'home');
+  $('#pqb').onclick = () => go('home');
+  await loadNotesList(); if (!$('#pqr')) return;
+  const P = NSTORE.filter(n => n.kind === 'pyq').sort((a, b) => (+b.year || 0) - (+a.year || 0) || (a.title || '').localeCompare(b.title || ''));
+  const ex = ['All', ...new Set(P.map(n => n.sub || 'Other'))]; if (!ex.includes(PYQX)) PYQX = 'All';
+  const L = P.filter(n => PYQX === 'All' || (n.sub || 'Other') === PYQX), u = lnk('pyq');
+  const row = n => `<div class="nrw"><span class="ib nsi k7">${ic('pyq')}</span><span class="t"><b>${esc(n.title)}</b><small>${esc(n.sub || '')}${n.year ? ' · ' + esc(n.year) : ''}${n.pages ? ' · ' + n.pages + ' pages' : ''}${n.size ? ' · ' + (n.size / 1048576).toFixed(1) + ' MB' : ''}</small></span><span class="b"><button class="btn gh sm" type="button" data-rv="${esc(n.id)}">👁 Read</button><button class="btn sm" type="button" data-dl="${esc(n.id)}" aria-label="Download">⬇</button></span></div>`;
+  $('#pqr').innerHTML = `${ex.length > 2 ? `<div class="chips" style="margin:2px 0 10px">${ex.map(s => `<button type="button" data-px="${esc(s)}" class="${s === PYQX ? 'on' : ''}">${esc(s)}</button>`).join('')}</div>` : ''}
+    ${L.length ? L.map(row).join('') : `<div class="card center mut">📝 Previous year papers are coming soon.</div>`}
+    ${u ? `<a class="btn gh block" style="margin-top:12px" href="${esc(u)}" target="_blank" rel="noopener">More PYQs ›</a>` : ''}`;
+  $$('[data-px]').forEach(b => b.onclick = () => { PYQX = b.dataset.px; pyqView(); });
+  bindNoteBtns($('#pqr'));
 }
 function bindNoteBtns(root) {
   const R = root || document, find = id => (NSTORE || []).find(n => n.id === id);
@@ -2916,7 +2935,7 @@ async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=744');
+    const m = await import('./admin.js?v=749');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
       rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }
