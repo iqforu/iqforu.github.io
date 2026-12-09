@@ -1156,7 +1156,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.5';
+const APPV = '7.5.1';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -1650,7 +1650,7 @@ function drawer() {
   d.innerHTML = `<div class="p">${USER && PROFILE ? `<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><span class="avt" style="width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--y);font-weight:900;display:grid;place-items:center;font-size:17px;overflow:hidden">${avHtml()}</span><div><b>${esc(PROFILE.name)}</b><div class="tiny mut">${esc(PROFILE.roll || '')} · ${esc(PROFILE.state || '')}</div></div></div>
       <div class="card" style="padding:10px;font-size:13px">${ic('ticket')} ${passActive() ? `<b>Pass active</b><div class="tiny mut">${PASS.until == null ? 'No expiry' : 'till ' + esc(fmtD(PASS.until))}</div>` : '<b>No pass</b> · <button type="button" class="link" data-d="pass">Get Pass</button>'}</div>`
       : `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><img src="logo-s.png" style="width:40px;border-radius:50%"><b>${esc(NAME)}</b></div><button class="btn dk block" type="button" data-d="login">Login / Register</button>`}
-    ${it('live', 'Live Mocks', 'tests')}${it('practice', 'Practice Mocks', 'practice')}${it('results', 'My Results', 'results')}${it('notes', 'Notes &amp; PYQs', 'notes')}
+    ${it('live', 'Live Mocks', 'tests')}${it('practice', 'Practice Mocks', 'practice')}${it('results', 'My Results', 'results')}${it('notes', 'Notes &amp; PYQs', 'notes')}${PUB.notesOn ? it('book', '📂 My Notes', 'notes/my') : ''}
     ${USER ? it('refresh', 'Revise mistakes', 'revise') + it('receipt', 'My Payments', 'payments') + it('bell', 'Notifications', 'inbox') : ''}${isStandalone() ? '' : it('install', 'Install App', '!install')}
     ${it('book', '📘 How to use', 'page/guide')}${it('help', 'Help &amp; FAQ', 'faq')}${it('star', 'About us', 'page/about')}${it('receipt', 'Pricing', 'page/pricing')}${it('mail', 'Contact us', 'page/contact')}${it('shield', 'Terms &amp; Privacy', 'page/terms')}${USER ? it('logout', 'Logout', '!logout') : ''}</div>`;
   document.body.appendChild(d);
@@ -1858,6 +1858,7 @@ function profile() {
       ${pwd && !USER.emailVerified ? `<div class="banner v"><b>📧 Verify your Gmail (optional)</b><br><span class="small">We sent a link to <b>${esc(maskMail(USER.email))}</b>. Tapping it once helps you reset your password if you forget it. Tests work without it.</span>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn gh sm" id="vr" type="button">Resend link</button><button class="btn gh sm" id="vd" type="button">I have verified ✓</button><button class="btn gh sm" id="vw" type="button">Wrong Gmail?</button></div></div>` : ''}
       ${passCard()}
+      ${PUB.notesOn ? `<button type="button" class="mynb" data-go="notes/my" style="margin:0 0 12px"><span class="ni">${nsvg('lib')}</span><span class="t"><b>📂 My Notes</b><small>Notes you bought · read &amp; download</small></span><span class="go">Open ›</span></button>` : ''}
       <div class="menu">
         <button type="button" data-go="edit">${ic('profile')}Edit profile<span class="ar">›</span></button>
         ${pwd ? `<button type="button" data-go="password">${ic('key')}Change password<span class="ar">›</span></button>` : ''}
@@ -2892,9 +2893,9 @@ async function buyNotesView() {
       ${(st => st.k ? `<div class="nval">📚 ${q.give.length} subjects · <b>${st.k} PDFs</b>${st.pg ? ` · <b>${st.pg.toLocaleString('en-IN')}+ pages</b>` : ''}</div>` : '')(subStat(q.give))}
       ${c.ol ? `<div class="nol">➕ ${esc(c.ol)}</div>` : ''}
       ${q.credit > 0 && !q.all ? `<div class="msg ok" style="margin:8px 0">✓ You already have ${q.give.filter(ownsSub).length} of these subjects → upgrade price <b>₹${q.price}</b> (₹${c.p} − ₹${q.credit})</div>` : ''}
-      ${q.all ? `<div class="msg ok" style="margin:8px 0">✓ You have every subject of this combo.${+c.days > 0 ? ' Buying again gives only the free Pass days.' : ''}</div>` : ''}
+      ${q.all ? `<div class="msg ok" style="margin:8px 0">✓ You already have every subject of this combo – open <b>📂 My Notes</b> to read &amp; download.</div>` : ''}
       <button class="btn block npvb" type="button" id="cprv">${nsvg('eye')} Free Preview · 5 pages each</button>
-      ${q.all && !(+c.days > 0) ? `<button class="btn gh block" type="button" onclick="location.hash='#/notes/my'">📂 Open My Notes</button>` : `<button class="btn dk block" type="button" id="cbuy">Buy ${esc(short(c.n))} Combo · ₹${q.price}</button>`}</div>`;
+      ${q.all ? `<button class="btn dk block" type="button" onclick="location.hash='#/notes/my'">📂 Open My Notes – your notes are here</button>${+c.days > 0 ? `<button class="btn gh block" type="button" id="cbuy" style="margin-top:8px">Only extend Mock Pass · 🎁 ${esc(passTxt(+c.days))} · ₹${q.price}</button>` : ''}` : `<button class="btn dk block" type="button" id="cbuy">Buy ${esc(short(c.n))} Combo · ₹${q.price}</button>`}</div>`;
   }
   $('#nby').innerHTML = `${CB.length ? `<div class="ntabs">${CB.map(x => `<button type="button" data-cb="${esc(x.id)}" class="${x.id === NBTAB ? 'on' : ''}">${esc(short(x.n))}</button>`).join('')}</div>${card}` : ''}
     <div class="sec">Only some subjects?</div>
