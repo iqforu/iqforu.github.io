@@ -1096,7 +1096,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.4.9';
+const APPV = '7.4.10';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -2661,7 +2661,7 @@ const nsvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ownSubs = () => (OWN && OWN.subs) || [];
 const ownsSub = s => ownSubs().includes(s);
 const subNotes = s => (NSTORE || []).filter(n => !n.free && (n.sub || '') === s);
-const subPrev = s => { const L = subNotes(s).filter(n => n.prev > 0); return L.find(n => n.kind !== 'ol') || L[0] || null; };
+const subPrev = s => { const L = subNotes(s).filter(n => n.prev > 0); return L.find(n => n.main) || L.find(n => n.kind !== 'ol') || L[0] || null; };   // v7.4.10: ⭐ chosen by admin first
 const comboList = () => Object.entries(NP().combos || {}).filter(([, c]) => c && c.on !== false).map(([id, c]) => Object.assign({ id }, c));
 // same rule as the server: upgrade = combo price − what was already paid for its subjects (never below the floor)
 function comboQuote(c) {
@@ -2935,7 +2935,7 @@ async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=749');
+    const m = await import('./admin.js?v=7410');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
       rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }
