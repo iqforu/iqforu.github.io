@@ -10,7 +10,7 @@ export const firebaseConfig = {
   projectId: "iqforu-mock",
   storageBucket: "iqforu-mock.firebasestorage.app",
   messagingSenderId: "154989364223",
-  appId: "1:154989364223:web:ca0e5cef7e576314351dca"
+  appId: "1:154989364223:web:ca0e5cef7e576314351dca",measurementId:"G-V2DT5KR8L7"
 };
 
 // Site details shown on the home page
