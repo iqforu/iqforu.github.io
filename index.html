@@ -429,6 +429,9 @@ body.inexam #app,.nocopy{-webkit-user-select:none;user-select:none;-webkit-touch
 @media (min-width:640px){.foot2 .fg{grid-template-columns:repeat(4,1fr)}}
 .sdl{border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:12px;font-weight:800;padding:4px 9px;color:var(--ink);cursor:pointer;margin-left:auto}
 .gd h2{font-size:16px;margin:16px 0 6px}.gd ol{padding-left:20px;margin:0}.gd li{margin:3px 0;line-height:1.45}.gd .tip{background:var(--cy);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.hnb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hnb .mynb{margin-top:0;padding:9px 10px;gap:8px}.hnb .mynb .ni{width:34px;height:34px;border-radius:10px;font-size:17px}.hnb .mynb .ni svg{width:19px;height:19px}.hnb .mynb b{font-size:14px}.hnb .mynb small{font-size:11.5px}.hnb .mynb .go{font-size:18px}
+.mynb.fr{background:#F0FDF4;border-color:#86EFAC}.mynb.fr .ni{background:#16A34A}.mynb.fr .go{color:#15803D}
+@media (max-width:340px){.hnb{grid-template-columns:1fr}}
 .mynb{display:flex;align-items:center;gap:11px;width:100%;margin-top:8px;padding:10px 12px;background:#F0FDFA;border:1px solid #5EEAD4;border-radius:14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .mynb .ni{width:40px;height:40px;border-radius:12px;background:#0D9488;color:#fff;display:grid;place-items:center;flex:none}.mynb .ni svg{width:22px;height:22px}
 .mynb .t{flex:1;min-width:0}.mynb b{display:block;font-size:15px}.mynb small{display:block;font-size:12px;color:var(--mut);font-weight:600}
@@ -1157,7 +1160,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.5.2';
+const APPV = '7.5.3';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -1579,7 +1582,8 @@ function renderHome() {
       <button type="button" data-go="practice"><span class="ib k2">${ic('practice')}</span>Practice</button>
       <button type="button" id="hbn"><span class="ib k5">${ic('notes')}</span>Notes</button>
       <button type="button" id="hpq"><span class="ib k2">${ic('pyq')}</span>PYQs${PUB.notesOn || linkOf('pyq') ? '' : '<br><span class="tiny">soon</span>'}</button></div>
-    ${PUB.notesOn ? `<button type="button" class="mynb" id="hmy"><span class="ni">${nsvg('lib')}</span><span class="t"><b>My Notes</b><small id="hmyc">Notes you bought · read &amp; download</small></span><span class="go">Open ›</span></button>` : ''}
+    ${PUB.notesOn ? `<div class="hnb"><button type="button" class="mynb" id="hmy"><span class="ni">${nsvg('lib')}</span><span class="t"><b>My Notes</b><small id="hmyc">Notes you bought</small></span><span class="go">›</span></button>
+      <button type="button" class="mynb fr" id="hfr"><span class="ni">${ic('free')}</span><span class="t"><b>Free Notes</b><small id="hfrc">Free PDFs &amp; PYQs</small></span><span class="go">›</span></button></div>` : ''}
     ${hero ? `<div class="livec" style="margin-top:12px"><div style="display:flex;gap:5px;flex-wrap:wrap">${live[0] ? '<span class="lvb">LIVE NOW</span>' : `<span class="lvb" style="background:#B91C1C">LIVE IN ${esc(leftTxt(ms(hero.startAt) - now()).toUpperCase())}</span>`} ${catChip(hero)} ${priceChip(hero)}</div>
         <h3>${esc(hero.title)}</h3><div class="m">${(hero.sections || []).map(esc).join(' · ')}</div>
         <div class="m" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">${ic('help')} ${hero.count} Q <span>${ic('clock')} ${hero.duration} min</span><span>${ic('cal')} ${esc(fmtDT(hero.startAt))}</span></div>
@@ -1602,7 +1606,10 @@ function renderHome() {
   $$('#hm [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-soon]').forEach(b => b.onclick = () => toast(b.dataset.soon + ' – coming soon!', 'info'));
   $('#hnt').onclick = () => PUB.notesOn ? go('notes') : openLink('notes', 'Notes'); $('#hpy').onclick = () => openLink('pyq', 'PYQs'); $('#hpq').onclick = () => openLink('pyq', 'PYQs'); $('#hbn').onclick = () => PUB.notesOn ? go('notes') : buyNotes();
-  if ($('#hmy')) { $('#hmy').onclick = () => go('notes/my'); if (USER) loadOwn().then(o => { const k = ((o && o.subs) || []).length, c = $('#hmyc'); if (c && k) c.textContent = k + ' subject' + (k > 1 ? 's' : '') + ' bought · read & download'; }).catch(() => {}); }
+  if ($('#hfr')) { $('#hfr').onclick = () => go('notes/free');   // v7.5.3 · 🆓 Free Notes on Home
+    loadNotesList().then(L => { const f = (L || []).filter(n => n.free && n.kind !== 'pyq').length, p = (L || []).filter(n => n.kind === 'pyq').length, c = $('#hfrc');
+      if (c && (f || p)) c.textContent = [f ? f + ' free PDF' + (f > 1 ? 's' : '') : '', p ? p + ' PYQ' + (p > 1 ? 's' : '') : ''].filter(Boolean).join(' + '); }).catch(() => {}); }
+  if ($('#hmy')) { $('#hmy').onclick = () => go('notes/my'); if (USER) loadOwn().then(o => { const k = ((o && o.subs) || []).length, c = $('#hmyc'); if (c && k) c.textContent = k + ' subject' + (k > 1 ? 's' : '') + ' bought'; }).catch(() => {}); }
   if ($('#hr')) $('#hr').onclick = () => go('register');
   if ($('#hs')) $('#hs').onclick = () => { const s = st(hero); if (s === 'live' || s === 'resume') { if (locked(hero) && s === 'live') return payInfo(hero.id); go('start/' + hero.id); } else go('tests'); };
 }
