@@ -840,7 +840,7 @@ async function resultsPage(id) {
       ${x.calcReq && !x.calcReq.done ? `<div class="tiny" style="color:var(--or);font-weight:700">⏳ ${esc(x.calcReq.by || 'Team')} asked the server to publish – within ~5 minutes.</div>` : ''}
       ${R ? '<button class="btn dk block" id="rsa" type="button" style="margin-top:8px">📄 Response sheets – view · print · download (all students)</button>' : ''}
       <div class="tiny mut" style="margin-top:8px">Fixed an answer key or cancelled a question? Just calculate again – ranks update.</div></div>
-    <div class="card"><label class="sw" style="margin:0"><input type="checkbox" id="lat" ${x.late ? 'checked' : ''}> 📝 <b>Late attempt</b> – students who missed this mock can write it <b>once</b> after the result is out (own score + rank they would have got; not added to the merit list)</label>
+    <div class="card"><label class="sw" style="margin:0"><input type="checkbox" id="lat" ${x.late ? 'checked' : ''}> <span>📝 <b>Late attempt</b> – students who missed this mock can write it <b>once</b> after the result is out (own score + rank they would have got; not added to the merit list)</span></label>
       <button class="btn gh sm" id="lal" type="button" style="margin-top:8px">👀 See late attempts</button><div id="lab"></div></div>
     ${R ? `<p class="small mut">Calculated ${esc(fmtDT(R.calcAt))} · Participants <b>${R.n}</b> · Highest ${R.high} · Average ${R.avg}</p>
       <div class="tbl"><table><tr><th>Rank</th><th>Roll No.</th><th>Name</th>${x.sets > 1 ? '<th>Set</th>' : ''}<th>State</th><th>Mobile</th><th>Gmail</th>${(R.sections || []).map(s => `<th class="n">${esc(s)}</th>`).join('')}<th class="n">Score</th><th class="n">Acc.</th><th class="n">✓</th><th class="n">✗</th><th class="n">Min</th></tr>
@@ -943,7 +943,7 @@ async function calculate(x, publish) {
       msg(m, `Calculating… ${Math.min(i + 400, rows.length)} / ${rows.length} students saved`, 'info');
     }
     await setDoc(doc(db, 'results', x.id), { title: X2.title, total: X2.total, ...nPub, high, avg, secAvg, sections: secs, key, cancelled: can, calcAt: serverTimestamp(),
-      merit, top: rows.slice(0, 101).map(r => [r.score, r.acc]) });   // v7.4: top 101 scores → late-attempt rank
+      merit, top: rows.slice(0, 101).map(r => ({ s: r.score, a: r.acc })) });   // v7.5.4: objects (Firestore does not allow arrays inside arrays)   // v7.4: top 101 scores → late-attempt rank
     await saveAR(x.id, { title: X2.title, total: X2.total, n, high, avg, sections: secs, calcAt: serverTimestamp(),
       qstats: qs.map(q => Object.assign({ id: q.id }, QS[q.id])),
       all: rows.map(r => ({ uid: r.uid, roll: r.roll, set: (X2.sets || 1) > 1 ? 'ABCD'[C.examSet({ id: x.id, sets: X2.sets }, r.uid)] : '', rank: r.rank, name: r.name, state: r.state, email: r.email, mobile: r.mobile, score: r.score, acc: r.acc, cor: r.cor, wrong: r.wrong, skip: r.skip, mins: r.mins, submitted: r.submitted,

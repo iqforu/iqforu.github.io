@@ -1160,7 +1160,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.5.3';
+const APPV = '7.5.4';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -2108,7 +2108,7 @@ function lateScore(x, R, a, qs) {
   const att = cor + wrong, score = rr(cor * mark - wrong * neg + bonus), acc = att ? Math.round(cor / att * 1000) / 10 : 0;
   const end = a.submittedAt ? ms(a.submittedAt) : Math.min(ms(a.savedAt), ms(a.startedAt) + x.duration * 60000);
   // rank I would have got: compare with the live scores (R.top = top 101 [score, accuracy]; old results: Top 50 merit list)
-  const T = R.top ? R.top.map(t => ({ s: t[0], a: t[1] })) : (R.merit || []).map(m => ({ s: m.s, a: Number(m.a) || 0 }));
+  const T = R.top ? R.top.map(t => Array.isArray(t) ? { s: t[0], a: t[1] } : { s: t.s, a: Number(t.a) || 0 }) : (R.merit || []).map(m => ({ s: m.s, a: Number(m.a) || 0 }));
   const above = T.filter(t => t.s > score || (t.s === score && t.a > acc)).length;
   const full = R.top ? R.top.length < 101 : (R.merit || []).length < 50;   // the list holds every live student
   let rank = above + 1, rankLbl = null;
@@ -3077,7 +3077,7 @@ async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=750');
+    const m = await import('./admin.js?v=754');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
       rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }
