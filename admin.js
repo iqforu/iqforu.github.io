@@ -1370,13 +1370,14 @@ const isFreeP = (x, P) => x.access === 'free' || x.no <= pFreeN(P);
 const pEntry = (id, d) => Object.assign({ id, g: d.g, s: d.s, no: d.no, ch: d.ch || '', c: d.count, d: d.duration, m: d.mark, n: d.neg, a: d.access, t: d.title }, d.arch ? { x: 1 } : {});   // x = old set (after ✂️ Re-split)
 async function pIndexPatch(changes) {   // changes: { id: data | null }
   const s = await getDoc(doc(db, 'settings', 'pindex')); let L = s.exists() ? (s.data().list || []) : [];
-  Object.entries(changes).forEach(([id, d]) => { L = L.filter(e => e.id !== id); if (d && d.published) L.push(pEntry(id, d)); });
+  Object.entries(changes).forEach(([id, d]) => { const old = L.find(e => e.id === id); L = L.filter(e => e.id !== id); if (d && d.published) L.push(Object.assign(pEntry(id, d), { at: (old && old.at) || Date.now() })); });   // v7.5.4: at = first published (🆕 on Home)
   L.sort((a, b) => (a.g + a.s).localeCompare(b.g + b.s) || a.no - b.no);
   await setDoc(doc(db, 'settings', 'pindex'), { list: L, updatedAt: serverTimestamp() });
 }
 async function pIndexRebuild() {
-  const s = await getDocs(query(collection(db, 'pexams'), where('published', '==', true)));
-  const L = s.docs.map(d => pEntry(d.id, d.data())).sort((a, b) => (a.g + a.s).localeCompare(b.g + b.s) || a.no - b.no);
+  const [s, o] = await Promise.all([getDocs(query(collection(db, 'pexams'), where('published', '==', true))), getDoc(doc(db, 'settings', 'pindex'))]);
+  const AT = Object.fromEntries(((o.exists() && o.data().list) || []).map(e => [e.id, e.at]));
+  const L = s.docs.map(d => Object.assign(pEntry(d.id, d.data()), AT[d.id] ? { at: AT[d.id] } : {})).sort((a, b) => (a.g + a.s).localeCompare(b.g + b.s) || a.no - b.no);
   await setDoc(doc(db, 'settings', 'pindex'), { list: L, updatedAt: serverTimestamp() });
   return L.length;
 }
@@ -1411,7 +1412,7 @@ async function practiceSubject(g, s) {
     ${L.map(x => `<div class="xc"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>Mock ${x.no}</b>${x.ch ? `<span class="tiny mut">${esc(x.ch)}</span>` : ''}
         ${isFreeP(x, P) ? '<span class="chip c-free">FREE</span>' : '<span class="chip c-pass">🎟 PASS</span>'}${x.published ? '<span class="chip c-free">Published</span>' : '<span class="chip c-paid">Draft</span>'}</div>
       <div class="meta"><span>${x.count} Q · ${x.duration} min · +${x.mark} / −${x.neg}</span>${x.createdBy ? `<span>✏️ ${esc(x.createdBy)}</span>` : ''}</div>
-      <div class="acts"><button class="btn gh sm" type="button" data-pe="${esc(x.id)}">✏️ Edit</button><button class="btn gh sm" type="button" data-pv="${esc(x.id)}">👁 Preview</button>
+      <div class="acts"><button class="btn gh sm" type="button" data-pe="${esc(x.id)}">✏️ Edit</button><button class="btn gh sm" type="button" data-pv="${esc(x.id)}">👁 Preview</button>${owner() && x.published ? `<button class="btn gh sm" type="button" data-pa="${esc(x.id)}">👥 <span data-pac="${esc(x.id)}">…</span></button>` : ''}
         ${pubOK() ? `<button class="btn ${x.published ? 'gh' : ''} sm" type="button" data-pp="${esc(x.id)}">${x.published ? 'Hide' : '✅ Publish'}</button>` : ''}${owner() ? `<button class="btn red sm" type="button" data-pd="${esc(x.id)}">🗑</button>` : ''}</div></div>`).join('') || '<div class="card mut">No mocks yet. Tap <b>＋ New mock</b>, <b>📊 Bulk Excel</b> or <b>🗂 Question Bank</b>.</div>'}
     ${pubOK() && L.some(x => !x.published) ? '<button class="btn block" id="pall" type="button" style="margin-top:8px">✅ Publish all drafts</button>' : ''}`);
   if ($('#prs')) $('#prs').onclick = () => reSplit(g, s, L);
@@ -1421,6 +1422,9 @@ async function practiceSubject(g, s) {
   $('#pqb').onclick = () => pBank(g, s, L);
   $$('[data-pe]').forEach(b => b.onclick = () => { const x = L.find(z => z.id === b.dataset.pe); if (!pubOK() && x.published) return toast('Only the owner (or a team member with 🚀 Publish rights) can edit a published mock.', 'info'); pEdit(x.id, x); });
   $$('[data-pv]').forEach(b => b.onclick = () => pPreview(b.dataset.pv, L.find(z => z.id === b.dataset.pv)));
+  // v7.5.4 · 👥 how many students wrote each practice mock (1 count read per mock) → tap for the list
+  $$('[data-pa]').forEach(b => b.onclick = () => pAttempts(L.find(z => z.id === b.dataset.pa)));
+  $$('[data-pac]').forEach(el => getCountFromServer(collection(db, 'pattempts', el.dataset.pac, 'u')).then(c => { el.textContent = c.data().count + ' wrote'; }).catch(() => { el.textContent = 'Attempts'; }));
   $$('[data-pp]').forEach(b => b.onclick = async () => { const x = L.find(z => z.id === b.dataset.pp);
     try { await updateDoc(doc(db, 'pexams', x.id), { published: !x.published, updatedAt: serverTimestamp() }); x.published = !x.published; await pIndexPatch({ [x.id]: x }); toast(x.published ? 'Published ✓ Students can see it' : 'Hidden ✓', 'ok'); replace(() => practiceSubject(g, s)); }
     catch (e) { toast(errText(e), 'err'); } });
@@ -1433,6 +1437,25 @@ async function practiceSubject(g, s) {
     try { const bt = writeBatch(db); D.forEach(x => { bt.update(doc(db, 'pexams', x.id), { published: true, updatedAt: serverTimestamp(), pubBy: auth.currentUser.email }); x.published = true; }); await bt.commit();
       await pIndexPatch(Object.fromEntries(D.map(x => [x.id, x]))); toast(`✓ ${D.length} mocks published`, 'ok'); replace(() => practiceSubject(g, s)); } catch (e) { toast(errText(e), 'err'); }
   };
+}
+// v7.5.4 · 👥 practice mock → who wrote it (first attempts) + score, Excel
+async function pAttempts(x) {
+  const o = C.sheet('<div class="center mut">Loading…</div>');
+  try {
+    const [as, ks] = await Promise.all([getDocs(collection(db, 'pattempts', x.id, 'u')), getDoc(doc(db, 'pexams', x.id, 'akey', 'main'))]);
+    const key = ks.exists() ? ks.data().ans || {} : {}, m = Number(x.mark) || 1, n = Number(x.neg) || 0;
+    const R = as.docs.map(d => { const a = d.data(), an = a.answers || {}; let c = 0, w = 0; Object.entries(an).forEach(([q, v]) => { if (!v) return; if (v === key[q]) c++; else w++; });
+      return { name: a.name || '', state: a.state || '', at: a.startedAt, sub: !!a.submitted, c, w, sc: r2(c * m - w * n) }; })
+      .sort((a, b) => (b.sub - a.sub) || b.sc - a.sc);
+    const done = R.filter(r => r.sub).length, avg = done ? r2(R.filter(r => r.sub).reduce((t, r) => t + r.sc, 0) / done) : 0;
+    o.querySelector('.sheet').innerHTML = `<h3 style="margin:0 0 4px">👥 ${esc(x.title || ('Mock ' + x.no))}</h3>
+      <div class="ast"><div><b>${R.length}</b><small>Wrote</small></div><div><b>${done}</b><small>Submitted</small></div><div><b>${avg}</b><small>Avg / ${r2(x.count * m)}</small></div></div>
+      <div class="tiny mut" style="margin:6px 0">First attempts only (re-attempts not counted) · highest score first</div>
+      <button class="btn gh sm" id="pax" type="button" style="margin-bottom:8px">⬇ Excel (CSV)</button>
+      <div style="max-height:55vh;overflow:auto"><div class="tbl"><table><tr><th>#</th><th>Name</th><th>State</th><th>Date</th><th class="n">Score</th><th class="n">✓ / ✗</th></tr>
+      ${R.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.state)}</td><td class="tiny">${r.at ? esc(fmtDT(r.at)) : '–'}</td><td class="n">${r.sub ? '<b>' + r.sc + '</b>' : '<span class="chip c-paid">not submitted</span>'}</td><td class="n tiny">${r.c} / ${r.w}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Nobody wrote this mock yet.</td></tr>'}</table></div></div>`;
+    o.querySelector('#pax').onclick = () => csv(String(x.title || 'practice').replace(/[^\w]+/g, '_') + '_attempts.csv', [['#', 'Name', 'State', 'Date', 'Submitted', 'Score', 'Correct', 'Wrong']].concat(R.map((r, i) => [i + 1, r.name, r.state, r.at ? fmtDT(r.at) : '', r.sub ? 'Yes' : 'No', r.sc, r.c, r.w])));
+  } catch (e) { o.remove(); toast(errText(e), 'err'); }
 }
 const pid = (g, s, no) => ('p-' + g + '-' + s.toLowerCase().replace(/[^a-z0-9]+/g, '') + '-' + no + '-' + Math.random().toString(36).slice(2, 5));
 // write one practice mock (doc + paper + answer key) in a batch

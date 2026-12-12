@@ -430,6 +430,8 @@ body.inexam #app,.nocopy{-webkit-user-select:none;user-select:none;-webkit-touch
 .sdl{border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:12px;font-weight:800;padding:4px 9px;color:var(--ink);cursor:pointer;margin-left:auto}
 .gd h2{font-size:16px;margin:16px 0 6px}.gd ol{padding-left:20px;margin:0}.gd li{margin:3px 0;line-height:1.45}.gd .tip{background:var(--cy);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
 .hnb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hnb .mynb{margin-top:0;padding:9px 10px;gap:8px}.hnb .mynb .ni{width:34px;height:34px;border-radius:10px;font-size:17px}.hnb .mynb .ni svg{width:19px;height:19px}.hnb .mynb b{font-size:14px}.hnb .mynb small{font-size:11.5px}.hnb .mynb .go{font-size:18px}
+.mynb.ca{background:#FFF1F2;border-color:#FDA4AF}.mynb.ca .ni{background:#DC2626;font-size:20px}.mynb.ca .go{color:#B91C1C;font-size:18px}
+.mynb .nw,.subj .nw{background:#DC2626;color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:9px;letter-spacing:.4px;flex:none}
 .mynb.fr{background:#F0FDF4;border-color:#86EFAC}.mynb.fr .ni{background:#16A34A}.mynb.fr .go{color:#15803D}
 @media (max-width:340px){.hnb{grid-template-columns:1fr}}
 .mynb{display:flex;align-items:center;gap:11px;width:100%;margin-top:8px;padding:10px 12px;background:#F0FDFA;border:1px solid #5EEAD4;border-radius:14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
@@ -591,6 +593,12 @@ body.snap::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;ba
 .gc .gt{flex:1;min-width:0}.gc b{font-size:15px}.gc small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc i{position:static!important;flex:none;background:#F1F5F9;border-radius:20px;padding:3px 9px;font-size:11.5px;color:var(--ink2)}
 .gc .gch{flex:none;color:var(--mut)}.gc .gch .ic{width:16px;height:16px}
+/* v7.5.4 · Practice group cards: keep icon · name · count · › in ONE row (some phones wrapped them until refresh) */
+.grp{grid-template-columns:minmax(0,1fr)!important}
+.gc{display:flex!important;flex-wrap:nowrap!important;width:100%;min-width:0;box-sizing:border-box}
+.gc .gt{flex:1 1 0%!important;min-width:0!important;width:auto!important;overflow:hidden}
+.gc .gt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc>i,.gc>.gch,.gc>.gi{flex:0 0 auto!important;white-space:nowrap}
 @media (min-width:820px){.grp{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .ntb{margin:4px 0 12px}
 .nsi{width:38px!important;height:38px!important;border-radius:11px;font-size:18px;flex:none;display:grid;place-items:center}
@@ -1160,7 +1168,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.5.4';
+const APPV = '7.5.5';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -1305,12 +1313,13 @@ async function practiceGroup(g) {
   pShell(PG[g].n, 'practice', '<div class="card center mut">Loading…</div>');
   await Promise.all([loadPIdx(), loadPStats(), pubReady]);
   if (!$('#pp')) return;
-  const row = s => { const L = PIDX.filter(e => e.g === g && e.s === s), d = L.filter(e => PSTATS[e.id]).length, p = L.length ? Math.round(d / L.length * 100) : 0;
-    return `<button type="button" class="subj" data-s="${esc(s)}" style="${subjSty(s)}"><div class="ic">${subjIc(g, s)}</div><div style="flex:1;text-align:left"><b>${esc(subjName(g, s))}</b><div class="prog2"><i style="width:${p}%"></i></div></div><div class="rt">${L.length ? d + ' / ' + L.length : '<span class="tiny">soon</span>'}</div></button>`; };
+  const row = (s, nw) => { const L = PIDX.filter(e => e.g === g && e.s === s), d = L.filter(e => PSTATS[e.id]).length, p = L.length ? Math.round(d / L.length * 100) : 0;
+    return `<button type="button" class="subj" data-s="${esc(s)}" style="${subjSty(s)}"><div class="ic">${subjIc(g, s)}</div><div style="flex:1;text-align:left"><b>${esc(subjName(g, s))}</b>${nw ? ' <span class="nw">NEW</span>' : ''}<div class="prog2"><i style="width:${p}%"></i></div></div><div class="rt">${L.length ? d + ' / ' + L.length : '<span class="tiny">soon</span>'}</div></button>`; };
   let body;
   if (g === 'ca') {
     if (!PCHIP || !caYears().includes(PCHIP)) PCHIP = caYears()[0];
-    body = `<div class="chips">${caYears().map(y => `<button type="button" data-y="${y}" class="${y === PCHIP ? 'on' : ''}">${y}</button>`).join('')}</div><div style="height:8px"></div>` + MONTHS.map((m, i) => row(PCHIP + '-' + String(i + 1).padStart(2, '0'))).join('');
+    const NEW3 = [...new Set(PIDX.filter(e => e.g === 'ca').map(e => e.s))].sort().reverse().slice(0, 3);   // v7.5.4: latest 3 months → NEW
+    body = `<div class="chips">${caYears().map(y => `<button type="button" data-y="${y}" class="${y === PCHIP ? 'on' : ''}">${y}</button>`).join('')}</div><div style="height:8px"></div>` + MONTHS.map((m, i) => PCHIP + '-' + String(i + 1).padStart(2, '0')).reverse().map(s => row(s, NEW3.includes(s))).join('');
   } else body = subjList(g).map(row).join('') || '<div class="empty">No subjects yet.</div>';
   $('#pp').innerHTML = body + footHtml();
   $$('[data-y]').forEach(b => b.onclick = () => { PCHIP = +b.dataset.y; practiceGroup(g); });
@@ -1584,6 +1593,7 @@ function renderHome() {
       <button type="button" id="hpq"><span class="ib k2">${ic('pyq')}</span>PYQs${PUB.notesOn || linkOf('pyq') ? '' : '<br><span class="tiny">soon</span>'}</button></div>
     ${PUB.notesOn ? `<div class="hnb"><button type="button" class="mynb" id="hmy"><span class="ni">${nsvg('lib')}</span><span class="t"><b>My Notes</b><small id="hmyc">Notes you bought</small></span><span class="go">›</span></button>
       <button type="button" class="mynb fr" id="hfr"><span class="ni">${ic('free')}</span><span class="t"><b>Free Notes</b><small id="hfrc">Free PDFs &amp; PYQs</small></span><span class="go">›</span></button></div>` : ''}
+    <div id="hca"></div>
     ${hero ? `<div class="livec" style="margin-top:12px"><div style="display:flex;gap:5px;flex-wrap:wrap">${live[0] ? '<span class="lvb">LIVE NOW</span>' : `<span class="lvb" style="background:#B91C1C">LIVE IN ${esc(leftTxt(ms(hero.startAt) - now()).toUpperCase())}</span>`} ${catChip(hero)} ${priceChip(hero)}</div>
         <h3>${esc(hero.title)}</h3><div class="m">${(hero.sections || []).map(esc).join(' · ')}</div>
         <div class="m" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">${ic('help')} ${hero.count} Q <span>${ic('clock')} ${hero.duration} min</span><span>${ic('cal')} ${esc(fmtDT(hero.startAt))}</span></div>
@@ -1610,8 +1620,18 @@ function renderHome() {
     loadNotesList().then(L => { const f = (L || []).filter(n => n.free && n.kind !== 'pyq').length, p = (L || []).filter(n => n.kind === 'pyq').length, c = $('#hfrc');
       if (c && (f || p)) c.textContent = [f ? f + ' free PDF' + (f > 1 ? 's' : '') : '', p ? p + ' PYQ' + (p > 1 ? 's' : '') : ''].filter(Boolean).join(' + '); }).catch(() => {}); }
   if ($('#hmy')) { $('#hmy').onclick = () => go('notes/my'); if (USER) loadOwn().then(o => { const k = ((o && o.subs) || []).length, c = $('#hmyc'); if (c && k) c.textContent = k + ' subject' + (k > 1 ? 's' : '') + ' bought'; }).catch(() => {}); }
+  homeCA();
   if ($('#hr')) $('#hr').onclick = () => go('register');
   if ($('#hs')) $('#hs').onclick = () => { const s = st(hero); if (s === 'live' || s === 'resume') { if (locked(hero) && s === 'live') return payInfo(hero.id); go('start/' + hero.id); } else go('tests'); };
+}
+// v7.5.4 · 📰 Current Affairs on Home – latest 3 months that have mocks (hidden until the first CA mock is published)
+async function homeCA() {
+  try { await Promise.all([loadPIdx(), pubReady]); } catch (e) {}
+  const box = $('#hca'); if (!box) return;
+  const L = (PIDX || []).filter(e => e.g === 'ca'); if (!L.length) return (box.innerHTML = '');
+  const last = L.map(e => e.s).sort().pop(), [y, m] = last.split('-'), n = L.filter(e => e.s === last).length;
+  box.innerHTML = `<button type="button" class="mynb ca"><span class="ni">${ic('news')}</span><span class="t"><b>Current Affairs Mocks</b><small>${esc((MONTHS[+m - 1] || '') + ' ' + y)} · ${n} mock${n > 1 ? 's' : ''}</small></span><span class="nw">NEW</span><span class="go">›</span></button>`;
+  box.querySelector('button').onclick = () => go('practice/ca');
 }
 // links from Admin → Settings → Home links (combo falls back to the WhatsApp link, Telegram channel to Free notes)
 const lnk = k => k === 'combo' ? (linkOf('combo') || linkOf('wa')) : k === 'tgc' ? (linkOf('tgc') || linkOf('tg')) : linkOf(k);
