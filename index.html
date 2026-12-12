@@ -758,8 +758,20 @@ function sheet(html, center) {
   const o = document.createElement('div'); o.className = 'ov' + (center ? ' c' : '');
   o.innerHTML = `<div class="sheet">${center ? '' : '<div class="grab"></div>'}${html}</div>`;
   o.addEventListener('click', e => { if (e.target === o) o.remove(); });
-  document.body.appendChild(o); return o;
+  document.body.appendChild(o);
+  // v7.5.5 · phone Back closes the open sheet (e.g. Free Preview) instead of leaving it on top of the previous page
+  if (!document.body.classList.contains('adm')) { const id = ++SHN; o.dataset.sh = id; try { history.pushState({ sh: id }, '', location.hash); } catch (e) {}
+    const rm = o.remove.bind(o);   // closed by ✕ / tap outside → also drop its Back step (so the next Back really goes back)
+    o.remove = () => { if (!o.isConnected) return; rm(); const h = location.hash; setTimeout(() => { if (history.state && history.state.sh === id && location.hash === h) { try { history.back(); } catch (e) {} } }, 0); }; }
+  return o;
 }
+let SHN = 0;
+window.addEventListener('popstate', () => {
+  if (document.body.classList.contains('adm')) return;
+  const cur = (history.state && history.state.sh) || 0;
+  $$('.ov[data-sh]').forEach(o => { if (+o.dataset.sh > cur) Element.prototype.remove.call(o); });   // Back → close sheets opened after this step
+  if (cur && !document.querySelector(`.ov[data-sh="${cur}"]`) && !document.body.classList.contains('inexam')) { try { history.back(); } catch (e) {} }   // that sheet was already closed by a tap → skip its empty step
+});
 function confirmBox(html, yes, no) {
   return new Promise(res => {
     const o = sheet(`${html}<div style="display:flex;gap:8px;margin-top:14px"><button class="btn gh" style="flex:1" data-v="0" type="button">${esc(no || 'Cancel')}</button><button class="btn dk" style="flex:1" data-v="1" type="button">${esc(yes)}</button></div>`, true);
@@ -842,6 +854,7 @@ function shell(html, nav) {
 
 async function route() {
   if (!AUTH_READY) return;
+  $$('.ov[data-sh]').forEach(o => Element.prototype.remove.call(o));
   if (X && X.preview) stopExam();
   const h = (location.hash || '#/home').replace(/^#\/?/, ''), [v, a, b] = h.split('/');
   if (v !== 'admin' && v !== 'exam') gaEv('page_view', { page_title: [v, v === 'page' || v === 'notes' ? a : ''].filter(Boolean).join(' ') || 'home', page_location: location.origin + '/' + [v, v === 'page' || v === 'notes' ? a : ''].filter(Boolean).join('/') });
@@ -1168,7 +1181,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.5.5';
+const APPV = '7.5.6';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
