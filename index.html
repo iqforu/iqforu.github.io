@@ -1181,7 +1181,7 @@ function upSheet() {   // v7: app opened from the phone cache → a new version 
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'iq-updated') upSheet(); });
 // v7.3 · version check that works even when the phone cache is stuck: compare with the live site,
 // put the new page into the app cache, then ask to update (never during an exam)
-const APPV = '7.5.6';
+const APPV = '7.5.7';
 let VCAT = 0;
 async function verCheck() {
   if (location.protocol !== 'https:' || Date.now() - VCAT < 10 * 60000) return; VCAT = Date.now();
@@ -1371,7 +1371,7 @@ async function pInstr(id) {
     <div class="card"><ul style="padding-left:18px;margin:0;font-size:14.5px;line-height:1.7">
       <li>Practice anytime – no fixed time. The timer starts when you press Start.</li>
       <li>Score, correct answers ${'&amp;'} explanations come <b>immediately</b> after you submit.</li>
-      <li>Your <b>first attempt</b> counts for the <b>🏆 Top 10</b>. You can re-attempt any time to improve.</li></ul>
+      ${PUB.ptopOn ? '<li>Your <b>first attempt</b> counts for the <b>🏆 Top 10</b>. You can re-attempt any time to improve.</li>' : '<li>You can <b>re-attempt</b> any time to improve.</li>'}</ul>
       <button class="btn block" id="is" type="button" style="margin-top:14px">${first && first.submitted ? '🔁 Re-attempt ▶' : 'Start Practice ▶'}</button>
       ${first && first.submitted ? '<button class="btn gh block" id="ir2" type="button" style="margin-top:8px">📄 See my result</button>' : ''}</div></div>`, null);
   $('#is').onclick = () => { $('#is').disabled = true; pStart(id, !!(first && first.submitted)); };
@@ -1464,13 +1464,13 @@ async function pResult(id, which) {
   };
   $('#pr').innerHTML = `<div class="pres"><div class="tiny" style="font-weight:800">${esc(subjName(e.g, e.s))} · Mock ${e.no}${which === 'r' ? ' · Re-attempt' : ''}</div><div class="big">${r.s}<small>/${r.t}</small></div>
       <div class="small">${pct}% · ${secs != null ? Math.floor(secs / 60) + ' min · ' : ''}✅ ${r.cor} ❌ ${r.wrong} ⏭ ${r.skip} · Accuracy ${r.acc}%</div></div>
-    <div class="pbtn"><button class="btn gh" type="button" id="pra">🔁 Re-attempt</button><button class="btn gh" type="button" id="prt">🏆 Top 10</button>${r.wrong ? `<button class="btn gh" type="button" onclick="location.hash='#/revise/p/${esc(id)}'">🔁 Revise ${r.wrong}</button>` : ''}${next ? `<button class="btn" type="button" id="prn">Next: Mock ${next.no} →</button>` : `<button class="btn" type="button" id="prb">More mocks →</button>`}</div>
+    <div class="pbtn"><button class="btn gh" type="button" id="pra">🔁 Re-attempt</button>${PUB.ptopOn ? '<button class="btn gh" type="button" id="prt">🏆 Top 10</button>' : ''}${r.wrong ? `<button class="btn gh" type="button" onclick="location.hash='#/revise/p/${esc(id)}'">🔁 Revise ${r.wrong}</button>` : ''}${next ? `<button class="btn" type="button" id="prn">Next: Mock ${next.no} →</button>` : `<button class="btn" type="button" id="prb">More mocks →</button>`}</div>
     <div class="tabs" style="margin-top:12px">${[['all', 'All ' + paper.length], ['wrong', '❌ Wrong ' + r.wrong], ['skip', '⏭ Skipped ' + r.skip], ['right', '✅ Correct ' + r.cor]].map(([k, l]) => `<button type="button" data-f="${k}" class="${k === filt ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div id="rv" class="nocopy"></div>${wmHtml()}${footHtml()}`;
   draw();
   $$('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; $$('[data-f]').forEach(z => z.classList.toggle('on', z === b)); draw(); });
   $('#pra').onclick = () => pStart(id, true);
-  $('#prt').onclick = () => go('ptop/' + id);
+  if ($('#prt')) $('#prt').onclick = () => go('ptop/' + id);
   if ($('#prn')) $('#prn').onclick = () => { if (!pOpen(next)) return pLocked(next); go('pstart/' + next.id); };
   if ($('#prb')) $('#prb').onclick = () => go('practice/' + e.g + '/' + encodeURIComponent(e.s));
 }
@@ -3110,7 +3110,7 @@ async function openAdmin() {
   shell('<div class="wrapw"><div class="card center mut">Opening admin…</div></div>', null);
   topBack('Admin', 'home');
   try {
-    const m = await import('./admin.js?v=754');
+    const m = await import('./admin.js?v=757');
     m.openAdmin({ app, auth, db, $, $$, esc, ms, fmtDT, fmtD, r2, toast, sheet, confirmBox, errText, runExam, stopExam, go, CATS, NAME, IG_HANDLE, setPaper, examSet,
       rsHtml, printSheets, openNote, getUser: () => USER, setPub: p => { PUB = p; }, getPub: () => PUB });
   } catch (e) { $('#app').innerHTML = `<div class="wrapw"><div class="msg err">Could not open admin: ${esc(e.message || e)}<br>Is <b>admin.js</b> uploaded to GitHub?</div></div>`; }

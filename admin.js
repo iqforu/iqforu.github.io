@@ -1774,6 +1774,7 @@ async function settings() {
     <div class="card"><div style="font-weight:800">📚 Practice subjects</div><div class="tiny mut">＋ Add a subject, then add mocks to it. A subject can be removed (✕) only while it has no mocks.</div>
       <div id="psx"></div>
       <label class="l" for="pfn">🆓 Free mocks per subject</label><input class="inp" id="pfn" type="number" min="0" max="50" value="${pFreeN(p)}" style="max-width:120px">
+      <label class="sw" style="margin-top:10px"><input type="checkbox" id="pton" ${p.ptopOn ? 'checked' : ''}> 🏆 Show <b>Top 10</b> in practice mocks (turn ON when more students are writing)</label>
       <div class="tiny mut">Mock 1 … this number are FREE in every subject; the rest need the Monthly Pass. Applies to old mocks too.</div>
       <label class="l" for="ps_ca">Current Affairs years</label><input class="inp" id="ps_ca" value="${esc(pYears(p).join(', '))}" placeholder="2026, 2027">
       <button class="btn dk block" id="pss" type="button" style="margin-top:10px">💾 Save subjects</button><div id="psm"></div></div>
@@ -1835,7 +1836,7 @@ async function settings() {
   if (!p.rzpKey && p.rzpKeySaved) $('#rk').value = p.rzpKeySaved;
   $('#pss').onclick = async () => { const sp = v => [...new Set(v.split(',').map(z => z.trim()).filter(Boolean))].slice(0, 20);
     const yrs = sp($('#ps_ca').value).map(Number).filter(y => y >= 2020 && y <= 2100), fn = Math.max(0, Math.min(50, parseInt($('#pfn').value, 10) || 0));
-    try { await savePub({ psubj: SUB, cayears: yrs.length ? yrs : [2026], pfree: fn }); msg($('#psm'), 'Saved ✓', 'ok'); } catch (e) { msg($('#psm'), esc(errText(e))); } };
+    try { await savePub({ psubj: SUB, cayears: yrs.length ? yrs : [2026], pfree: fn, ptopOn: $('#pton').checked }); msg($('#psm'), 'Saved ✓', 'ok'); } catch (e) { msg($('#psm'), esc(errText(e))); } };
   $('#vks').onclick = async () => { const v = $('#vk').value.trim(); if (v && !/^[A-Za-z0-9_-]{60,120}$/.test(v)) return msg($('#vkm'), 'This does not look like a Web Push key (long text starting with B…).');
     try { await savePub({ vapidKey: v }); msg($('#vkm'), 'Saved ✓', 'ok'); } catch (e) { msg($('#vkm'), esc(errText(e))); } };
   getCountFromServer(collection(db, 'tokens')).then(c => { if ($('#vkn')) $('#vkn').innerHTML += ` <b>${c.data().count}</b> students have turned on phone alerts.`; }).catch(() => {});
