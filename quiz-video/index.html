@@ -106,10 +106,18 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <div class="row"><button id="make" class="go" type="button" style="width:100%;min-height:56px;font-size:19px">Create video</button></div>
 <div id="busy" hidden><div class="bar"><i id="fill"></i></div><div class="row" style="justify-content:space-between"><span id="pct" role="status"></span><button id="stop" type="button">Cancel</button></div><p style="margin-top:10px">Screen on lo unchandi, vere app ki vellakandi.</p></div>
 <div id="outs"></div>
+<style>.sq{align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.sq span{overflow-wrap:anywhere;min-width:0}.sq small{color:var(--ok);font-weight:700}#slist{max-height:340px;overflow:auto}</style>
+<h2 style="margin-top:34px">Shorts / Reels</h2><p>Enni questions kavalo nokkandi. Unna voice, photos tho 9:16 video vastundi, kotha AI characters avvavu.</p>
+<div class="pick" id="p-sn"></div><p id="ssum" role="status" style="color:var(--ink);margin-top:12px"></p>
+<details><summary style="cursor:pointer;min-height:44px;padding:10px 0">Questions meere select cheyandi</summary><div id="slist"></div></details>
+<label for="sthink">Short timer: <b id="o-sthink"></b></label><input type="range" id="sthink" min="3" max="10">
+<p id="swarn" style="color:var(--bad)"></p>
+<div class="row"><button id="smake" class="go" type="button">Create Short</button><button id="snext" type="button">Next questions</button></div>
+<div id="souts" style="margin-top:14px"></div>
 <style>.cp{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}.cp button{min-height:44px;padding:6px 16px}#t-v h3{margin:22px 0 0;font-size:18px}</style>
 <h2>YouTube title, description, tags</h2><p>Copy chesi YouTube lo paste cheyandi. Times ee video ki correct ga lekkapettindi.</p><div id="yt"></div>
 </section>
 </main></div></div>
-<script src="scene.js?v=7"></script><script src="sound.js?v=7"></script><script src="parse.js?v=7"></script><script src="mediabunny.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="scene.js?v=8"></script><script src="sound.js?v=8"></script><script src="parse.js?v=8"></script><script src="mediabunny.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body></html>

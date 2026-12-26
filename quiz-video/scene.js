@@ -40,6 +40,13 @@ function draw(c,W,H,t,o){
     else if(q.pb){L.ph=[190,660,700,430];L.opt=[90,1180,122,W-330];L.ans=1180;L.ex=[1262,190,36,W-180];L.tips=[1466,1606,130,W-180];L.tm=[W-130,1660,72];L.z=Math.min(L.z,.9)}
     else{L.ph=[190,L.ans+72,700,370];L.ex=[L.ans+494,210,38,W-180];L.tips=[1454,1604,136,W-180]}
   }
+  // Shorts and Reels cover the bottom fifth and the lower right side with their own buttons: keep everything clear of them
+  if(P&&o.safe){
+    Object.assign(L,{title:[144,88,54,500],dots:[70,176,846],logo:[W-122,122,70],meta:254,q:[90,326,W-180,200,46],tm:[820,1432,72],z:.82,tz:.88});
+    const after=q.img&&!q.pb;
+    if(q.img&&!after){L.ph=[190,546,700,320];L.opt=[90,970,104,W-330];L.ans=970;L.ex=[1036,176,34,780];L.tips=[1232,1384,136,780]}
+    else{L.opt=[90,700,136,W-330];L.ans=640;if(after)L.ph=[190,712,700,270];L.ex=after?[1036,176,34,780]:[720,240,40,780];L.tips=after?[1232,1384,136,780]:[1000,1170,140,780];if(!after)L.tm=[820,1360,72]}
+  }
   c.textBaseline='middle';c.globalAlpha=1;c.fillStyle='#fff';c.fillRect(0,0,W,H);
   // floating shapes + watermark
   c.save();c.textAlign='center';c.fillStyle=C.wm;
