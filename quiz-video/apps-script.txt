@@ -9,6 +9,7 @@
 
 const LANG = { en: 'en-IN', hi: 'hi-IN', hin: 'hi-IN', te: 'te-IN' };
 const VOICE = { male: 'Charon', female: 'Aoede' };
+const NAMES = ['Charon', 'Sadaltager', 'Puck', 'Orus', 'Aoede', 'Kore', 'Leda', 'Sulafat'];
 
 function doGet() { return out({ ok: true, message: 'IQ FOR U voice helper is running' }); }
 
@@ -24,9 +25,9 @@ function doPost(e) {
     const odia = b.lang === 'or', month = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM');
     const key = (odia ? 'odia_' : 'used_') + month;
     const limit = Number(P.getProperty(odia ? 'ODIA_LIMIT' : 'LIMIT') || (odia ? 100000 : 900000));
-    if (b.action === 'check') return out({ ok: true, used: Number(P.getProperty('used_' + month) || 0), limit: Number(P.getProperty('LIMIT') || 900000), odia: !!P.getProperty('GEMINI_KEY') });
+    if (b.action === 'check') return out({ ok: true, used: Number(P.getProperty('used_' + month) || 0), limit: Number(P.getProperty('LIMIT') || 900000), odia: !!P.getProperty('GEMINI_KEY'), voices: NAMES });
 
-    const text = String(b.text || '').trim(), voice = VOICE[b.voice] || VOICE.male;
+    const text = String(b.text || '').trim(), voice = VOICE[b.voice] || (NAMES.indexOf(b.voice) >= 0 ? b.voice : VOICE.male);
     if (!text) return out({ error: 'empty' });
     if (Utilities.newBlob(text).getBytes().length > 4800) return out({ error: 'long' });
     if (!odia && !LANG[b.lang]) return out({ error: 'lang' });
