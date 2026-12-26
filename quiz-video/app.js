@@ -16,8 +16,9 @@ const pics = new Map(), found = new Map(); // question id -> picture, and the ot
 const DB = new Promise(r => { try { const o = indexedDB.open('iqforu-quiz', 1); o.onupgradeneeded = () => o.result.createObjectStore('kv'); o.onsuccess = () => r(o.result); o.onerror = () => r(null) } catch { r(null) } });
 const kv = async (mode, f) => { const d = await DB; if (!d) return; return new Promise(r => { try { const t = d.transaction('kv', mode), q = f(t.objectStore('kv')); t.oncomplete = () => r(q.result); t.onerror = t.onabort = () => r() } catch { r() } }) };
 const put = (k, v) => kv('readwrite', s => s.put(v, k)), get = k => kv('readonly', s => s.get(k)), del = k => kv('readwrite', s => s.delete(k));
-let st; const save = () => { clearTimeout(st); st = setTimeout(() => put('state', JSON.parse(JSON.stringify(S))), 300) };
-addEventListener('pagehide', () => put('state', JSON.parse(JSON.stringify(S))));
+let booted = false; // until the kept work is read back, nothing may be written over it
+let st; const snap = () => JSON.parse(JSON.stringify(S)), save = () => { clearTimeout(st); st = setTimeout(() => booted && put('state', snap()), 300) };
+addEventListener('pagehide', () => booted && put('state', snap()));
 
 let nt; const note = (t, u) => { const n = $('note'); n.hidden = false; n.firstElementChild.textContent = t; n.lastElementChild.hidden = !u; undo = u || null; clearTimeout(nt); nt = setTimeout(() => n.hidden = true, u ? 12000 : 8000) };
 $('note').lastElementChild.onclick = () => { if (undo) undo(); $('note').hidden = true };
@@ -202,7 +203,7 @@ const thNow = async () => { save(); show(); await thFont(); if (tab === 't') sho
 $('tpics').onclick = e => { const b = e.target.closest('[data-tp]'); if (!b) return; S.tpic = b.dataset.tp; S.tzoom = 100; S.tpx = S.tpy = 50; thUI(); thNow() };
 for (const k of ['tbig', 'tmain', 'ttag', 'tzoom', 'tpx', 'tpy']) $(k).oninput = e => { S[k] = e.target.type === 'range' ? +e.target.value : e.target.value; thNow() };
 $('tlogo').onchange = e => { S.tlogo = e.target.checked; thNow() };
-$('tfile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const im = await createImageBitmap(f), k = Math.min(1, 1920 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ownPic = c; S.tpic = 'own'; S.tzoom = 100; S.tpx = S.tpy = 50; put('thumb', await new Promise(r => c.toBlob(r, 'image/jpeg', .92))); thUI(); thNow() } catch { note('Ee photo open avvaledu. JPG leda PNG try cheyandi.') } };
+$('tfile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const im = await createImageBitmap(f), k = Math.min(1, 1920 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ownPic = c; S.tpic = 'own'; S.tzoom = 100; S.tpx = S.tpy = 50; put('th:' + S.pid, await new Promise(r => c.toBlob(r, 'image/jpeg', .92))); thUI(); thNow() } catch { note('Ee photo open avvaledu. JPG leda PNG try cheyandi.') } };
 $('tsave').onclick = async () => { await thFont(); const c = document.createElement('canvas'); c.width = 1280; c.height = 720; drawThumb(c.getContext('2d'), thumb()); const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); $('tmsg').textContent = await saveFile(clean(S.tmain || S.title) + ' thumbnail.jpg', b) };
 
 // ---- photos from Wikimedia Commons, free to use with the photographer's name
@@ -277,19 +278,46 @@ function yt(g, i, all) { const T = caps(S.title) || 'GK', pt = all > 1 ? ` Part 
 let ytk = ''; function ytUI() { const g = S.qs.length ? groups() : [], d = g.map((x, i) => yt(x, i, g.length)), k = JSON.stringify(d); if (k === ytk) return; ytk = k; $('yt').innerHTML = d.map((x, i) => (g.length > 1 ? `<h3>Video ${i + 1}</h3>` : '') + ['Title', 'Description', 'Tags'].map((n, j) => `<div class="cp"><label for="yt${i}-${j}">${n}</label><button type="button" data-c="yt${i}-${j}">Copy</button></div><textarea id="yt${i}-${j}" rows="${[2, 9, 3][j]}">${esc(x[j])}</textarea>`).join('')).join('') }
 $('yt').onclick = $('souts').onclick = async e => { const b = e.target.closest('[data-c]'); if (!b) return; const t = $(b.dataset.c); try { await navigator.clipboard.writeText(t.value) } catch { t.select(); document.execCommand('copy') } b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500) };
 
+// ---- projects: each topic keeps its own questions, voices, photos and design. The open one is in 'state', the others in 'proj:<id>'
+const DEF = snap(), pnow = () => S.pname || caps(S.title) || 'Project', bare = () => S.sample || !S.qs.length;
+const busyNow = () => making ? 'Video create avutundi. Ayyaka cheyandi.' : talking ? 'AI voice avutundi. Ayyaka cheyandi.' : hunting ? 'Photos vastunnayi. Ayyaka cheyandi.' : recd ? 'Mundu recording Stop cheyandi.' : '';
+let ldj = 0; async function assets() { const me = ++ldj, qs = S.qs.slice();
+  for (const q of qs) for (const p of 'qe') { const b = await get('v:' + q.id + ':' + p); if (me !== ldj) return; if (b) try { const k = q.id + ':' + p, d = await decodeRaw(b); if (me !== ldj) return; if (raws.has(k)) continue; raws.set(k, d); await cook(k) } catch {} }
+  const tb = await get('th:' + S.pid); if (me !== ldj) return; if (tb && !ownPic) try { const i = await createImageBitmap(tb); if (me !== ldj) return; ownPic = i } catch {}
+  for (const q of qs) { const b = await get('p:' + q.id); if (me !== ldj) return; if (b && !pics.has(q.id)) try { const i = await createImageBitmap(b); if (me !== ldj) return; pics.set(q.id, i) } catch {} }
+  phUI(); aiUI(); if (tab === 't') thUI(); recUI(); show(); sum() }
+async function park() { clearTimeout(st); S.at = Date.now(); if (!bare()) await put('proj:' + S.pid, snap()) }
+async function enter(n) { halt(); ldj++; job++; for (const m of [voice, raws, pics, found]) m.clear(); ownPic = null; cur = 0; still = 0; shk = ytk = '';
+  S = { ...structuredClone(DEF), ...n }; if (S.music === 'file' && !musicBuf) S.music = 'soft'; await put('state', snap()); fill(); picks(); list(); phUI(); recUI(); aiUI(); avUI(); tabs(); prUI(); try { navigator.storage?.persist?.() } catch {} fonts().then(show); assets() }
+const plist = async () => { const ks = (await kv('readonly', s => s.getAllKeys()) || []).filter(k => String(k).startsWith('proj:') && k !== 'proj:' + S.pid), l = []; for (const k of ks) { const p = await get(k); if (p?.qs) l.push({ id: p.pid, name: p.pname || caps(p.title), n: p.qs.length, at: p.at || 0 }) } return l.sort((a, b) => b.at - a.at) };
+let prk = 0; async function prUI() { $('prn').textContent = S.sample ? 'Sample' : pnow(); $('prexp').disabled = bare(); const me = ++prk, l = await plist(); if (me !== prk) return; $('prbtn').textContent = $('prbox').hidden ? `Projects (${l.length + (bare() ? 0 : 1)})` : 'Close'; $('prlist').innerHTML = l.map(p => `<div class="pr"><span><b>${esc(p.name)}</b><small>${p.n} questions, ${new Date(p.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</small></span><button type="button" data-po="${esc(p.id)}">Open</button><button type="button" data-pd="${esc(p.id)}">Delete</button></div>`).join('') || '<p>Vere projects inka levu.</p>' }
+$('prbtn').onclick = () => { $('prbox').hidden = !$('prbox').hidden; prUI() };
+$('prnew').onclick = async () => { const w = busyNow(), name = $('prname').value.trim(); if (w) return note(w); if (!name) { $('prname').focus(); return note('Kotha project ki peru raayandi. Example: Medieval History') } const kept = !bare() && pnow(); await park(); await enter({ ...snap(), pid: uid(), pname: name, title: name.toUpperCase(), qs: [], vm: {}, ai: {}, sample: false, ssel: [], sused: [], tbig: '', tmain: '', tpic: '', tzoom: 100, tpx: 50, tpy: 50 }); $('prname').value = ''; $('prbox').hidden = true; prUI(); note((kept ? kept + ' save ayindi. ' : '') + name + ' ready. Ippudu Excel pettandi.') };
+let psure = ''; $('prlist').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const w = busyNow(); if (w) return note(w); const id = b.dataset.po || b.dataset.pd, p = await get('proj:' + id); if (!p) return prUI();
+  if (b.dataset.po) { await park(); await enter(p); $('prbox').hidden = true; prUI(); return note(pnow() + ' open ayindi.') }
+  if (psure !== id) { psure = id; b.textContent = 'Nijamga?'; setTimeout(() => { if (psure === id) { psure = ''; prUI() } }, 5000); return }
+  psure = ''; for (const q of p.qs) for (const k of ['v:' + q.id + ':q', 'v:' + q.id + ':e', 'p:' + q.id]) await del(k); await del('th:' + id); await del('proj:' + id); prUI(); note('Project delete ayindi.') };
+// One file with everything: 'IQFORU1', the length of the JSON, the JSON, then the voices and photos one after another
+$('prexp').onclick = async () => { const w = busyNow(); if (w) return note(w); if (bare()) return; note('File tayaru chestunnanu…'); const files = [], blobs = [], add = async (k, as) => { const b = await get(k); if (b) { files.push([as || k, b.size, b.type]); blobs.push(b) } };
+  for (const q of S.qs) { await add('v:' + q.id + ':q'); await add('v:' + q.id + ':e'); await add('p:' + q.id) } await add('th:' + S.pid, 'th'); const j = new TextEncoder().encode(JSON.stringify({ state: snap(), files }));
+  note(await saveFile(clean(pnow()) + '.iqforu', new Blob(['IQFORU1', new Uint32Array([j.length]), j, ...blobs]))) };
+$('primp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const w = busyNow(); if (w) return note(w); note('Project open chestunnanu…');
+  try { if (await f.slice(0, 7).text() !== 'IQFORU1') throw Error('kind'); const n = new DataView(await f.slice(7, 11).arrayBuffer()).getUint32(0, true); if (n > 3e7 || 11 + n > f.size) throw Error('size'); const j = JSON.parse(await f.slice(11, 11 + n).text()), o = j.state, ids = new Map(), N = {};
+    for (const k in DEF) if (typeof o[k] === typeof DEF[k] && typeof DEF[k] !== 'object') N[k] = o[k]; for (const k in PICK) if (!PICK[k].some(x => x[0] === N[k])) delete N[k]; if (!VOICES.some(v => v[0] === N.aivoice)) delete N.aivoice; if (!/^#[0-9a-f]{6}$/i.test(N.custom)) delete N.custom;
+    const T = x => typeof x === 'string' ? x.slice(0, 4000) : ''; N.qs = o.qs.slice(0, 1000).map(q => { const id = uid(); ids.set(String(q.id), id); const x = { id, q: T(q.q), o: [0, 1, 2, 3].map(i => T(q.o?.[i])), a: [0, 1, 2, 3].includes(q.a) ? q.a : -1 }; for (const k of EXTRA) x[k] = T(q[k]); if (q.pb) x.pb = true; if (q.pc) x.pc = { a: T(q.pc.a), l: T(q.pc.l), t: T(q.pc.t), u: T(q.pc.u) }; return x });
+    if (!N.qs.length) throw Error('empty'); N.pid = uid(); N.pname = T(o.pname).slice(0, 40); N.sample = false; N.vm = {}; N.ai = {}; N.ssel = []; N.sused = (Array.isArray(o.sused) ? o.sused : []).map(i => ids.get(i)).filter(Boolean); N.tpic = ids.get(o.tpic) || (['own', 'none'].includes(o.tpic) ? o.tpic : '');
+    let at = 11 + n; for (const [k, z, t] of j.files) { const m = /^([vp]):([^:]+)(:[qe])?$/.exec(k), b = f.slice(at, at + z, String(t)); at += z; if (!(z > 0) || at > f.size) throw Error('cut'); const key = k === 'th' ? 'th:' + N.pid : m && ids.has(m[2]) && (m[1] === 'v') === !!m[3] ? m[1] + ':' + ids.get(m[2]) + (m[3] || '') : ''; if (!key) continue; await put(key, new Blob([await b.arrayBuffer()], { type: b.type })); if (m?.[1] === 'v') { const v = m[2] + m[3], nk = ids.get(m[2]) + m[3], e = o.vm?.[v]; if (o.ai?.[v]) N.ai[nk] = 1; if (e) N.vm[nk] = { a: +e.a || 0, z: +e.z || 0, vol: +(e.vol ?? 100) } } }
+    await park(); await enter(N); $('prbox').hidden = true; prUI(); note(pnow() + ' open ayindi. ' + S.qs.length + ' questions.') } catch (x) { console.warn(x); note('Ee file open avvaledu. App nundi save chesina .iqforu file kavali.') } };
+
 // ---- tabs and start
 document.querySelector('nav').onclick = e => { const b = e.target.closest('[data-t]'); if (!b || recd) return; tab = b.dataset.t; tabs() };
-function tabs() { document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab)); for (const t of 'qpdsvt') $('t-' + t).hidden = t !== tab; still = 0; if (tab === 's') recUI(); if (tab === 'v') sum(); if (tab === 'p') phUI(); if (tab === 's') aiUI(); if (tab === 't') { halt(); thUI(); thFont().then(() => tab === 't' && show()) } show(); scrollTo({ top: 0 }) }
+function tabs() { if (tab === 'q') prUI(); document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab)); for (const t of 'qpdsvt') $('t-' + t).hidden = t !== tab; still = 0; if (tab === 's') recUI(); if (tab === 'v') sum(); if (tab === 'p') phUI(); if (tab === 's') aiUI(); if (tab === 't') { halt(); thUI(); thFont().then(() => tab === 't' && show()) } show(); scrollTo({ top: 0 }) }
 (async () => {
   try { const im = new Image(); im.src = 'logo.png'; await im.decode(); logoDef = logoImg = im } catch {}
-  const old = await get('state'); if (old?.qs) { S = { ...S, ...old }; if (!old.pdef && old.pshow === 'after') S.pshow = 'blur'; S.aivoice = { male: 'Charon', female: 'Aoede' }[S.aivoice] || S.aivoice } const oa = await get('ai'); if (oa) AI = { url: AI_URL || oa.url, password: oa.password || '' }; aiUI(); aiOn = true; keptUI();
+  const old = await get('state'); if (old?.qs) { S = { ...S, ...old }; if (!old.pdef && old.pshow === 'after') S.pshow = 'blur'; S.aivoice = { male: 'Charon', female: 'Aoede' }[S.aivoice] || S.aivoice } const oa = await get('ai'); if (oa) AI = { url: AI_URL || oa.url, password: oa.password || '' }; if (!S.pid) { S.pid = uid(); const t = await get('thumb'); if (t) { await put('th:' + S.pid, t); del('thumb') } } booted = true; if (!S.sample) save(); aiUI(); aiOn = true; keptUI();
   fill(); picks(); list(); tabs(); await fonts(); show();
   const lg = await get('logo'); if (lg) await setLogo(lg).catch(() => {});
   const mu = await get('music'); if (mu) try { musicBuf = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(await mu.arrayBuffer()) } catch {} if (S.music === 'file' && !musicBuf) { S.music = 'soft'; picks() }
-  for (const q of S.qs) for (const p of 'qe') { const b = await get('v:' + q.id + ':' + p); if (b) try { const k = q.id + ':' + p; raws.set(k, await decodeRaw(b)); await cook(k) } catch {} }
-  const tb = await get('thumb'); if (tb) try { ownPic = await createImageBitmap(tb) } catch {}
-  for (const q of S.qs) { const b = await get('p:' + q.id); if (b) try { pics.set(q.id, await createImageBitmap(b)) } catch {} } phUI(); aiUI();
-
-  recUI(); show(); sum();
+  assets();
 })();
 }
