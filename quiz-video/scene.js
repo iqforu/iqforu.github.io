@@ -128,3 +128,21 @@ function draw(c,W,H,t,o){
   if(!o.calm&&qi>0&&u<.35)wp(-W*.1-W*1.5*(u/.35)**2);
 }
 
+// The last 3 seconds of a Short: where to buy notes, where the full video is
+function drawEnd(c,W,H,t,o,kind){
+  const C=o.C||TH[o.theme],B=BD[o.border||'clean'],X=510,both=kind==='both';
+  c.textBaseline='middle';c.textAlign='center';c.globalAlpha=1;c.fillStyle='#fff';c.fillRect(0,0,W,H);B.f(c,W,H,C);
+  const pop=(y,p,f)=>{if(p<=0)return;c.save();c.globalAlpha=cl(p*2.5);c.translate(X,y);const z=.6+.4*back(p);c.scale(z,z);f();c.restore()};
+  const line=(s,wt,z,y,w,col)=>{while(z>24&&(F(c,wt,z),c.measureText(s).width>w))z-=2;F(c,wt,z);c.fillStyle=col;c.textAlign='center';c.fillText(s,0,y)};
+  const ly=both?330:400,lr=both?150:180;
+  if(o.logo)pop(ly,t/.35,()=>{c.save();c.beginPath();c.arc(0,0,lr,0,7);c.clip();c.drawImage(o.logo,-lr,-lr,lr*2,lr*2);c.restore();c.strokeStyle=C.ink;c.lineWidth=7;c.beginPath();c.arc(0,0,lr,0,7);c.stroke()});
+  const box=(y,h,bg,d,f)=>pop(y,(t-d)/.35,()=>{c.fillStyle=C.ink;rr(c,-408,-h/2+14,840,h,34);c.fill();c.fillStyle=bg;rr(c,-420,-h/2,840,h,34);c.fill();c.strokeStyle=C.ink;c.lineWidth=6;c.stroke();f()});
+  const beat=1+.025*Math.sin(Math.max(0,t-.8)*7);
+  if(kind!=='yt')box(both?760:860,both?370:440,C.m,.15,()=>{
+    line('BUY NOTES',800,both?104:124,both?-78:-92,760,C.on);
+    c.save();c.scale(beat,beat);const h=both?118:136;c.fillStyle='#141414';rr(c,-365,(both?84:98)-h/2,730,h,h/2);c.fill();line('www.iqforu.in',800,both?74:82,both?88:102,660,'#fff');c.restore()});
+  if(kind!=='notes')box(both?1220:880,both?390:500,'#fff',both?.35:.15,()=>{
+    const y=both?-100:-134,r=both?56:74;c.save();c.translate(0,y);c.scale(beat,beat);c.fillStyle=RED;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(-r*.3,-r*.45);c.lineTo(r*.52,0);c.lineTo(-r*.3,r*.45);c.closePath();c.fill();c.restore();
+    line('WATCH FULL VIDEO',800,both?74:80,both?22:28,770,'#141414');line('IQ FOR U YouTube channel',700,both?50:56,both?112:134,770,RED)});
+  B.g&&B.g(c,W,H,C);
+}
