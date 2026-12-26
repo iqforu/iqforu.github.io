@@ -1,3 +1,5 @@
+// An older kept copy of the page with this newer code would break: drop that copy and load the page again.
+if (!document.getElementById('yt')) (async () => { let n = 9; try { n = +sessionStorage.getItem('again') || 0; sessionStorage.setItem('again', n + 1) } catch {} if (n > 2) return; try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (new URL(r.url).pathname.startsWith(location.pathname.replace(/[^/]*$/, ''))) await c.delete(r) } } catch {} location.reload() })(); else
 {
 const $ = i => document.getElementById(i), FPS = 30, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -79,10 +81,10 @@ function take(r) {
 $('add').onclick = () => { halt(); if (!$('paste').value.trim()) return note('Mundu questions paste cheyandi.'); if (take(parseText($('paste').value))) $('paste').value = '' };
 const script = src => new Promise((r, j) => { if (document.querySelector(`script[src="${src}"]`)) return r(); const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = () => { s.remove(); j(Error(src)) }; document.body.append(s) });
 $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; halt(); note('File chaduvutunnanu…');
-  try { const x = f.name.toLowerCase().split('.').pop(); let r;
+  let r; try { const x = f.name.toLowerCase().split('.').pop();
     if (x === 'pdf') { await script('pdf.js'); const t = await pdfText(await f.arrayBuffer()); if (t.replace(/\s/g, '').length < 20) return note('Ee PDF lo text ledu, photo/scan PDF anukuntanu. Excel leda text paste vadandi.'); r = parseText(t); if (!r.length) { $('paste').value = t; return note('Text vachindi kani questions separate avvaledu. Paste box lo text sari chesi Add nokkandi.') } }
-    else if (x === 'txt') r = parseText(await f.text()); else { await script('xlsx.js'); r = await parseExcel(await f.arrayBuffer()) } take(r) }
-  catch (err) { console.error(err); note('Ee file open avvaledu. Password unda, leda file paadaindha chudandi.') } };
+    else if (x === 'txt') r = parseText(await f.text()); else { await script('xlsx.js'); r = await parseExcel(await f.arrayBuffer()) } }
+  catch (err) { console.error(err); return note('Ee file open avvaledu. Password unda, leda file paadaindha chudandi.') } take(r) };
 $('one').onclick = () => { halt(); if (S.sample) S.qs = []; S.sample = false; S.qs.push({ id: uid(), q: '', o: ['', '', '', ''], a: -1, ex: '', trap: '', trick: '' }); cur = S.qs.length - 1; list(); const d = $('list').lastElementChild; d.open = true; edit(d); d.querySelector('textarea').focus(); refresh() };
 $('clear').onclick = () => { halt(); const old = S.qs; S.qs = []; list(); refresh(); note('Anni questions delete ayyayi.', () => { S.qs = old; list(); refresh() }) };
 $('tpl').onclick = async () => { try { await script('xlsx.js'); const h = ['Question', 'A', 'B', 'C', 'D', 'Answer', 'Explanation', 'Exam Trap', 'Remember Trick', 'Photo', 'Topic', 'Voice Question', 'Voice Explanation'], ws = XLSX.utils.aoa_to_sheet([h, ...SAMPLE.map(q => [q.q, ...q.o, 'ABCD'[q.a], q.ex, q.trap, q.trick, 'Supreme Court of India', 'Fundamental Rights', '', ''])]); ws['!cols'] = [50, 22, 22, 22, 22, 9, 60, 40, 40, 26, 22, 30, 30].map(wch => ({ wch })); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Questions'); note(await saveFile('Quiz questions sample.xlsx', new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]))) } catch (e) { console.error(e); note('Sample file save avvaledu. Malli try cheyandi.') } };

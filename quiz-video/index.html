@@ -3,6 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IQ FOR U quiz video maker</title>
 <meta name="claude:search" content="A quiz video maker, also called an MCQ reel maker. A person adds multiple-choice questions from Excel, PDF or pasted text, edits them, picks colours, border and timer, adds free photos, records a voice or uses an AI voice, adds music, gets a YouTube title and description, and saves an MP4 in 16:9 or 9:16. Everything runs in the browser. White, black and yellow look with a live video preview.">
+<script>
+// The website's service worker keeps a copy of this page and would go on showing the old one after an update. Drop only this page's copy, so each visit gets the newest.
+const freshPage = async () => { try { for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) if (new URL(r.url).pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '')) await c.delete(r) } } catch {} };
+addEventListener('load', () => setTimeout(freshPage, 2500));
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800&family=Noto+Sans+Oriya:wght@600;700;800&family=Noto+Sans+Telugu:wght@600;700;800&display=swap">
 <style>
 @font-face{font-family:Poppins;font-weight:600;src:url(poppins-600.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700.woff2)}@font-face{font-family:Poppins;font-weight:800;src:url(poppins-800.woff2)}
@@ -103,6 +108,6 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <h2>YouTube title, description, tags</h2><p>Copy chesi YouTube lo paste cheyandi. Times ee video ki correct ga lekkapettindi.</p><div id="yt"></div>
 </section>
 </main></div></div>
-<script src="scene.js"></script><script src="sound.js"></script><script src="parse.js"></script><script src="mediabunny.js"></script>
-<script src="app.js"></script>
+<script src="scene.js?v=4"></script><script src="sound.js?v=4"></script><script src="parse.js?v=4"></script><script src="mediabunny.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body></html>
