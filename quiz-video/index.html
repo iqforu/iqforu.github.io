@@ -10,7 +10,7 @@ addEventListener('load', () => setTimeout(freshPage, 2500));
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800&family=Noto+Sans+Oriya:wght@600;700;800&family=Noto+Sans+Telugu:wght@600;700;800&display=swap">
 <style>
-@font-face{font-family:Poppins;font-weight:600;src:url(poppins-600.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700.woff2)}@font-face{font-family:Poppins;font-weight:800;src:url(poppins-800.woff2)}
+@font-face{font-family:Anton;src:url(anton.woff2)}@font-face{font-family:Poppins;font-weight:600;src:url(poppins-600.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700.woff2)}@font-face{font-family:Poppins;font-weight:800;src:url(poppins-800.woff2)}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f5f2e6);--soft:light-dark(#f4f1e4,#24221b);--line:light-dark(#cfc9b2,#4d4a3e);--dim:light-dark(#5b5748,#b9b4a0);--y:#ffd60a;--bad:light-dark(#b3170f,#ff8a80);--ok:light-dark(#0a6b3b,#63d79b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -30,7 +30,7 @@ header{background:var(--y);color:#141414;padding:10px 16px;display:flex;gap:12px
 .app{display:block}.stage{background:#141414;color:#fff;position:sticky;top:0;z-index:5;padding:8px 16px 10px}
 .stage canvas{display:block;margin:0 auto;max-width:100%;max-height:36vh;background:#fff;border-radius:4px}
 .ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}.ctl button{border-color:#6a675c;color:#fff;min-height:44px;padding:6px 14px}.ctl .go{border-color:var(--y);color:#141414;min-width:96px}.ctl b{min-width:74px;text-align:center;font-size:15px}
-nav{display:grid;grid-template-columns:1.25fr .95fr .95fr .9fr .85fr;border-bottom:3px solid var(--ink)}nav button{border:0;border-radius:0;padding:10px 1px;font-size:clamp(13px,3.7vw,16px)}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:3px solid var(--ink)}nav button{border:0;border-radius:0;padding:10px 1px;font-size:clamp(13px,3.7vw,16px)}@media(min-width:600px){nav{grid-template-columns:repeat(6,auto)}}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 main{padding:20px 16px 110px;max-width:760px;margin:auto}
 @media(min-width:960px){.app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);min-height:calc(100vh - 62px)}.stage{align-self:start;height:100vh;display:flex;flex-direction:column;justify-content:center}.stage canvas{max-height:78vh}main{margin:0;max-width:none}}
 </style>
@@ -39,7 +39,7 @@ main{padding:20px 16px 110px;max-width:760px;margin:auto}
 <div class="stage"><canvas id="cv" width="960" height="540" role="img" aria-label="Video preview"></canvas>
 <div class="ctl"><button id="prev" type="button" aria-label="Mundu question">&#8592;</button><b id="pos"></b><button id="next" type="button" aria-label="Tarvata question">&#8594;</button><button id="play" class="go" type="button">Play</button></div></div>
 <div>
-<nav role="tablist"><button role="tab" data-t="q">Questions</button><button role="tab" data-t="p">Photos</button><button role="tab" data-t="d">Design</button><button role="tab" data-t="s">Sound</button><button role="tab" data-t="v">Video</button></nav>
+<nav role="tablist"><button role="tab" data-t="q">Questions</button><button role="tab" data-t="p">Photos</button><button role="tab" data-t="d">Design</button><button role="tab" data-t="s">Sound</button><button role="tab" data-t="v">Video</button><button role="tab" data-t="t">Thumbnail</button></nav>
 <main>
 <style>
 #note{position:fixed;z-index:9;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:620px;margin-inline:auto!important;box-shadow:0 4px 18px #0006;font-size:15px;color:var(--bg);background:var(--ink);border-radius:10px;padding:10px 14px;margin:0 0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}#note button{color:inherit;border-color:currentColor;min-height:40px;padding:6px 12px;font-size:14px}
@@ -118,7 +118,20 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <style>.cp{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}.cp button{min-height:44px;padding:6px 16px}#t-v h3{margin:22px 0 0;font-size:18px}</style>
 <h2>YouTube title, description, tags</h2><p>Copy chesi YouTube lo paste cheyandi. Times ee video ki correct ga lekkapettindi.</p><div id="yt"></div>
 </section>
+<section id="t-t" hidden>
+<style>#tpics{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:260px;overflow:auto;padding:3px}#tpics button{padding:0;min-height:64px;overflow:hidden;font-size:13px;border-color:var(--line)}#tpics button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--y)}#tpics canvas{width:100%;height:100%;object-fit:cover;display:block}</style>
+<h2>YouTube thumbnail</h2><p>Paina preview lo kanipinchede save avutundi (1280 x 720).</p>
+<div class="pick" id="p-tst"></div>
+<h2>Text</h2><label for="tbig">Pedda number line</label><input type="text" id="tbig" maxlength="18">
+<label for="tmain" style="margin-top:12px">Topic</label><input type="text" id="tmain" maxlength="34">
+<label for="ttag" style="margin-top:12px">Kindha strip (khali ga unchithe raadu)</label><input type="text" id="ttag" maxlength="30">
+<h2>Photo</h2><div class="row"><label class="btn go">Mee photo upload<input type="file" id="tfile" accept="image/*"></label></div><p style="margin-top:10px">Leda questions photos lo okati nokkandi.</p><div id="tpics"></div>
+<p id="tcred" style="margin-top:10px">Ee photo Wikimedia Commons di. Credit YouTube description lo undali. Video tab lo description copy cheyandi.</p>
+<label for="tzoom" style="margin-top:12px">Zoom</label><input type="range" id="tzoom" min="100" max="250"><label for="tpx">Photo left / right</label><input type="range" id="tpx" min="0" max="100"><label for="tpy">Photo paiki / kindhaki</label><input type="range" id="tpy" min="0" max="100">
+<label class="chk"><input type="checkbox" id="tlogo"> IQ FOR U logo</label>
+<div class="row" style="margin-top:14px"><button id="tsave" class="go" type="button" style="width:100%;min-height:56px;font-size:19px">Save thumbnail</button></div><p id="tmsg" role="status" style="margin-top:10px;color:var(--ink)"></p>
+</section>
 </main></div></div>
-<script src="scene.js?v=11"></script><script src="sound.js?v=11"></script><script src="parse.js?v=11"></script><script src="mediabunny.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="scene.js?v=12"></script><script src="thumb.js?v=12"></script><script src="sound.js?v=12"></script><script src="parse.js?v=12"></script><script src="mediabunny.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body></html>
