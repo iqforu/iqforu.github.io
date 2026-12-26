@@ -202,6 +202,7 @@ async function edDash() {
   try { await loadEx(); } catch (e) { page(`<div class="msg err">${esc(errText(e))}</div>`); return; }
   page(`<div class="card small">👋 <b>${esc(auth.currentUser.email)}</b> · ✏️ Editor<br>${pubOK() ? 'You can add, edit and <b>🚀 publish</b> mocks (the owner gave you publish rights).' : 'You can add &amp; edit <b>draft</b> mocks. The owner checks and publishes them.'}</div>
     <div class="at" style="grid-template-columns:repeat(4,1fr)"><button class="tl" type="button" data-a="new"><span>＋</span>New Live Mock</button><button class="tl" type="button" data-a="practice"><span>📚</span>Practice Library</button><button class="tl" type="button" data-a="drafts"><span>📝</span>Drafts</button><button class="tl" type="button" data-a="rep"><span>🔁</span>Repeated</button></div>
+    <a class="tl" href="quiz-video/" target="_blank" rel="noopener" style="display:block;margin-top:8px;color:inherit"><span>🎬</span>Quiz Video Maker</a>
     ${TEAMDOC.canNotes ? `<div class="at" style="grid-template-columns:repeat(2,1fr);margin-top:8px"><button class="tl" type="button" data-a="fnotes"><span>📗</span>Free Notes</button><button class="tl" type="button" data-a="pdft"><span>🗜</span>PDF Compressor</button></div>` : ''}
     ${TEAMDOC.canPublish ? '<div class="card small">✅ The owner allowed you to <b>publish results</b>. The server calculates them – students\' mobile / Gmail stay hidden from you.</div>' : ''}
     <div class="sec">Live mocks (${EX.length})</div>
@@ -252,6 +253,7 @@ async function dash() {
       <button class="tl" type="button" data-a="payments"><span>💳</span>Payments<em id="pyc" class="hide">0</em></button>
       <button class="tl" type="button" data-a="team"><span>🧑‍🤝‍🧑</span>Team</button>
       <button class="tl" type="button" data-a="settings"><span>⚙️</span>Settings</button>
+      <a class="tl" href="quiz-video/" target="_blank" rel="noopener" style="color:inherit"><span>🎬</span>Quiz Video</a>
     </div>
     ${EX.some(x => !x.published && x.createdBy) ? `<div class="msg info">📝 <b>${EX.filter(x => !x.published && x.createdBy).length}</b> live mock draft(s) from your team are waiting – check below and publish.</div>` : ''}
     <div class="sec">My mocks (${EX.length})</div>
