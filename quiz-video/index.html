@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="te-Latn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IQ FOR U quiz video maker</title>
+<meta name="claude:search" content="A quiz video maker, also called an MCQ reel maker. A person adds multiple-choice questions from Excel, PDF or pasted text, edits them, picks colours, border and timer, records a voice, adds music, and saves an MP4 in 16:9 or 9:16. Everything runs in the browser. White, black and yellow look with a live video preview.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800&family=Noto+Sans+Oriya:wght@600;700;800&family=Noto+Sans+Telugu:wght@600;700;800&display=swap">
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url(poppins-600.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700.woff2)}@font-face{font-family:Poppins;font-weight:800;src:url(poppins-800.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f5f2e6);--soft:light-dark(#f4f1e4,#24221b);--line:light-dark(#cfc9b2,#4d4a3e);--dim:light-dark(#5b5748,#b9b4a0);--y:#ffd60a;--bad:light-dark(#b3170f,#ff8a80);--ok:light-dark(#0a6b3b,#63d79b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,"Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Oriya",system-ui,sans-serif;font-weight:600}
+h1{font-size:19px;font-weight:800;margin:0;line-height:1.2}h2{font-size:21px;font-weight:800;line-height:1.2;margin:26px 0 10px}h2:first-child{margin-top:0}p{margin:0 0 12px;color:var(--dim)}
+button,.btn{font:700 16px/1.2 Poppins,system-ui,sans-serif;min-height:46px;padding:9px 16px;border-radius:10px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;position:relative;text-align:center}
+.go{background:var(--y);border-color:var(--y);color:#141414}button:disabled{opacity:.45;cursor:default}
+.btn input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+:focus-visible,.btn:focus-within{outline:3px solid #1e88ff;outline-offset:2px}
+input:not([type]),input[type=text],input[type=number],textarea,select{width:100%;font:600 16px/1.45 Poppins,"Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Oriya",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:46px}
+textarea{resize:vertical}label{display:block}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input[type=range]{width:100%;height:34px;accent-color:#e0b400}input[type=checkbox]{width:22px;height:22px;accent-color:#e0b400;flex:none}.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--y);color:#141414;padding:10px 16px;display:flex;gap:12px;align-items:center}header img{width:40px;height:40px;border-radius:50%;border:2px solid #141414}header span{font-size:14px}
+.app{display:block}.stage{background:#141414;color:#fff;position:sticky;top:0;z-index:5;padding:8px 16px 10px}
+.stage canvas{display:block;margin:0 auto;max-width:100%;max-height:36vh;background:#fff;border-radius:4px}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}.ctl button{border-color:#6a675c;color:#fff;min-height:44px;padding:6px 14px}.ctl .go{border-color:var(--y);color:#141414;min-width:96px}.ctl b{min-width:74px;text-align:center;font-size:15px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--ink)}nav button{border:0;border-radius:0;padding:10px 2px;font-size:15px}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{padding:20px 16px 110px;max-width:760px;margin:auto}
+@media(min-width:960px){.app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);min-height:calc(100vh - 62px)}.stage{align-self:start;height:100vh;display:flex;flex-direction:column;justify-content:center}.stage canvas{max-height:78vh}main{margin:0;max-width:none}}
+</style>
+<header><img src="logo.png" alt=""><div><h1>Quiz video maker</h1><span>Questions pettandi, video teesukondi</span></div></header>
+<div class="app">
+<div class="stage"><canvas id="cv" width="960" height="540" role="img" aria-label="Video preview"></canvas>
+<div class="ctl"><button id="prev" type="button" aria-label="Mundu question">&#8592;</button><b id="pos"></b><button id="next" type="button" aria-label="Tarvata question">&#8594;</button><button id="play" class="go" type="button">Play</button></div></div>
+<div>
+<nav role="tablist"><button role="tab" data-t="q">Questions</button><button role="tab" data-t="d">Design</button><button role="tab" data-t="s">Sound</button><button role="tab" data-t="v">Video</button></nav>
+<main>
+<style>
+#note{position:fixed;z-index:9;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:620px;margin-inline:auto!important;box-shadow:0 4px 18px #0006;font-size:15px;color:var(--bg);background:var(--ink);border-radius:10px;padding:10px 14px;margin:0 0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}#note button{color:inherit;border-color:currentColor;min-height:40px;padding:6px 12px;font-size:14px}
+details.q{border-bottom:2px solid var(--line)}details.q summary{list-style:none;cursor:pointer;padding:12px 0;display:flex;gap:10px;align-items:baseline}details.q summary::-webkit-details-marker{display:none}
+details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overflow-wrap:anywhere}details.q summary i{flex:none;font-style:normal;font-weight:800;color:var(--ok)}details.q summary i.bad{color:var(--bad)}
+.ed{display:grid;gap:10px;padding:2px 0 18px}.op{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center}.op button{padding:0;border-radius:50%;width:46px}.op button[aria-pressed=true]{background:var(--y);border-color:#141414;color:#141414}
+</style>
+<div id="note" role="status" hidden><span></span><button type="button" hidden>Undo</button></div>
+<section id="t-q">
+<h2>Questions add cheyandi</h2>
+<div class="row" style="margin-bottom:12px"><label class="btn go">Excel / PDF select<input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf,.txt"></label><button id="tpl" type="button">Excel sample</button></div>
+<label for="paste">Leda ikkada paste cheyandi</label>
+<textarea id="paste" rows="6" placeholder="1. Question?&#10;A) ...  B) ...  C) ...  D) ...&#10;Answer: B&#10;Explanation: ...&#10;Exam trap: ...&#10;Remember trick: ..."></textarea>
+<div class="row" style="margin-top:10px"><button id="add" type="button" class="go">Add questions</button></div>
+<h2 id="qh"></h2><p id="qs"></p><div id="list"></div>
+<div class="row" style="margin-top:16px"><button id="one" type="button">Kotha question</button><button id="clear" type="button">Anni delete</button></div>
+</section>
+<section id="t-d" hidden>
+<style>.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.pick button{font-size:15px;gap:8px;padding:8px}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.pick i{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;flex:none}</style>
+<h2>Size</h2><div class="pick" id="p-size"></div>
+<h2>Title, strip</h2><label for="title">Paina title</label><input type="text" id="title" maxlength="50"><label for="strip" style="margin-top:12px">Kindha moving text</label><textarea id="strip" rows="2"></textarea>
+<h2>Colour</h2><div class="pick" id="p-theme"></div><label class="chk" id="cusl" style="margin-top:8px"><input type="color" id="custom" style="width:60px;height:44px;border:0;padding:0;background:none"> Sontha colour</label>
+<h2>Border</h2><div class="pick" id="p-border"></div>
+<h2>Time</h2><label for="think">Timer: <b id="o-think"></b></label><input type="range" id="think" min="3" max="30"><label for="explain">Explanation: <b id="o-explain"></b></label><input type="range" id="explain" min="5" max="30">
+<h2>Inka</h2><label class="chk"><input type="checkbox" id="confetti"> Answer ki confetti</label><label class="chk"><input type="checkbox" id="deco"> Background lo light "?" marks</label>
+<div class="row" style="margin-top:10px"><label class="btn">Logo marchandi<input type="file" id="logo" accept="image/*"></label><button id="logo0" type="button">IQ FOR U logo</button></div>
+</section>
+<section id="t-s" hidden>
+<style>#rec{background:var(--soft);border-radius:14px;padding:16px}#rtext{font-size:19px;color:var(--ink);line-height:1.4;overflow-wrap:anywhere;margin:12px 0}#rbtn.on{background:#d3222a;border-color:#d3222a;color:#fff}.pill{font-size:15px;color:var(--ok)}</style>
+<h2>Mee voice</h2>
+<div id="rec"><div class="pick" id="p-part"></div><p id="rtext"></p><div class="row"><button id="rbtn" class="go" type="button">Record</button><button id="rplay" type="button">Vinandi</button><button id="rdel" type="button">Delete</button><button id="rnext" type="button">Next question</button></div><p id="rmsg" role="status" style="margin:12px 0 0"></p></div>
+<p style="margin-top:14px" id="rcount"></p>
+<div class="row"><label class="btn">Voice files upload<input type="file" id="vfiles" accept="audio/*" multiple></label></div>
+<p style="margin-top:8px">File perlu: 1.mp3 (question 1), 1e.mp3 (explanation 1)</p>
+<label for="vvol">Voice volume: <b id="o-vvol"></b></label><input type="range" id="vvol" min="20" max="150" step="5">
+<h2>Music</h2><div class="pick" id="p-music"></div><div class="row" style="margin-top:10px"><label class="btn">Mee music select<input type="file" id="mfile" accept="audio/*"></label><span id="mname"></span></div>
+<label for="mvol" style="margin-top:10px">Music volume: <b id="o-mvol"></b></label><input type="range" id="mvol" min="0" max="100" step="5">
+<label class="chk"><input type="checkbox" id="sfx"> Tick, answer sounds</label>
+</section>
+<section id="t-v" hidden>
+<style>.bar{height:18px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;width:0;background:var(--y)}.out{border-top:2px solid var(--line);padding:14px 0}.out video{width:100%;max-height:50vh;background:#000;border-radius:8px;margin-bottom:10px;display:block}#sum{font-size:18px;color:var(--ink)}</style>
+<h2>Video create</h2><p id="sum"></p>
+<h2>Quality</h2><div class="pick" id="p-res"></div>
+<h2>Okko video lo questions</h2><div class="pick" id="p-per"></div>
+<p id="warn" style="color:var(--bad);margin-top:14px"></p>
+<div class="row"><button id="make" class="go" type="button" style="width:100%;min-height:56px;font-size:19px">Create video</button></div>
+<div id="busy" hidden><div class="bar"><i id="fill"></i></div><div class="row" style="justify-content:space-between"><span id="pct" role="status"></span><button id="stop" type="button">Cancel</button></div><p style="margin-top:10px">Screen on lo unchandi, vere app ki vellakandi.</p></div>
+<div id="outs"></div>
+</section>
+</main></div></div>
+<script src="scene.js"></script><script src="sound.js"></script><script src="parse.js"></script><script src="mediabunny.js"></script>
+<script src="app.js"></script>
+</body></html>
