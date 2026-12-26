@@ -2,7 +2,7 @@
 <html lang="te-Latn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IQ FOR U quiz video maker</title>
-<meta name="claude:search" content="A quiz video maker, also called an MCQ reel maker. A person adds multiple-choice questions from Excel, PDF or pasted text, edits them, picks colours, border and timer, records a voice, adds music, and saves an MP4 in 16:9 or 9:16. Everything runs in the browser. White, black and yellow look with a live video preview.">
+<meta name="claude:search" content="A quiz video maker, also called an MCQ reel maker. A person adds multiple-choice questions from Excel, PDF or pasted text, edits them, picks colours, border and timer, adds free photos, records a voice or uses an AI voice, adds music, gets a YouTube title and description, and saves an MP4 in 16:9 or 9:16. Everything runs in the browser. White, black and yellow look with a live video preview.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800&family=Noto+Sans+Oriya:wght@600;700;800&family=Noto+Sans+Telugu:wght@600;700;800&display=swap">
 <style>
 @font-face{font-family:Poppins;font-weight:600;src:url(poppins-600.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700.woff2)}@font-face{font-family:Poppins;font-weight:800;src:url(poppins-800.woff2)}
@@ -15,7 +15,7 @@ button,.btn{font:700 16px/1.2 Poppins,system-ui,sans-serif;min-height:46px;paddi
 .go{background:var(--y);border-color:var(--y);color:#141414}button:disabled{opacity:.45;cursor:default}
 .btn input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 :focus-visible,.btn:focus-within{outline:3px solid #1e88ff;outline-offset:2px}
-input:not([type]),input[type=text],input[type=number],textarea,select{width:100%;font:600 16px/1.45 Poppins,"Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Oriya",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:46px}
+input:not([type]),input[type=text],input[type=password],input[type=number],textarea,select{width:100%;font:600 16px/1.45 Poppins,"Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Oriya",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:46px}
 textarea{resize:vertical}label{display:block}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 input[type=range]{width:100%;height:34px;accent-color:#e0b400}input[type=checkbox]{width:22px;height:22px;accent-color:#e0b400;flex:none}.chk{display:flex;gap:10px;align-items:center;min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,7 +25,7 @@ header{background:var(--y);color:#141414;padding:10px 16px;display:flex;gap:12px
 .app{display:block}.stage{background:#141414;color:#fff;position:sticky;top:0;z-index:5;padding:8px 16px 10px}
 .stage canvas{display:block;margin:0 auto;max-width:100%;max-height:36vh;background:#fff;border-radius:4px}
 .ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}.ctl button{border-color:#6a675c;color:#fff;min-height:44px;padding:6px 14px}.ctl .go{border-color:var(--y);color:#141414;min-width:96px}.ctl b{min-width:74px;text-align:center;font-size:15px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--ink)}nav button{border:0;border-radius:0;padding:10px 2px;font-size:15px}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+nav{display:grid;grid-template-columns:1.25fr .95fr .95fr .9fr .85fr;border-bottom:3px solid var(--ink)}nav button{border:0;border-radius:0;padding:10px 1px;font-size:clamp(13px,3.7vw,16px)}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 main{padding:20px 16px 110px;max-width:760px;margin:auto}
 @media(min-width:960px){.app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);min-height:calc(100vh - 62px)}.stage{align-self:start;height:100vh;display:flex;flex-direction:column;justify-content:center}.stage canvas{max-height:78vh}main{margin:0;max-width:none}}
 </style>
@@ -34,7 +34,7 @@ main{padding:20px 16px 110px;max-width:760px;margin:auto}
 <div class="stage"><canvas id="cv" width="960" height="540" role="img" aria-label="Video preview"></canvas>
 <div class="ctl"><button id="prev" type="button" aria-label="Mundu question">&#8592;</button><b id="pos"></b><button id="next" type="button" aria-label="Tarvata question">&#8594;</button><button id="play" class="go" type="button">Play</button></div></div>
 <div>
-<nav role="tablist"><button role="tab" data-t="q">Questions</button><button role="tab" data-t="d">Design</button><button role="tab" data-t="s">Sound</button><button role="tab" data-t="v">Video</button></nav>
+<nav role="tablist"><button role="tab" data-t="q">Questions</button><button role="tab" data-t="p">Photos</button><button role="tab" data-t="d">Design</button><button role="tab" data-t="s">Sound</button><button role="tab" data-t="v">Video</button></nav>
 <main>
 <style>
 #note{position:fixed;z-index:9;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:620px;margin-inline:auto!important;box-shadow:0 4px 18px #0006;font-size:15px;color:var(--bg);background:var(--ink);border-radius:10px;padding:10px 14px;margin:0 0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}#note button{color:inherit;border-color:currentColor;min-height:40px;padding:6px 12px;font-size:14px}
@@ -52,24 +52,40 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <h2 id="qh"></h2><p id="qs"></p><div id="list"></div>
 <div class="row" style="margin-top:16px"><button id="one" type="button">Kotha question</button><button id="clear" type="button">Anni delete</button></div>
 </section>
+<section id="t-p" hidden>
+<style>.ph{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:2px solid var(--line)}.ph .im{background:var(--soft);border-radius:8px;min-height:84px;align-self:start;overflow:hidden}.ph canvas{display:block;width:100%;height:auto}.ph p{margin:0 0 8px;color:var(--ink);overflow-wrap:anywhere}.ph .row{margin-top:8px;gap:8px}.ph button,.ph .btn{font-size:14px;min-height:44px;padding:6px 12px}.ph small{font-size:13px;color:var(--dim);overflow-wrap:anywhere}</style>
+<h2>Photos</h2><p>Free photos Wikimedia Commons nundi vastayi. Answer vachaka explanation tho kanipistayi. Credits YouTube description lo automatic ga vastayi.</p>
+<div class="row"><button id="pget" class="go" type="button">Photos teesuko</button><span id="pcount"></span></div><p id="pmsg" role="status" style="margin:10px 0 0;color:var(--ink)"></p>
+<label class="chk"><input type="checkbox" id="photos"> Video lo photos chupinchu</label>
+<div id="plist"></div>
+</section>
 <section id="t-d" hidden>
 <style>.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.pick button{font-size:15px;gap:8px;padding:8px}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.pick i{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;flex:none}</style>
+<h2>Style</h2><div class="pick" id="p-style"></div>
 <h2>Size</h2><div class="pick" id="p-size"></div>
 <h2>Title, strip</h2><label for="title">Paina title</label><input type="text" id="title" maxlength="50"><label for="strip" style="margin-top:12px">Kindha moving text</label><textarea id="strip" rows="2"></textarea>
 <h2>Colour</h2><div class="pick" id="p-theme"></div><label class="chk" id="cusl" style="margin-top:8px"><input type="color" id="custom" style="width:60px;height:44px;border:0;padding:0;background:none"> Sontha colour</label>
 <h2>Border</h2><div class="pick" id="p-border"></div>
 <h2>Time</h2><label for="think">Timer: <b id="o-think"></b></label><input type="range" id="think" min="3" max="30"><label for="explain">Explanation: <b id="o-explain"></b></label><input type="range" id="explain" min="5" max="30">
-<h2>Inka</h2><label class="chk"><input type="checkbox" id="confetti"> Answer ki confetti</label><label class="chk"><input type="checkbox" id="deco"> Background lo light "?" marks</label>
+<h2>Inka</h2><label class="chk"><input type="checkbox" id="confetti"> Quiz style lo answer ki confetti</label><label class="chk"><input type="checkbox" id="deco"> Background lo light "?" marks</label>
 <div class="row" style="margin-top:10px"><label class="btn">Logo marchandi<input type="file" id="logo" accept="image/*"></label><button id="logo0" type="button">IQ FOR U logo</button></div>
 </section>
 <section id="t-s" hidden>
 <style>#rec{background:var(--soft);border-radius:14px;padding:16px}#rtext{font-size:19px;color:var(--ink);line-height:1.4;overflow-wrap:anywhere;margin:12px 0}#rbtn.on{background:#d3222a;border-color:#d3222a;color:#fff}.pill{font-size:15px;color:var(--ok)}</style>
 <h2>Mee voice</h2>
-<div id="rec"><div class="pick" id="p-part"></div><p id="rtext"></p><div class="row"><button id="rbtn" class="go" type="button">Record</button><button id="rplay" type="button">Vinandi</button><button id="rdel" type="button">Delete</button><button id="rnext" type="button">Next question</button></div><p id="rmsg" role="status" style="margin:12px 0 0"></p></div>
+<div id="rec"><div class="pick" id="p-part"></div><p id="rtext"></p><div class="row"><button id="rbtn" class="go" type="button">Record</button><button id="rplay" type="button">Vinandi</button><button id="rdel" type="button">Delete</button><button id="rnext" type="button">Next question</button></div><p id="rmsg" role="status" style="margin:12px 0 0"></p>
+<details id="edit" style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;padding:10px 0">Ee voice edit cheyandi</summary><label for="cuta">Start lo cut: <b id="o-cuta"></b></label><input type="range" id="cuta" min="0" step="0.1"><label for="cutz">End lo cut: <b id="o-cutz"></b></label><input type="range" id="cutz" min="0" step="0.1"><label for="cutv">Volume: <b id="o-cutv"></b></label><input type="range" id="cutv" min="30" max="200" step="5"></details></div>
 <p style="margin-top:14px" id="rcount"></p>
 <div class="row"><label class="btn">Voice files upload<input type="file" id="vfiles" accept="audio/*" multiple></label></div>
 <p style="margin-top:8px">File perlu: 1.mp3 (question 1), 1e.mp3 (explanation 1)</p>
-<label for="vvol">Voice volume: <b id="o-vvol"></b></label><input type="range" id="vvol" min="20" max="150" step="5">
+<h2>Voice effect</h2><div class="pick" id="p-fx"></div><label for="speed" style="margin-top:12px">Speed: <b id="o-speed"></b></label><input type="range" id="speed" min="85" max="125" step="5">
+<h2>AI voice</h2><p>Meeru busy ga unte vadandi. Mee record unna questions ni idi marchadu.</p>
+<div class="pick" id="p-ailang"></div><div class="pick" id="p-aivoice" style="margin-top:8px"></div>
+<label class="chk"><input type="checkbox" id="aiq"> Question chaduvu</label><label class="chk"><input type="checkbox" id="aie"> Answer, explanation chaduvu</label><p id="aihint" style="color:var(--bad)"></p>
+<label for="aipass">Password</label><input type="password" id="aipass" autocomplete="off">
+<div class="row" style="margin-top:12px"><button id="aigo" class="go" type="button">Khali vaatiki AI voice</button><button id="aione" type="button">Ee okkate</button></div><p id="aimsg" role="status" style="margin:10px 0;color:var(--ink)"></p>
+<details><summary style="cursor:pointer;min-height:44px;padding:10px 0">AI voice setup</summary><div id="aiurlbox"><label for="aiurl">Apps Script link</label><input type="text" id="aiurl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div><div class="row" style="margin-top:10px"><button id="aitest" type="button">Connection check</button><button id="aicode" type="button">Apps Script code copy</button></div></details>
+<h2>Volume</h2><label for="vvol">Voice volume: <b id="o-vvol"></b></label><input type="range" id="vvol" min="20" max="150" step="5">
 <h2>Music</h2><div class="pick" id="p-music"></div><div class="row" style="margin-top:10px"><label class="btn">Mee music select<input type="file" id="mfile" accept="audio/*"></label><span id="mname"></span></div>
 <label for="mvol" style="margin-top:10px">Music volume: <b id="o-mvol"></b></label><input type="range" id="mvol" min="0" max="100" step="5">
 <label class="chk"><input type="checkbox" id="sfx"> Tick, answer sounds</label>
@@ -83,6 +99,8 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <div class="row"><button id="make" class="go" type="button" style="width:100%;min-height:56px;font-size:19px">Create video</button></div>
 <div id="busy" hidden><div class="bar"><i id="fill"></i></div><div class="row" style="justify-content:space-between"><span id="pct" role="status"></span><button id="stop" type="button">Cancel</button></div><p style="margin-top:10px">Screen on lo unchandi, vere app ki vellakandi.</p></div>
 <div id="outs"></div>
+<style>.cp{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}.cp button{min-height:44px;padding:6px 16px}#t-v h3{margin:22px 0 0;font-size:18px}</style>
+<h2>YouTube title, description, tags</h2><p>Copy chesi YouTube lo paste cheyandi. Times ee video ki correct ga lekkapettindi.</p><div id="yt"></div>
 </section>
 </main></div></div>
 <script src="scene.js"></script><script src="sound.js"></script><script src="parse.js"></script><script src="mediabunny.js"></script>

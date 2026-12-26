@@ -1,0 +1,76 @@
+// IQ FOR U - AI voice helper for the quiz video maker.
+// Paste this whole code in a Google Apps Script project.
+// Then add these in Project Settings > Script Properties:
+//   APP_PASSWORD  your own password for you and your team
+//   TTS_KEY       API key from Google Cloud (Cloud Text-to-Speech API)
+//   GEMINI_KEY    API key from Google AI Studio, only for Odia voice (optional)
+//   LIMIT         monthly characters, optional (default 900000)
+//   ODIA_LIMIT    monthly Odia characters, optional (default 100000)
+
+const LANG = { en: 'en-IN', hi: 'hi-IN', hin: 'hi-IN', te: 'te-IN' };
+const VOICE = { male: 'Charon', female: 'Aoede' };
+
+function doGet() { return out({ ok: true, message: 'IQ FOR U voice helper is running' }); }
+
+function doPost(e) {
+  const P = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
+  try {
+    const b = JSON.parse(e.postData.contents), pass = P.getProperty('APP_PASSWORD');
+    if (!pass) return out({ error: 'nopass' });
+    const wrong = Number(cache.get('wrong') || 0);
+    if (wrong >= 20) return out({ error: 'locked' });
+    if (String(b.password || '') !== pass) { cache.put('wrong', String(wrong + 1), 1800); return out({ error: 'password' }); }
+
+    const odia = b.lang === 'or', month = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM');
+    const key = (odia ? 'odia_' : 'used_') + month;
+    const limit = Number(P.getProperty(odia ? 'ODIA_LIMIT' : 'LIMIT') || (odia ? 100000 : 900000));
+    if (b.action === 'check') return out({ ok: true, used: Number(P.getProperty('used_' + month) || 0), limit: Number(P.getProperty('LIMIT') || 900000), odia: !!P.getProperty('GEMINI_KEY') });
+
+    const text = String(b.text || '').trim(), voice = VOICE[b.voice] || VOICE.male;
+    if (!text) return out({ error: 'empty' });
+    if (Utilities.newBlob(text).getBytes().length > 4800) return out({ error: 'long' });
+    if (!odia && !LANG[b.lang]) return out({ error: 'lang' });
+    if (!P.getProperty(odia ? 'GEMINI_KEY' : 'TTS_KEY')) return out({ error: odia ? 'nogemini' : 'nokey' });
+
+    // Count first, so that the limit can never be crossed. Give it back if Google refuses.
+    const used = add(P, key, text.length, limit);
+    if (used < 0) return out({ error: 'limit', limit: limit });
+    let audio;
+    try { audio = odia ? odiaVoice(P.getProperty('GEMINI_KEY'), text, voice) : cloudVoice(P.getProperty('TTS_KEY'), LANG[b.lang], text, voice); }
+    catch (err) { add(P, key, -text.length, limit); return out({ error: 'google', message: String(err.message || err).slice(0, 300) }); }
+    return out({ ok: true, audio: audio, used: used, limit: limit });
+  } catch (err) { return out({ error: 'bad', message: String(err).slice(0, 200) }); }
+}
+
+function add(P, key, n, limit) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const v = Number(P.getProperty(key) || 0) + n; if (n > 0 && v > limit) return -1; P.setProperty(key, String(Math.max(0, v))); return v; } finally { lock.releaseLock(); }
+}
+
+function call(url, key, body) {
+  const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+  const j = JSON.parse(r.getContentText() || '{}');
+  if (r.getResponseCode() !== 200) throw new Error((j.error && j.error.message) || ('HTTP ' + r.getResponseCode()));
+  return j;
+}
+
+function cloudVoice(key, lang, text, voice) {
+  return call('https://texttospeech.googleapis.com/v1/text:synthesize', key, { input: { text: text }, voice: { languageCode: lang, name: lang + '-Chirp3-HD-' + voice }, audioConfig: { audioEncoding: 'MP3' } }).audioContent;
+}
+
+function odiaVoice(key, text, voice) {
+  const j = call('https://generativelanguage.googleapis.com/v1beta/interactions', key, { model: 'gemini-3.8-flash-tts', input: [{ type: 'user_input', content: [{ type: 'text', text: text }] }], response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: voice }] } });
+  let a = null;
+  (j.steps || []).forEach(s => { if (s.type === 'model_output') (s.content || []).forEach(c => { if (c.type === 'audio') a = c.data; }); });
+  if (!a) throw new Error('No audio came back');
+  return a;
+}
+
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// Run this once from the editor to give permission and test the key.
+function testVoice() {
+  const P = PropertiesService.getScriptProperties();
+  const a = cloudVoice(P.getProperty('TTS_KEY'), 'en-IN', 'Hello from IQ FOR U', 'Charon');
+  Logger.log(a ? 'OK. Voice is working.' : 'No audio');
+}

@@ -77,7 +77,7 @@ function parseText(text) {
 }
 const HEAD = [
   ['q', /^(q|ques|question|questions|question text|mcq|प्रश्न|ప్రశ్న)$/], ['o0', /^(a|opt(ion)?[\s_.-]*(a|1))$/], ['o1', /^(b|opt(ion)?[\s_.-]*(b|2))$/], ['o2', /^(c|opt(ion)?[\s_.-]*(c|3))$/], ['o3', /^(d|opt(ion)?[\s_.-]*(d|4))$/],
-  ['a', /^(ans|answer|correct|correct (answer|option|ans)|key|answer key|right answer|उत्तर)$/], ['ex', /^(exp|explain|explanation|solution|reason)$/], ['trap', /^(exam )?trap$/], ['trick', /^((remember|memory) )?trick$/],
+  ['a', /^(ans|answer|correct|correct (answer|option|ans)|key|answer key|right answer|उत्तर)$/], ['ex', /^(exp|explain|explanation|solution|reason)$/], ['trap', /^(exam )?trap$/], ['trick', /^((remember|memory) )?trick$/], ['photo', /^(photo|image|picture)( name| search| keyword)?$/], ['topic', /^(topic|chapter|section)$/], ['vq', /^voice( text)?( question)?$/], ['ve', /^voice( text)? explanation$/],
 ];
 function parseRows(rows) {
   rows = rows.map(r => Array.from(r, clean)).filter(r => r.some(Boolean));
@@ -88,7 +88,7 @@ function parseRows(rows) {
   }
   if (!map) { const r = rows.find(x => x.length >= 5) || [], s = /^\d{1,4}\.?$/.test(r[0] || '') ? 1 : 0; map = { q: s, o0: s + 1, o1: s + 2, o2: s + 3, o3: s + 4, a: s + 5, ex: s + 6, trap: s + 7, trick: s + 8 } }
   const g = (r, k) => map[k] === undefined ? '' : r[map[k]] || '';
-  const out = rows.slice(start).map(r => { const o = [0, 1, 2, 3].map(i => g(r, 'o' + i).replace(LINEOPT, '')); return { q: g(r, 'q').replace(NUM, ''), o, a: answerIndex(g(r, 'a'), o), ex: g(r, 'ex'), trap: g(r, 'trap'), trick: g(r, 'trick') } }).filter(x => x.q && x.o.filter(Boolean).length >= 2);
+  const out = rows.slice(start).map(r => { const o = [0, 1, 2, 3].map(i => g(r, 'o' + i).replace(LINEOPT, '')); return { q: g(r, 'q').replace(NUM, ''), o, a: answerIndex(g(r, 'a'), o), ex: g(r, 'ex'), trap: g(r, 'trap'), trick: g(r, 'trick'), photo: g(r, 'photo'), topic: g(r, 'topic'), vq: g(r, 'vq'), ve: g(r, 've') } }).filter(x => x.q && x.o.filter(Boolean).length >= 2);
   // one column holding whole questions
   return out.length ? out : rows.every(r => r.filter(Boolean).length <= 2) ? parseText(rows.map(r => r.filter(Boolean).join(' ')).join('\n')) : out;
 }

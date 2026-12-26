@@ -20,10 +20,10 @@ async function mix(T, o) {
   const play = (b, t, g, dst = c.destination) => { if (t >= T.q || t < 0) return; const s = c.createBufferSource(), v = c.createGain(); s.buffer = b; v.gain.value = g; s.connect(v).connect(dst); s.start(t) };
   const r = T.intro + T.think;
   if (o.sfx) {
-    if (!o.first) play(f.sweep, 0, .3); if (!o.last) play(f.sweep, T.q - .4, .4);
+    if (!o.calm) { if (!o.first) play(f.sweep, 0, .3); if (!o.last) play(f.sweep, T.q - .4, .4) }
     f.pop.forEach((b, i) => play(b, .72 + i * .14, .12));
-    for (let s = 0; s < T.think; s++) { const hot = T.think - s <= 3; play(hot ? f.hot : f.tick, T.intro + s, hot ? .3 : .18); play(hot ? f.tockHot : f.tock, T.intro + s + .5, hot ? .17 : .07) }
-    f.win.forEach((b, i) => play(b, r + i * .085, .16));
+    for (let s = 0; s < T.think; s++) { const hot = T.think - s <= 3; if (o.calm && !hot) continue; play(hot ? f.hot : f.tick, T.intro + s, hot ? .3 : .18); play(hot ? f.tockHot : f.tock, T.intro + s + .5, hot ? .17 : .07) }
+    f.win.forEach((b, i) => play(b, r + i * .085, o.calm ? .1 : .16));
     if (o.more) { play(f.move, r + .75, .35); const d1 = Math.min(4.4, T.reveal * .37), d2 = o.trap ? Math.min(6.4, T.reveal * .53) : d1;
       if (o.ex) play(f.ex, r + 1.9, .12); if (o.trap) play(f.trap, r + (o.ex ? d1 : 1.9), .13); if (o.trick) { const t = r + (o.ex || o.trap ? d2 : 1.9); play(f.trick, t, .13); play(f.trick2, t + .1, .1) } }
     play(f.d1, T.q - 1.45, .13); play(f.d2, T.q - 1.35, .13);
@@ -38,9 +38,32 @@ async function mix(T, o) {
   }
   const b = await c.startRendering(); for (let k = 0; k < 2; k++) { const x = b.getChannelData(k); for (let i = 0; i < x.length; i++) if (x[i] > .98) x[i] = .98; else if (x[i] < -.98) x[i] = -.98 } return b;
 }
-// Decode a recording or a file, cut the silence at both ends, bring it to a steady loudness
-async function decodeVoice(blob) {
+// ---- voice: decode, clean, effects
+async function decodeRaw(blob) {
   const b = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await blob.arrayBuffer()), x = b.getChannelData(0); let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v));
   if (peak < .004) throw Error('silent'); const th = Math.max(.012, peak * .06); let a = 0, z = x.length - 1; while (a < z && Math.abs(x[a]) < th) a++; while (z > a && Math.abs(x[z]) < th) z--;
-  a = Math.max(0, a - RATE * .08 | 0); z = Math.min(x.length, z + RATE * .15 | 0); const o = new AudioBuffer({ length: z - a, numberOfChannels: 1, sampleRate: RATE }), y = o.getChannelData(0), g = .85 / peak; for (let i = a; i < z; i++) y[i - a] = x[i] * g; return o;
+  a = Math.max(0, a - RATE * .08 | 0); z = Math.min(x.length, z + RATE * .15 | 0); return buf1(x.slice(a, z));
+}
+const buf1 = x => { const b = new AudioBuffer({ length: Math.max(1, x.length), numberOfChannels: 1, sampleRate: RATE }); b.copyToChannel(x, 0); return b };
+// Turn down the parts that are only fan or room noise
+function denoise(x) {
+  const n = 441, m = Math.ceil(x.length / n), e = new Float32Array(m); for (let i = 0; i < m; i++) { let s = 0, k = 0; for (let j = i * n; j < Math.min(x.length, i * n + n); j++, k++) s += x[j] * x[j]; e[i] = Math.sqrt(s / k) }
+  const o = Float32Array.from(e).sort(), floor = o[m * .1 | 0], loud = o[m * .9 | 0]; if (loud < floor * 3) return x; const open = Math.min(floor * 2.4, loud * .2), y = new Float32Array(x.length); let g = 1, hold = 0;
+  for (let i = 0; i < m; i++) { if (e[i] > open) hold = 14; else hold--; const want = hold > 0 || e[i + 2] > open || e[i + 1] > open ? 1 : .18; const g0 = g; g += (want - g) * (want > g ? .7 : .12); for (let j = i * n; j < Math.min(x.length, i * n + n); j++) y[j] = x[j] * (g0 + (g - g0) * (j - i * n) / n) } return y;
+}
+// Change the speed without changing the pitch (overlap-add with best match)
+function stretch(x, rate) {
+  if (Math.abs(rate - 1) < .01 || x.length < 5000) return x; const N = 1764, H = 882, R = 400, out = new Float32Array(Math.ceil(x.length / rate) + N), win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  let prev = 0; for (let k = 0; ; k++) { const o = k * H; let p = Math.round(o * rate); if (p + N + R >= x.length || o + N >= out.length) break;
+    if (k) { let best = -Infinity, bp = p; const q = prev + H; for (let d = -R; d <= R; d += 4) { const c = p + d; if (c < 0) continue; let s = 0; for (let i = 0; i < H; i += 6) s += x[q + i] * x[c + i]; if (s > best) { best = s; bp = c } } p = bp }
+    for (let i = 0; i < N; i++) out[o + i] += x[p + i] * win[i]; prev = p } return out.slice(0, Math.floor(x.length / rate));
+}
+const PRESET = { studio: { hp: 90, eq: [['lowshelf', 180, 1.5], ['peaking', 320, -2.5], ['peaking', 3200, 3], ['highshelf', 8500, 2]], rate: 1 }, deep: { hp: 65, eq: [['lowshelf', 190, 6], ['peaking', 400, -2], ['peaking', 2800, 2]], rate: 1 }, energetic: { hp: 110, eq: [['peaking', 300, -3], ['peaking', 3600, 5], ['highshelf', 9000, 4]], rate: 1.05 } };
+// m: {a, z: seconds cut from the start and end, vol: percent}
+async function voiceFx(raw, preset, speed, m = {}) {
+  let x = raw.getChannelData(0); const a = Math.round((m.a || 0) * RATE), z = Math.round((m.z || 0) * RATE); x = x.slice(a, Math.max(a + RATE * .1, x.length - z)); const f = PRESET[preset];
+  if (f) { x = denoise(x); const c = new OfflineAudioContext(1, x.length, RATE), s = c.createBufferSource(); s.buffer = buf1(x); let n = s; const add = t => { n.connect(t); n = t }; const h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = f.hp; add(h);
+    for (const [t, q, g] of f.eq) { const e = c.createBiquadFilter(); e.type = t; e.frequency.value = q; e.gain.value = g; add(e) } const d = c.createDynamicsCompressor(); d.threshold.value = -26; d.ratio.value = 3; d.knee.value = 12; d.attack.value = .005; d.release.value = .16; add(d); n.connect(c.destination); s.start(); x = (await c.startRendering()).getChannelData(0) }
+  x = stretch(x, speed * (f ? f.rate : 1)); let s = 0, k = 0, pk = 0; for (const v of x) { const w = Math.abs(v); pk = Math.max(pk, w); if (w > .01) { s += v * v; k++ } } const rms = Math.sqrt(s / Math.max(1, k)) || 1, g = Math.min(.17 / rms, 1.6 / pk) * (m.vol ?? 100) / 100;
+  const y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) { const v = x[i] * g; y[i] = Math.abs(v) < .7 ? v : Math.sign(v) * (.7 + .28 * Math.tanh((Math.abs(v) - .7) / .28)) } const fd = Math.min(400, y.length >> 1); for (let i = 0; i < fd; i++) { y[i] *= i / fd; y[y.length - 1 - i] *= i / fd } return buf1(y);
 }
