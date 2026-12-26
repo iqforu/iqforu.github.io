@@ -28,9 +28,9 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
     const key = url.origin + url.pathname;
     e.respondWith((async () => {
-      const c = await caches.open(CV), old = await c.match(key);
+      const c = await caches.open(CV), old = await c.match(key), oldText = old ? old.clone().text() : null;   // copy it first: the page uses up 'old'
       const net = fetch(url.origin + url.pathname + url.search, { cache: 'no-cache', credentials: 'same-origin' }).then(async r => {
-        if (r && r.ok && r.type === 'basic') { const t = await r.clone().text(); const o = old ? await old.clone().text() : null;
+        if (r && r.ok && r.type === 'basic') { const t = await r.clone().text(); const o = await oldText;
           await c.put(key, new Response(t, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); if (o !== null && o !== t) await tell(); }
         return r; }).catch(() => null);
       if (old) { e.waitUntil(net); return old; }
