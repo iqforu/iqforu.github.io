@@ -54,18 +54,20 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <label for="paste">Leda ikkada paste cheyandi</label>
 <textarea id="paste" rows="6" placeholder="1. Question?&#10;A) ...  B) ...  C) ...  D) ...&#10;Answer: B&#10;Explanation: ...&#10;Exam trap: ...&#10;Remember trick: ..."></textarea>
 <div class="row" style="margin-top:10px"><button id="add" type="button" class="go">Add questions</button></div>
-<h2 id="qh"></h2><p id="qs"></p><div id="list"></div>
+<h2 id="qh"></h2><p id="qs"></p><div id="dup" class="row" hidden style="margin-bottom:12px"><b id="dupn"></b><button id="dedupe" type="button" class="go">Duplicates teesey</button></div><div id="list"></div>
 <div class="row" style="margin-top:16px"><button id="one" type="button">Kotha question</button><button id="clear" type="button">Anni delete</button></div>
 </section>
+<style>.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.pick button{font-size:15px;gap:8px;padding:8px}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.pick i{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;flex:none}</style>
 <section id="t-p" hidden>
 <style>.ph{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:2px solid var(--line)}.ph .im{background:var(--soft);border-radius:8px;min-height:84px;align-self:start;overflow:hidden}.ph canvas{display:block;width:100%;height:auto}.ph p{margin:0 0 8px;color:var(--ink);overflow-wrap:anywhere}.ph .row{margin-top:8px;gap:8px}.ph button,.ph .btn{font-size:14px;min-height:44px;padding:6px 12px}.ph small{font-size:13px;color:var(--dim);overflow-wrap:anywhere}</style>
-<h2>Photos</h2><p>Free photos Wikimedia Commons nundi vastayi. Answer vachaka explanation tho kanipistayi. Credits YouTube description lo automatic ga vastayi.</p>
+<h2>Photos</h2><p>Free photos Wikimedia Commons nundi vastayi. Credits YouTube description lo automatic ga vastayi.</p>
 <div class="row"><button id="pget" class="go" type="button">Photos teesuko</button><span id="pcount"></span></div><p id="pmsg" role="status" style="margin:10px 0 0;color:var(--ink)"></p>
 <label class="chk"><input type="checkbox" id="photos"> Video lo photos chupinchu</label>
+<h2 style="margin-top:14px">Photo eppudu ravali</h2><div class="pick" id="p-pshow"></div>
 <div id="plist"></div>
 </section>
 <section id="t-d" hidden>
-<style>.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.pick button{font-size:15px;gap:8px;padding:8px}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.pick i{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;flex:none}</style>
+
 <h2>Style</h2><div class="pick" id="p-style"></div>
 <h2>Size</h2><div class="pick" id="p-size"></div>
 <h2>Title, strip</h2><label for="title">Paina title</label><input type="text" id="title" maxlength="50"><label for="strip" style="margin-top:12px">Kindha moving text</label><textarea id="strip" rows="2"></textarea>
@@ -108,6 +110,6 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <h2>YouTube title, description, tags</h2><p>Copy chesi YouTube lo paste cheyandi. Times ee video ki correct ga lekkapettindi.</p><div id="yt"></div>
 </section>
 </main></div></div>
-<script src="scene.js?v=4"></script><script src="sound.js?v=4"></script><script src="parse.js?v=4"></script><script src="mediabunny.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="scene.js?v=5"></script><script src="sound.js?v=5"></script><script src="parse.js?v=5"></script><script src="mediabunny.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body></html>

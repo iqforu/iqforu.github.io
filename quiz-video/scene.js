@@ -22,6 +22,9 @@ const BD={
  yellow:{i:20,r:38,f:(c,W,H,C)=>mat(c,W,H,20,38,C.m),g:(c,W,H,C)=>mat(c,W,H,20,38,C.m)},
  black:{i:16,r:38,f:(c,W,H,C)=>mat(c,W,H,16,38,C.ink),g:(c,W,H,C)=>{c.fillStyle=C.ink;c.fillRect(0,H-60,40,60);c.fillRect(W-40,H-60,40,60);c.fillRect(0,H-22,W,22)}},
  classic:{i:34,r:34,n:1,f:()=>{},g:(c,W,H,C)=>{shape(c,W,H,18,46,1);c.strokeStyle=C.ink;c.lineWidth=6;c.stroke();shape(c,W,H,34,34,1);c.strokeStyle=C.m;c.lineWidth=5;c.stroke()}}};
+// a very soft copy of a photo, so that it does not give the answer away
+const SOFT=new WeakMap();
+function soft(im){let b=SOFT.get(im);if(b)return b;const w=11,h=Math.max(3,Math.round(w*im.height/im.width)),a=document.createElement('canvas');a.width=w;a.height=h;a.getContext('2d').drawImage(im,0,0,w,h);b=document.createElement('canvas');b.width=440;b.height=Math.round(440*im.height/im.width);const x=b.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h,0,0,b.width,b.height);SOFT.set(im,b);return b}
 function draw(c,W,H,t,o){
   const C=o.C||TH[o.theme],P=H>W;let qi=o.qs.length-1;while(qi>0&&o.tl[qi].t0>t+1e-6)qi--;
   const T=o.tl[qi],q=o.qs[qi],u=t-T.t0,ans=u-T.intro-T.think,more=q.ex||q.trap||q.trick;
@@ -93,8 +96,8 @@ function draw(c,W,H,t,o){
   c.restore();
   // photo
   if(q.img){const a=q.pb?(u-.5)/.5:(ans-1.7)/.5;if(a>0){const[x,y,w,h]=L.ph,k=Math.min(w/q.img.width,h/q.img.height),iw=q.img.width*k,ih=q.img.height*k,X=x+(w-iw)/2,Y=y+(P?0:(h-ih)/2);
-    c.save();c.globalAlpha=eo(a);c.fillStyle='#fff';rr(c,X-8,Y-8,iw+16,ih+16,14);c.fill();c.strokeStyle=C.ink;c.lineWidth=5;c.stroke();c.save();rr(c,X,Y,iw,ih,8);c.clip();c.drawImage(q.img,X,Y,iw,ih);c.restore();
-    if(q.credit){F(c,600,20);c.textAlign='center';c.fillStyle='#6b6b6b';let v=q.credit;while(v.length>8&&c.measureText(v).width>w)v=v.slice(0,-2);c.fillText(v===q.credit?v:v+'…',x+w/2,Y+ih+24)}c.restore()}}
+    c.save();c.globalAlpha=eo(a);c.fillStyle='#fff';rr(c,X-8,Y-8,iw+16,ih+16,14);c.fill();c.strokeStyle=C.ink;c.lineWidth=5;c.stroke();const bl=q.blur?1-cl((ans-.3)/.6):0;c.save();rr(c,X,Y,iw,ih,8);c.clip();c.drawImage(q.img,X,Y,iw,ih);if(bl>0){c.globalAlpha=eo(a)*bl;c.drawImage(soft(q.img),X,Y,iw,ih);c.fillStyle='rgba(20,20,20,.72)';c.beginPath();c.arc(X+iw/2,Y+ih/2,58,0,7);c.fill();c.fillStyle='#fff';c.textAlign='center';F(c,800,72);c.fillText('?',X+iw/2,Y+ih/2+5)}c.restore();
+    if(q.credit&&!bl){F(c,600,20);c.textAlign='center';c.fillStyle='#6b6b6b';let v=q.credit;while(v.length>8&&c.measureText(v).width>w)v=v.slice(0,-2);c.fillText(v===q.credit?v:v+'…',x+w/2,Y+ih+24)}c.restore()}}
   if(o.calm&&qi<o.qs.length-1&&T.q-u<.35){c.save();c.globalAlpha=1-(T.q-u)/.35;c.fillStyle='#fff';c.fillRect(26,L.q[1]-(P?4:10),W-52,L.strip[0]-L.q[1]+(P?4:10));c.restore()}
   // logo, with a gentle bob
   if(o.logo){  const[lx,lg,lr]=L.logo;c.save();c.translate(lx,lg+Math.sin(t*2)*5);c.rotate(Math.sin(t*1.3)*.04);c.save();c.beginPath();c.arc(0,0,lr,0,7);c.clip();c.drawImage(o.logo,-lr,-lr,lr*2,lr*2);c.restore();c.strokeStyle=C.ink;c.lineWidth=4;c.beginPath();c.arc(0,0,lr,0,7);c.stroke();c.restore()}
