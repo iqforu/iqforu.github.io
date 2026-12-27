@@ -12,6 +12,7 @@ const LINEOPT = /^[([]?\s*([A-Da-d])\s*[)\].:]\s*(?=\S)/;
 
 function answerIndex(v, opts) {
   const s = clean(v); if (!s) return -1;
+  const full = s.length > 1 ? opts.findIndex(o => o && o.toLowerCase() === s.toLowerCase()) : -1; if (full >= 0) return full; // "B. R. Ambedkar" is a name, not option B
   let m = s.match(/^(?:option\s*)?[([]?\s*([A-Da-d])\s*(?:[)\].:,\-–]|$)/);
   if (m) return 'abcd'.indexOf(m[1].toLowerCase());
   const k = opts.findIndex(o => o && o.toLowerCase() === s.toLowerCase()); if (k >= 0) return k;
@@ -88,7 +89,8 @@ function parseRows(rows) {
   }
   if (!map) { const r = rows.find(x => x.length >= 5) || [], s = /^\d{1,4}\.?$/.test(r[0] || '') ? 1 : 0; map = { q: s, o0: s + 1, o1: s + 2, o2: s + 3, o3: s + 4, a: s + 5, ex: s + 6, trap: s + 7, trick: s + 8 } }
   const g = (r, k) => map[k] === undefined ? '' : r[map[k]] || '';
-  const out = rows.slice(start).map(r => { const o = [0, 1, 2, 3].map(i => g(r, 'o' + i).replace(LINEOPT, '')); return { q: g(r, 'q').replace(NUM, ''), o, a: answerIndex(g(r, 'a'), o), ex: g(r, 'ex'), trap: g(r, 'trap'), trick: g(r, 'trick'), photo: g(r, 'photo'), topic: g(r, 'topic'), vq: g(r, 'vq'), ve: g(r, 've') } }).filter(x => x.q && x.o.filter(Boolean).length >= 2);
+  // "A)" is taken off only when every option has its own letter: "B. R. Ambedkar" must stay whole
+  const out = rows.slice(start).map(r => { const o0 = [0, 1, 2, 3].map(i => g(r, 'o' + i)), own = o0.every((x, i) => !x || x.match(LINEOPT)?.[1].toLowerCase() === 'abcd'[i]), o = own ? o0.map(x => x.replace(LINEOPT, '')) : o0; return { q: g(r, 'q').replace(NUM, ''), o, a: answerIndex(g(r, 'a'), o), ex: g(r, 'ex'), trap: g(r, 'trap'), trick: g(r, 'trick'), photo: g(r, 'photo'), topic: g(r, 'topic'), vq: g(r, 'vq'), ve: g(r, 've') } }).filter(x => x.q && x.o.filter(Boolean).length >= 2);
   // one column holding whole questions
   return out.length ? out : rows.every(r => r.filter(Boolean).length <= 2) ? parseText(rows.map(r => r.filter(Boolean).join(' ')).join('\n')) : out;
 }

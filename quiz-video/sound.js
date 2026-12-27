@@ -48,8 +48,13 @@ const buf1 = x => { const b = new AudioBuffer({ length: Math.max(1, x.length), n
 // Turn down the parts that are only fan or room noise
 function denoise(x) {
   const n = 441, m = Math.ceil(x.length / n), e = new Float32Array(m); for (let i = 0; i < m; i++) { let s = 0, k = 0; for (let j = i * n; j < Math.min(x.length, i * n + n); j++, k++) s += x[j] * x[j]; e[i] = Math.sqrt(s / k) }
-  const o = Float32Array.from(e).sort(), floor = o[m * .1 | 0], loud = o[m * .9 | 0]; if (loud < floor * 3) return x; const open = Math.min(floor * 2.4, loud * .2), y = new Float32Array(x.length); let g = 1, hold = 0;
-  for (let i = 0; i < m; i++) { if (e[i] > open) hold = 14; else hold--; const want = hold > 0 || e[i + 2] > open || e[i + 1] > open ? 1 : .18; const g0 = g; g += (want - g) * (want > g ? .7 : .12); for (let j = i * n; j < Math.min(x.length, i * n + n); j++) y[j] = x[j] * (g0 + (g - g0) * (j - i * n) / n) } return y;
+  const o = Float32Array.from(e).sort(), floor = o[m * .1 | 0], loud = o[m * .9 | 0]; if (loud < floor * 3) return x; const open = Math.min(floor * 2, loud * .1), y = new Float32Array(x.length); let g = 1, hold = 0;
+  for (let i = 0; i < m; i++) { if (e[i] > open) hold = 28; else hold--; const want = hold > 0 || e[i + 3] > open || e[i + 2] > open || e[i + 1] > open ? 1 : .4; const g0 = g; g += (want - g) * (want > g ? .7 : .06); for (let j = i * n; j < Math.min(x.length, i * n + n); j++) y[j] = x[j] * (g0 + (g - g0) * (j - i * n) / n) } return y;
+}
+// True when the recording has no sound above 4 kHz: a Bluetooth earphone mic or a phone call
+async function narrow(buf) {
+  const part = async (type, f) => { const c = new OfflineAudioContext(1, buf.length, RATE), s = c.createBufferSource(); s.buffer = buf; let n = s; for (let i = 0; i < 4; i++) { const q = c.createBiquadFilter(); q.type = type; q.frequency.value = f; n.connect(q); n = q } n.connect(c.destination); s.start(); const x = (await c.startRendering()).getChannelData(0), e = []; for (let i = 0; i + 882 < x.length; i += 882) { let t = 0; for (let j = i; j < i + 882; j++) t += x[j] * x[j]; e.push(t) } e.sort((a, b) => a - b); return e[e.length * .97 | 0] || 0 };
+  if (buf.duration < 1.5) return false; const hi = await part('highpass', 4800), lo = await part('lowpass', 3400); return 10 * Math.log10((hi + 1e-12) / (lo + 1e-12)) < -38;
 }
 // Change the speed without changing the pitch (overlap-add with best match)
 function stretch(x, rate) {
