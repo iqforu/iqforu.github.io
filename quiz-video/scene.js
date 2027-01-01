@@ -34,7 +34,6 @@ function draw(c,W,H,t,o){
       :{title:[62,78,44,1000],dots:[34,200,W-200],q:[90,186,W-300,170,46],opt:[90,428,96,1400],ans:428,ex:[500,180,37,W-240],tips:[694,778,80,W-240],tm:[W-128,868,60],logo:[W-134,134,78],strip:[964,90],z:.76,tz:.86}
     :P?{title:[158,104,64,540],dots:[60,176,846],q:[90,350,W-180,330,58],opt:[90,1040,166,W-290],ans:760,ex:[868,360,44,W-180],tips:[1262,1424,140,W-180],tm:[W/2,830,112],logo:[W-126,126,70],strip:[1786,108],meta:290,z:1,tz:1}
       :{title:[66,96,56,1080],dots:[34,200,W-200],q:[90,216,W-180,190,58],opt:[90,478,124,1300],ans:478,ex:[560,186,42,W-180],tips:[762,856,84,W-180],tm:[1690,660,140],logo:[W-134,134,78],strip:[964,90],z:1,tz:1};
-  if(o.line&&!P)L.logo=[W-118,106,62];
   // room for a photo: with the explanation, or from the start for picture questions
   if(q.img){
     if(!P){L.ph=o.calm?[1290,372,540,300]:[1300,430,530,310];L.opt[3]=o.calm?1130:1140;L.ex[3]=1150;if(q.pb&&!o.calm)L.tm=[1140,660,100]}
@@ -48,6 +47,7 @@ function draw(c,W,H,t,o){
     if(q.img&&!after){L.ph=[190,562,700,310];L.opt=[90,970,104,W-330];L.ans=970;L.ex=[1036,176,34,780];L.tips=[1232,1384,136,780]}
     else{L.opt=[90,700,136,W-330];L.ans=640;if(after)L.ph=[190,712,700,270];L.ex=after?[1036,176,34,780]:[720,240,40,780];L.tips=after?[1232,1384,136,780]:[1000,1170,140,780];if(!after)L.tm=[820,1360,72]}
   }
+  if(o.line)L.logo=P?[W-128,128,58]:[W-116,114,48]; // clear of the corner border
   c.textBaseline='middle';c.globalAlpha=1;c.fillStyle='#fff';c.fillRect(0,0,W,H);
   // floating shapes + watermark
   c.save();c.textAlign='center';c.fillStyle=C.wm;
