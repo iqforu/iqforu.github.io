@@ -10,7 +10,7 @@ addEventListener('load', () => setTimeout(freshPage, 2500));
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800&family=Noto+Sans+Oriya:wght@600;700;800&family=Noto+Sans+Telugu:wght@600;700;800&display=swap">
 <style>
-@font-face{font-family:Anton;src:url(anton.woff2)}@font-face{font-family:Poppins;font-weight:600;src:url(poppins-600.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700.woff2)}@font-face{font-family:Poppins;font-weight:800;src:url(poppins-800.woff2)}
+@font-face{font-family:Kalam;font-weight:700;src:url(kalam.woff2);unicode-range:U+0000-08FF,U+2000-2FFF}@font-face{font-family:Kalam;font-weight:700;src:url(kalam-dev.woff2);unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FB}@font-face{font-family:"Patrick Hand";src:url(patrick.woff2)}@font-face{font-family:Anton;src:url(anton.woff2)}@font-face{font-family:Poppins;font-weight:600;src:url(poppins-600.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700.woff2)}@font-face{font-family:Poppins;font-weight:800;src:url(poppins-800.woff2)}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f5f2e6);--soft:light-dark(#f4f1e4,#24221b);--line:light-dark(#cfc9b2,#4d4a3e);--dim:light-dark(#5b5748,#b9b4a0);--y:#ffd60a;--bad:light-dark(#b3170f,#ff8a80);--ok:light-dark(#0a6b3b,#63d79b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -55,7 +55,8 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <div id="prbox" hidden><label for="prname">Kotha project peru</label><input type="text" id="prname" maxlength="40" placeholder="Medieval History"><div class="row" style="margin-top:10px"><button id="prnew" type="button" class="go">Kotha project</button></div><p style="margin-top:8px">Ippudu unnadi save ayi, kotha khali project open avutundi.</p>
 <div id="prlist"></div><h3>File ga pampadam</h3><p>Vere phone, laptop leda team ki. Andulo voices, photos kuda untayi.</p><div class="row"><button id="prexp" type="button">Ee project file save</button><label class="btn">Project file open<input type="file" id="primp"></label></div></div>
 <h2>Video format</h2><div class="pick" id="p-fmt"></div><p class="ln" hidden style="margin-top:10px">Oka page lo 5 one-liners vastayi. Excel lo Question, Answer columns chalu. Image, Topic optional. MCQ Excel kuda pettavachu, correct option answer ga vastundi.</p>
-<h2>Questions add cheyandi</h2>
+<p class="cl" hidden style="margin-top:10px">Oka question ni slides tho explain chese format. Excel lo okko row oka slide: Type, Heading, Points, Answer, Image, Voice. Mundu sample Play chesi chudandi.</p>
+<h2><span class="nc">Questions add cheyandi</span><span class="cl" hidden>Class Excel pettandi</span></h2>
 <div class="row" style="margin-bottom:12px"><label class="btn go">Excel / PDF select<input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf,.txt"></label><button id="tpl" type="button">Excel sample</button></div>
 <label for="paste">Leda ikkada paste cheyandi</label>
 <textarea id="paste" rows="6" placeholder="1. Question?&#10;A) ...  B) ...  C) ...  D) ...&#10;Answer: B&#10;Explanation: ...&#10;Exam trap: ...&#10;Remember trick: ..."></textarea>
@@ -69,19 +70,19 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <h2>Photos</h2><p>Free photos Wikimedia Commons nundi vastayi. Credits YouTube description lo automatic ga vastayi.</p>
 <div class="row"><button id="pget" class="go" type="button">Photos teesuko</button><span id="pcount"></span></div><p id="pmsg" role="status" style="margin:10px 0 0;color:var(--ink)"></p>
 <label class="chk"><input type="checkbox" id="photos"> Video lo photos chupinchu</label>
-<h2 style="margin-top:14px">Photo eppudu ravali</h2><div class="pick" id="p-pshow"></div>
+<p class="cl" hidden>Photo slide background lo vastundi. Photo leni slide ki mundu slide photo ne untundi.</p><div class="nc"><h2 style="margin-top:14px">Photo eppudu ravali</h2><div class="pick" id="p-pshow"></div></div>
 <div id="plist"></div>
 </section>
 <section id="t-d" hidden>
 
-<h2>Style</h2><div class="pick" id="p-style"></div>
-<h2>Size</h2><div class="pick" id="p-size"></div>
-<h2>Title, strip</h2><label for="title">Paina title</label><input type="text" id="title" maxlength="50"><label for="strip" style="margin-top:12px">Kindha moving text</label><textarea id="strip" rows="2"></textarea>
+<div class="nc"><h2>Style</h2><div class="pick" id="p-style"></div>
+<h2>Size</h2><div class="pick" id="p-size"></div></div>
+<h2>Title, strip</h2><label for="title">Paina title</label><input type="text" id="title" maxlength="50"><div class="nc"><label for="strip" style="margin-top:12px">Kindha moving text</label><textarea id="strip" rows="2"></textarea></div>
 <h2>Colour</h2><div class="pick" id="p-theme"></div><label class="chk" id="cusl" style="margin-top:8px"><input type="color" id="custom" style="width:60px;height:44px;border:0;padding:0;background:none"> Sontha colour</label>
 <div class="ln" hidden><h2>Highlight colour</h2><div class="pick" id="p-hl"></div></div>
-<h2>Border</h2><div class="pick" id="p-border"></div>
-<h2>Time</h2><div class="ln" hidden><label for="lgap">Answer mundu gap: <b id="o-lgap"></b></label><input type="range" id="lgap" min="1" max="6"></div><div class="mq"><label for="think">Timer: <b id="o-think"></b></label><input type="range" id="think" min="3" max="30"><label for="explain">Explanation: <b id="o-explain"></b></label><input type="range" id="explain" min="5" max="30"></div>
-<h2>Inka</h2><label class="chk mq"><input type="checkbox" id="confetti"> Quiz style lo answer ki confetti</label><label class="chk"><input type="checkbox" id="deco"> Background lo light "?" marks</label>
+<div class="nc"><h2>Border</h2><div class="pick" id="p-border"></div></div>
+<h2>Time</h2><div class="ln" hidden><label for="lgap">Answer mundu gap: <b id="o-lgap"></b></label><input type="range" id="lgap" min="1" max="6"></div><div class="nl"><label for="think">MCQ timer: <b id="o-think"></b></label><input type="range" id="think" min="3" max="30"></div><div class="mq"><label for="explain">Explanation: <b id="o-explain"></b></label><input type="range" id="explain" min="5" max="30"></div>
+<h2>Inka</h2><label class="chk mq"><input type="checkbox" id="confetti"> Quiz style lo answer ki confetti</label><label class="chk nc"><input type="checkbox" id="deco"> Background lo light "?" marks</label>
 <div class="row" style="margin-top:10px"><label class="btn">Logo marchandi<input type="file" id="logo" accept="image/*"></label><button id="logo0" type="button">IQ FOR U logo</button></div>
 </section>
 <section id="t-s" hidden>
@@ -108,13 +109,13 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <style>.bar{height:18px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;width:0;background:var(--y)}.out{border-top:2px solid var(--line);padding:14px 0}.out video{width:100%;max-height:50vh;background:#000;border-radius:8px;margin-bottom:10px;display:block}#sum{font-size:18px;color:var(--ink)}</style>
 <h2>Video create</h2><p id="sum"></p>
 <h2>Quality</h2><div class="pick" id="p-res"></div>
-<h2>Okko video lo questions</h2><div class="pick" id="p-per"></div>
+<div class="nc"><h2>Okko video lo questions</h2><div class="pick" id="p-per"></div></div>
 <p id="warn" style="color:var(--bad);margin-top:14px"></p>
 <div class="row"><button id="make" class="go" type="button" style="width:100%;min-height:56px;font-size:19px">Create video</button></div>
 <div id="busy" hidden><div class="bar"><i id="fill"></i></div><div class="row" style="justify-content:space-between"><span id="pct" role="status"></span><button id="stop" type="button">Cancel</button></div><p style="margin-top:10px">Screen on lo unchandi, vere app ki vellakandi.</p></div>
 <div id="outs"></div>
 <style>#ecv[hidden]{display:none!important}.sq{align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.sq span{overflow-wrap:anywhere;min-width:0}.sq small{color:var(--ok);font-weight:700}#slist{max-height:340px;overflow:auto}</style>
-<h2 style="margin-top:34px">Shorts / Reels</h2><p>Enni questions kavalo nokkandi. Unna voice, photos tho 9:16 video vastundi, kotha AI characters avvavu.</p>
+<div class="nc" id="shb"><h2 style="margin-top:34px">Shorts / Reels</h2><p>Enni questions kavalo nokkandi. Unna voice, photos tho 9:16 video vastundi, kotha AI characters avvavu.</p>
 <div class="pick" id="p-sn"></div><p id="ssum" role="status" style="color:var(--ink);margin-top:12px"></p>
 <details><summary style="cursor:pointer;min-height:44px;padding:10px 0">Questions meere select cheyandi</summary><div id="slist"></div></details>
 <div class="mq"><label for="sthink">Short timer: <b id="o-sthink"></b></label><input type="range" id="sthink" min="3" max="10"></div>
@@ -123,6 +124,7 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <div class="row"><button id="smake" class="go" type="button">Create Short</button><button id="snext" type="button">Next questions</button></div>
 <div id="souts" style="margin-top:14px"></div>
 <style>.cp{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}.cp button{min-height:44px;padding:6px 16px}#t-s h3{margin:18px 0 8px}#t-v h3{margin:22px 0 0;font-size:18px}</style>
+</div>
 <h2>YouTube title, description, tags</h2><p>Copy chesi YouTube lo paste cheyandi. Times ee video ki correct ga lekkapettindi.</p><div id="yt"></div>
 </section>
 <section id="t-t" hidden>
@@ -139,6 +141,6 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <div class="row" style="margin-top:14px"><button id="tsave" class="go" type="button" style="width:100%;min-height:56px;font-size:19px">Save thumbnail</button></div><p id="tmsg" role="status" style="margin-top:10px;color:var(--ink)"></p>
 </section>
 </main></div></div>
-<script src="scene.js?v=23"></script><script src="thumb.js?v=23"></script><script src="sound.js?v=23"></script><script src="parse.js?v=23"></script><script src="mediabunny.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="scene.js?v=24"></script><script src="notebook.js?v=24"></script><script src="thumb.js?v=24"></script><script src="sound.js?v=24"></script><script src="parse.js?v=24"></script><script src="mediabunny.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body></html>

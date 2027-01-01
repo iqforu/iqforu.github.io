@@ -26,6 +26,7 @@ const BD={
 const SOFT=new WeakMap();
 function soft(im){let b=SOFT.get(im);if(b)return b;const w=11,h=Math.max(3,Math.round(w*im.height/im.width)),a=document.createElement('canvas');a.width=w;a.height=h;a.getContext('2d').drawImage(im,0,0,w,h);b=document.createElement('canvas');b.width=440;b.height=Math.round(440*im.height/im.width);const x=b.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h,0,0,b.width,b.height);SOFT.set(im,b);return b}
 function draw(c,W,H,t,o){
+  if(o.cls)return drawClass(c,W,H,t,o);
   const C=o.C||TH[o.theme],P=H>W;let qi=o.qs.length-1;while(qi>0&&o.tl[qi].t0>t+1e-6)qi--;
   const T=o.tl[qi],q=o.qs[qi],u=t-T.t0,ans=u-T.intro-T.think,more=q.ex||q.trap||q.trick;
   // layouts. z: size of the option rows, tz: size of the two tip lines, ph: photo box

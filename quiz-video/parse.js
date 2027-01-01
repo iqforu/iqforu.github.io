@@ -114,8 +114,9 @@ function parseRows(rows, line) {
   // one column holding whole questions
   return out.length ? out : rows.every(r => r.filter(Boolean).length <= 2) ? parseText(rows.map(r => r.filter(Boolean).join(' ')).join('\n')) : out;
 }
-async function parseExcel(buf, line) {
+async function parseExcel(buf, line) { // slides of the class format are known by their Type and Points columns
   const wb = XLSX.read(buf, { type: 'array' });
+  for (const n of wb.SheetNames) { const k = parseClass(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })); if (k.length) return k }
   for (const n of wb.SheetNames) { const r = parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }), line); if (r.length) return r }
   return [];
 }
