@@ -140,24 +140,22 @@ function lineRows(c,W,H,t,o,C,P,qi){
   const pt=x=>cl(x)*cl(x)*(3-2*cl(x)),mixn=(a,b,k)=>a+(b-a)*k,pg=Math.floor(qi/5)*5,R=o.qs.slice(pg,pg+5),n=R.length,pu=t-o.tl[pg].t0;
   const[x0,x1,y0,y1]=P?o.safe?[56,912,262,1500]:[56,1024,290,1762]:[64,W-64,182,950],rh=Math.min((y1-y0)/n,(y1-y0)/3.4),top=y0+(y1-y0-rh*n)/2;
   const pw=P?Math.min(rh*.95,o.safe?220:260):Math.min(236,rh*1.6),ph=P?Math.min(pw,rh-28):rh-22,px=x1-pw-10,tx=x0+(P?92:104),ax=P?tx:1120;
-  const qw=(P?px-26:ax-36)-tx,qh=P?rh*.5:rh-26,ah=P?rh*.32:rh-34,qz=Math.min(...R.map(q=>ft(q.q,700,P?44:42,22,qw,qh,1.24).z)),sep=C.line;
+  const qw=(P?px-26:ax-36)-tx,qh=P?rh*.5:rh-26,ah=P?rh*.32:rh-34,qz=Math.min(...R.map(q=>ft(q.q,700,P?44:42,22,qw,qh,1.24).z)),hl=o.hl||HI;
   const cell=(im,x,y,w,h,k,blur,rad)=>{const a=Math.max(w/im.width,h/im.height),b=Math.min(w/im.width,h/im.height),s=mixn(a,b,k),iw=im.width*s,ih=im.height*s,X=x+(w-iw)/2,Y=y+(h-ih)*(ih>h?.22:.5);c.save();rr(c,x,y,w,h,rad);c.clip();c.fillStyle='#fff';c.fillRect(x,y,w,h);if(k>0){const f=soft(im),z=a*1.15;c.drawImage(f,x+(w-im.width*z)/2,y+(h-im.height*z)/2,im.width*z,im.height*z)}if(blur<1)c.drawImage(im,X,Y,iw,ih);if(blur>0){c.globalAlpha*=blur;c.drawImage(soft(im),X,Y,iw,ih)}c.restore()};
   let pop=null;c.save();
   R.forEach((q,i)=>{
     const T=o.tl[pg+i],u=t-T.t0,on=pg+i===qi,ans=u-T.intro-T.think,y=top+i*rh,cy=y+rh/2,p=eo((pu-.1-i*.09)/.4);if(p<=0)return;
     c.save();c.globalAlpha=p;c.translate((p-1)*60,0);
-    if(on){c.save();c.globalAlpha=p*.1;c.fillStyle=C.wm;rr(c,x0,y+5,x1-x0,rh-10,18);c.fill();c.restore()}
-    if(i){c.strokeStyle=sep;c.lineWidth=3;c.beginPath();c.moveTo(x0+12,y);c.lineTo(x1-12,y);c.stroke()}
+    if(on){c.save();c.globalAlpha=p*.2;c.fillStyle=hl;rr(c,x0,y+5,x1-x0,rh-10,18);c.fill();c.restore()}
     // number
-    const ny=P?y+rh*.3:cy,hot=on||ans>0;c.beginPath();c.arc(x0+50,ny,32,0,7);c.fillStyle=hot?C.m:'#fff';c.fill();c.lineWidth=4;c.strokeStyle=C.ink;c.stroke();c.textAlign='center';F(c,800,q.n>99?26:32);c.fillStyle=hot?C.on:C.ink;c.fillText(q.n,x0+50,ny+2);
+    const ny=P?y+rh*.3:cy,past=!on&&ans>0;c.beginPath();c.arc(x0+50,ny,32,0,7);c.fillStyle=past?C.ink:on?hl:'#fff';c.fill();c.lineWidth=4;c.strokeStyle=C.ink;c.stroke();c.textAlign='center';F(c,800,q.n>99?26:32);c.fillStyle=past?'#fff':C.ink;c.fillText(q.n,x0+50,ny+2);
     // question, with the highlight running along the voice
     const mz=Math.min(ft(q.q,700,P?44:42,22,qw,qh,1.24).z,qz*1.25);F(c,700,mz);const l=wrap(c,q.q,qw),lh=mz*1.24,ly=P?y+rh*.33-(l.length*lh)/2+(l.length*lh>rh*.52?(l.length*lh-rh*.52)/2:0):cy-l.length*lh/2;c.textAlign='left';
-    if(on){const g=cl((u-T.a0)/T.read)*q.q.length;let s=0;c.fillStyle=HI;for(let j=0;j<l.length;j++){const f=cl((g-s)/l[j].length);if(f>0){rr(c,tx-8,ly+j*lh+2,(c.measureText(l[j]).width+16)*f,lh-3,8);c.fill()}s+=l[j].length+1}}
+    if(on){const g=cl((u-T.a0)/T.read)*q.q.length;let s=0;c.fillStyle=hl;for(let j=0;j<l.length;j++){const f=cl((g-s)/l[j].length);if(f>0){rr(c,tx-8,ly+j*lh+2,(c.measureText(l[j]).width+16)*f,lh-3,8);c.fill()}s+=l[j].length+1}}
     c.fillStyle=C.ink;l.forEach((v,j)=>c.fillText(v,tx,ly+(j+.5)*lh+2));
-    // answer: an empty line until it is told
+    // answer: nothing until it is told
     const A=q.o[q.a]||'',aw=P?px-26-tx:(q.img?px-28:x1-20)-ax,ay=P?y+rh*.77:cy;
-    if(ans<0){c.strokeStyle=on?C.ink:'#9a9a9a';c.lineWidth=5;c.setLineDash([16,11]);c.beginPath();c.moveTo(ax,ay+(P?22:20));c.lineTo(ax+Math.min(aw,P?460:420),ay+(P?22:20));c.stroke();c.setLineDash([])}
-    else{const k=ft(A,800,q.img?P?52:50:P?60:64,24,aw-8,ah,1.14),z=.7+.3*back(ans/.35);F(c,800,k.z);const mw=Math.max(...k.l.map(v=>c.measureText(v).width));c.save();c.globalAlpha=p*cl(ans*5);c.translate(ax+mw/2,ay);c.scale(z,z);c.fillStyle=GR;c.textAlign='center';k.l.forEach((v,j)=>{F(c,800,k.z);const w=c.measureText(v).width;c.fillText(v,(w-mw)/2,(j-(k.l.length-1)/2)*k.z*1.14+2)});c.restore()}
+    if(ans>=0){const k=ft(A,800,q.img?P?52:50:P?60:64,24,aw-8,ah,1.14),z=.7+.3*back(ans/.35);F(c,800,k.z);const mw=Math.max(...k.l.map(v=>c.measureText(v).width));c.save();c.globalAlpha=p*cl(ans*5);c.translate(ax+mw/2,ay);c.scale(z,z);c.fillStyle=GR;c.textAlign='center';k.l.forEach((v,j)=>{F(c,800,k.z);const w=c.measureText(v).width;c.fillText(v,(w-mw)/2,(j-(k.l.length-1)/2)*k.z*1.14+2)});c.restore()}
     // photo
     if(q.img){const ry=P?y+(rh-ph)/2:y+11,hid=!q.blur&&!q.pb&&ans<.15,bl=q.blur?1-cl((ans-.1)/.45):0;
       if(hid){c.fillStyle='#ece9df';rr(c,px,ry,pw,ph,14);c.fill()}else cell(q.img,px,ry,pw,ph,0,bl,14);c.strokeStyle=C.ink;c.lineWidth=4;rr(c,px,ry,pw,ph,14);c.stroke();
@@ -172,7 +170,7 @@ function lineRows(c,W,H,t,o,C,P,qi){
     else{const m=Math.min(3,n),f=Math.max(0,Math.min(n-m,ix-1));bx=ax-26;bw=x1-bx;bh=n>1?m*rh-2*gap:470;by=n>1?top+f*rh+gap:top+rh/2-bh/2}
     const X=mixn(pop.x,bx,k),Y=mixn(pop.y,by,k),w=mixn(pw,bw,k),h=mixn(ph,bh,k),pd=pad*k,cp=cap*k;
     c.fillStyle='#fff';rr(c,X,Y,w,h,mixn(14,22,k));c.fill();cell(im,X+pd,Y+pd,w-2*pd,h-2*pd-cp,k,0,mixn(14,12,k));
-    if(cp>1){c.save();rr(c,X,Y,w,h,22);c.clip();c.fillStyle=C.m;c.fillRect(X,Y+h-cp,w,cp);c.globalAlpha=pt(k*2-1);const f=ft(A,800,54,24,bw-50,cap-16,1.1);F(c,800,f.z);c.fillStyle=C.on;c.textAlign='center';f.l.forEach((v,j)=>c.fillText(v,X+w/2,Y+h-cp/2+(j-(f.l.length-1)/2)*f.z*1.1+3));c.restore()}
+    if(cp>1){c.save();rr(c,X,Y,w,h,22);c.clip();c.fillStyle=C.ink;c.fillRect(X,Y+h-cp,w,cp);c.globalAlpha=pt(k*2-1);const f=ft(A,800,54,24,bw-50,cap-16,1.1);F(c,800,f.z);c.fillStyle='#fff';c.textAlign='center';f.l.forEach((v,j)=>c.fillText(v,X+w/2,Y+h-cp/2+(j-(f.l.length-1)/2)*f.z*1.1+3));c.restore()}
     if(q.credit&&k>.9){c.save();F(c,600,18);let v=q.credit;while(v.length>8&&c.measureText(v).width>w-60)v=v.slice(0,-2);if(v!==q.credit)v+='…';const cw=c.measureText(v).width+20,cy=Y+h-cp-pd-32;c.globalAlpha=(k-.9)*10;c.fillStyle='rgba(20,20,20,.7)';rr(c,X+w/2-cw/2,cy,cw,28,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(v,X+w/2,cy+15);c.restore()}
     c.strokeStyle=C.ink;c.lineWidth=mixn(4,6,k);rr(c,X,Y,w,h,mixn(14,22,k));c.stroke()}
   const T=o.tl[qi],lf=T.q-(t-T.t0);if(o.calm&&qi%5===4&&qi<o.qs.length-1&&lf<.3){c.globalAlpha=1-lf/.3;c.fillStyle='#fff';c.fillRect(x0-8,y0-4,x1-x0+16,y1-y0+8)}
