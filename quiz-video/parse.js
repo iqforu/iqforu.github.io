@@ -76,27 +76,47 @@ function parseText(text) {
   }
   return blocks.map(x => { const r = fromBlock(x.lines); if (r && r.a < 0 && key[x.n] >= 0) r.a = key[x.n]; return r }).filter(r => r && r.q && !r.weak).map(({ weak, ...r }) => r);
 }
+// One-liners, one on each line: "Question = Answer", "Question? Answer", "Question - Answer", or two columns
+function parseOne(text) {
+  const out = [], tidy = q => clean(q).replace(NUM, '').replace(/^q\s*[:.]\s*/i, '').replace(/[\s.…]*_{2,}[\s.]*$/, '').trim();
+  for (const l0 of text.replace(/\r/g, '').split('\n')) {
+    const l = l0.trim(), p = out[out.length - 1]; if (!l) continue;
+    const t = l.match(/^(?:correct\s*)?(?:a|ans|answer|उत्तर|జవాబు|ଉତ୍ତର)\s*[:.\-–=)]+\s*(.+)$/i); if (t && p && !p.o[0]) { p.o[0] = clean(t[1]); continue }
+    let c = /\t|\|/.test(l) ? l.split(/\t|\|/).map(x => x.trim()) : null; if (c && /^\d{1,3}\.?$/.test(c[0]) && c.length > 2) c.shift();
+    if (!c) { const b = l.replace(NUM, ''), m = b.match(/^(.*?\S)\s*(?:=+>?|→|➜|➡️?)\s*(.+)$/) || b.match(/^(.+?\?)\s*[([]?\s*(?:ans(?:wer)?\s*[:.\-–]+)?\s*[-–—:]*\s*([^\s\-–—:([].*?)[)\]]?$/i) || (/_{2,}/.test(b) && b.match(/^(.+?)\s*[([]([^()[\]]+)[)\]]\s*\.?$/)) || b.match(/^(.+\S)\s+[-–—]+\s+(.+)$/) || b.match(/^(.+\S)\s*:\s+(.+)$/); c = m ? [m[1], m[2]] : [b, ''] }
+    const q = tidy(c[0]); if (!q || /^(question|one.?liner)s?$/i.test(q)) continue; out.push({ q, o: [clean(c[1])], a: 0, one: true, photo: clean(c[2]), topic: clean(c[3]) });
+  }
+  return out.some(x => x.o[0]) ? out : [];
+}
+// Text in a one-liner project: full MCQs are fine too, their right option becomes the answer
+const readText = (t, line) => !line || t.split('\n').filter(l => LINEOPT.test(l.trim())).length >= 3 || inline(t.slice(0, 3000)) ? parseText(t) : parseOne(t);
 const HEAD = [
-  ['q', /^(q|ques|question|questions|question text|mcq|प्रश्न|ప్రశ్న)$/], ['o0', /^(a|opt(ion)?[\s_.-]*(a|1))$/], ['o1', /^(b|opt(ion)?[\s_.-]*(b|2))$/], ['o2', /^(c|opt(ion)?[\s_.-]*(c|3))$/], ['o3', /^(d|opt(ion)?[\s_.-]*(d|4))$/],
-  ['a', /^(ans|answer|correct|correct (answer|option|ans)|key|answer key|right answer|उत्तर)$/], ['ex', /^(exp|explain|explanation|solution|reason)$/], ['trap', /^(exam )?trap$/], ['trick', /^((remember|memory) )?trick$/], ['photo', /^(photo|image|picture)( name| search| keyword)?$/], ['topic', /^(topic|chapter|section)$/], ['vq', /^voice( text)?( question)?$/], ['ve', /^voice( text)? explanation$/],
+  ['q', /^(one.?liners?|fact|statement|q|ques|question|questions|question text|mcq|प्रश्न|ప్రశ్న)$/], ['o0', /^(a|opt(ion)?[\s_.-]*(a|1))$/], ['o1', /^(b|opt(ion)?[\s_.-]*(b|2))$/], ['o2', /^(c|opt(ion)?[\s_.-]*(c|3))$/], ['o3', /^(d|opt(ion)?[\s_.-]*(d|4))$/],
+  ['a', /^(ans|answer|correct|correct (answer|option|ans)|key|answer key|right answer|उत्तर)$/], ['ex', /^(exp|explain|explanation|solution|reason)$/], ['trap', /^(exam )?trap$/], ['trick', /^((remember|memory) )?trick$/], ['photo', /^(photo|image|picture)( name| search| keyword)?$/], ['topic', /^(topic|chapter|section)$/], ['vq', /^voice( text)?( question)?$/], ['ve', /^voice( text)? (explanation|answer)$/],
 ];
-function parseRows(rows) {
+function parseRows(rows, line) {
   rows = rows.map(r => Array.from(r, clean)).filter(r => r.some(Boolean));
   let map = null, start = 0;
   for (let i = 0; i < Math.min(8, rows.length); i++) {
     const m = {}; rows[i].forEach((c, k) => { const h = HEAD.find(x => x[1].test(c.toLowerCase().replace(/[:*]/g, '').trim())); if (h && m[h[0]] === undefined) m[h[0]] = k });
     if (m.q !== undefined && m.o0 !== undefined && m.o1 !== undefined) { map = m; start = i + 1; break }
   }
+  // only a question and an answer: one-liners
+  if (!map) for (let i = 0; i < Math.min(8, rows.length); i++) { const m = {}; let rest = 0; rows[i].forEach((c, k) => { const h = HEAD.find(x => x[1].test(c.toLowerCase().replace(/[:*]/g, '').trim())); if (h && m[h[0]] === undefined) m[h[0]] = k; else if (c && !/^(s\.?\s*(no|l)|sl|no|#)/i.test(c)) rest++ }); if (m.q !== undefined && m.a !== undefined && rest < 3) { map = m; start = i + 1; line = true; break } }
+  else line = false;
+  if (!map && line && Math.max(...rows.map(x => x.filter(Boolean).length)) < 2) return parseOne(rows.map(r => r.filter(Boolean).join(' ')).join('\n'));
+  if (!map && line) { const s = rows.every(r => /^(\d{1,4}\.?|s\.?\s*(no|l).*|)$/i.test(r[0] || '')) ? 1 : 0; map = { q: s, a: s + 1, photo: s + 2, topic: s + 3 } }
   if (!map) { const r = rows.find(x => x.length >= 5) || [], s = /^\d{1,4}\.?$/.test(r[0] || '') ? 1 : 0; map = { q: s, o0: s + 1, o1: s + 2, o2: s + 3, o3: s + 4, a: s + 5, ex: s + 6, trap: s + 7, trick: s + 8 } }
   const g = (r, k) => map[k] === undefined ? '' : r[map[k]] || '';
+  if (line) return rows.slice(start).map(r => ({ q: g(r, 'q').replace(NUM, '').replace(/[\s.…]*_{2,}[\s.]*$/, '').trim(), o: [g(r, 'a')], a: 0, one: true, photo: g(r, 'photo'), topic: g(r, 'topic'), vq: g(r, 'vq'), ve: g(r, 've') })).filter(x => x.q);
   // "A)" is taken off only when every option has its own letter: "B. R. Ambedkar" must stay whole
   const out = rows.slice(start).map(r => { const o0 = [0, 1, 2, 3].map(i => g(r, 'o' + i)), own = o0.every((x, i) => !x || x.match(LINEOPT)?.[1].toLowerCase() === 'abcd'[i]), o = own ? o0.map(x => x.replace(LINEOPT, '')) : o0; return { q: g(r, 'q').replace(NUM, ''), o, a: answerIndex(g(r, 'a'), o), ex: g(r, 'ex'), trap: g(r, 'trap'), trick: g(r, 'trick'), photo: g(r, 'photo'), topic: g(r, 'topic'), vq: g(r, 'vq'), ve: g(r, 've') } }).filter(x => x.q && x.o.filter(Boolean).length >= 2);
   // one column holding whole questions
   return out.length ? out : rows.every(r => r.filter(Boolean).length <= 2) ? parseText(rows.map(r => r.filter(Boolean).join(' ')).join('\n')) : out;
 }
-async function parseExcel(buf) {
+async function parseExcel(buf, line) {
   const wb = XLSX.read(buf, { type: 'array' });
-  for (const n of wb.SheetNames) { const r = parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })); if (r.length) return r }
+  for (const n of wb.SheetNames) { const r = parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }), line); if (r.length) return r }
   return [];
 }
 async function pdfText(buf) {

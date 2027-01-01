@@ -54,6 +54,7 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <div class="prj"><div><small>Project</small><b id="prn"></b></div><button id="prbtn" type="button">Projects</button></div>
 <div id="prbox" hidden><label for="prname">Kotha project peru</label><input type="text" id="prname" maxlength="40" placeholder="Medieval History"><div class="row" style="margin-top:10px"><button id="prnew" type="button" class="go">Kotha project</button></div><p style="margin-top:8px">Ippudu unnadi save ayi, kotha khali project open avutundi.</p>
 <div id="prlist"></div><h3>File ga pampadam</h3><p>Vere phone, laptop leda team ki. Andulo voices, photos kuda untayi.</p><div class="row"><button id="prexp" type="button">Ee project file save</button><label class="btn">Project file open<input type="file" id="primp"></label></div></div>
+<h2>Video format</h2><div class="pick" id="p-fmt"></div><p class="ln" hidden style="margin-top:10px">Oka page lo 5 one-liners vastayi. Excel lo Question, Answer columns chalu. Image, Topic optional. MCQ Excel kuda pettavachu, correct option answer ga vastundi.</p>
 <h2>Questions add cheyandi</h2>
 <div class="row" style="margin-bottom:12px"><label class="btn go">Excel / PDF select<input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf,.txt"></label><button id="tpl" type="button">Excel sample</button></div>
 <label for="paste">Leda ikkada paste cheyandi</label>
@@ -78,8 +79,8 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <h2>Title, strip</h2><label for="title">Paina title</label><input type="text" id="title" maxlength="50"><label for="strip" style="margin-top:12px">Kindha moving text</label><textarea id="strip" rows="2"></textarea>
 <h2>Colour</h2><div class="pick" id="p-theme"></div><label class="chk" id="cusl" style="margin-top:8px"><input type="color" id="custom" style="width:60px;height:44px;border:0;padding:0;background:none"> Sontha colour</label>
 <h2>Border</h2><div class="pick" id="p-border"></div>
-<h2>Time</h2><label for="think">Timer: <b id="o-think"></b></label><input type="range" id="think" min="3" max="30"><label for="explain">Explanation: <b id="o-explain"></b></label><input type="range" id="explain" min="5" max="30">
-<h2>Inka</h2><label class="chk"><input type="checkbox" id="confetti"> Quiz style lo answer ki confetti</label><label class="chk"><input type="checkbox" id="deco"> Background lo light "?" marks</label>
+<h2>Time</h2><div class="ln" hidden><label for="lgap">Answer mundu gap: <b id="o-lgap"></b></label><input type="range" id="lgap" min="1" max="6"></div><div class="mq"><label for="think">Timer: <b id="o-think"></b></label><input type="range" id="think" min="3" max="30"><label for="explain">Explanation: <b id="o-explain"></b></label><input type="range" id="explain" min="5" max="30"></div>
+<h2>Inka</h2><label class="chk mq"><input type="checkbox" id="confetti"> Quiz style lo answer ki confetti</label><label class="chk"><input type="checkbox" id="deco"> Background lo light "?" marks</label>
 <div class="row" style="margin-top:10px"><label class="btn">Logo marchandi<input type="file" id="logo" accept="image/*"></label><button id="logo0" type="button">IQ FOR U logo</button></div>
 </section>
 <section id="t-s" hidden>
@@ -91,7 +92,7 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <h2>2. Anni questions ki AI voice</h2><p id="rcount"></p><style>.av{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:8px;margin-top:8px}.av button{padding:8px 12px}.av button:first-child{justify-content:flex-start;text-align:left}.av button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.av small{display:block;font-size:13px;font-weight:600;opacity:.8}</style>
 <h3>Language</h3><div class="pick" id="p-ailang"></div><p id="aihint" style="color:var(--bad)"></p>
 <h3>Voice</h3><p>Vinandi nokki sample vinandi, nachina peru nokkandi.</p><div id="avlist"></div>
-<h3>Emi chadavali</h3><label class="chk"><input type="checkbox" id="aiq"> Question</label><label class="chk"><input type="checkbox" id="aio"> Options A, B, C, D</label><label class="chk"><input type="checkbox" id="aie"> Answer, explanation</label><label class="chk"><input type="checkbox" id="ait"> Exam trap, memory trick</label>
+<h3>Emi chadavali</h3><label class="chk"><input type="checkbox" id="aiq"> Question</label><label class="chk mq"><input type="checkbox" id="aio"> Options A, B, C, D</label><label class="chk"><input type="checkbox" id="aie"> Answer<span class="mq" style="margin-left:-10px">, explanation</span></label><label class="chk mq"><input type="checkbox" id="ait"> Exam trap, memory trick</label>
 <label for="aipass">Password</label><input type="text" id="aipass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="-webkit-text-security:disc">
 <div class="row" style="margin-top:12px"><button id="aigo" class="go" type="button"></button><button id="aiall" type="button" hidden></button></div><p id="aimsg" role="status" style="margin:10px 0;color:var(--ink)"></p>
 <details><summary style="cursor:pointer;min-height:44px;padding:10px 0">AI voice setup</summary><div id="aiurlbox"><label for="aiurl">Apps Script link</label><input type="text" id="aiurl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div><div class="row" style="margin-top:10px"><button id="aitest" type="button">Connection check</button><button id="aicode" type="button">Apps Script code copy</button></div></details>
@@ -115,7 +116,7 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <h2 style="margin-top:34px">Shorts / Reels</h2><p>Enni questions kavalo nokkandi. Unna voice, photos tho 9:16 video vastundi, kotha AI characters avvavu.</p>
 <div class="pick" id="p-sn"></div><p id="ssum" role="status" style="color:var(--ink);margin-top:12px"></p>
 <details><summary style="cursor:pointer;min-height:44px;padding:10px 0">Questions meere select cheyandi</summary><div id="slist"></div></details>
-<label for="sthink">Short timer: <b id="o-sthink"></b></label><input type="range" id="sthink" min="3" max="10">
+<div class="mq"><label for="sthink">Short timer: <b id="o-sthink"></b></label><input type="range" id="sthink" min="3" max="10"></div>
 <h3>End screen (last 3 sec)</h3><div class="pick" id="p-send"></div><canvas id="ecv" width="324" height="576" role="img" aria-label="End screen preview" style="display:block;width:162px;margin:12px 0;border:2px solid var(--ink);border-radius:10px"></canvas>
 <p id="swarn" style="color:var(--bad)"></p>
 <div class="row"><button id="smake" class="go" type="button">Create Short</button><button id="snext" type="button">Next questions</button></div>
@@ -137,6 +138,6 @@ details.q summary b{flex:none;min-width:30px}details.q summary span{flex:1;overf
 <div class="row" style="margin-top:14px"><button id="tsave" class="go" type="button" style="width:100%;min-height:56px;font-size:19px">Save thumbnail</button></div><p id="tmsg" role="status" style="margin-top:10px;color:var(--ink)"></p>
 </section>
 </main></div></div>
-<script src="scene.js?v=16"></script><script src="thumb.js?v=16"></script><script src="sound.js?v=16"></script><script src="parse.js?v=16"></script><script src="mediabunny.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="scene.js?v=17"></script><script src="thumb.js?v=17"></script><script src="sound.js?v=17"></script><script src="parse.js?v=17"></script><script src="mediabunny.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body></html>

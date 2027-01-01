@@ -19,7 +19,8 @@ async function mix(T, o) {
   const n = Math.round((T.t0 + T.q) * RATE) - Math.round(T.t0 * RATE), c = new OfflineAudioContext(2, n, RATE), f = fx();
   const play = (b, t, g, dst = c.destination) => { if (t >= T.q || t < 0) return; const s = c.createBufferSource(), v = c.createGain(); s.buffer = b; v.gain.value = g; s.connect(v).connect(dst); s.start(t) };
   const r = T.intro + T.think;
-  if (o.sfx) {
+  if (o.sfx && o.line) { if (o.page && !o.first) play(f.sweep, 0, .2); for (let s = 0; s < T.think - .2; s++) play(f.tick, T.intro + s, .1); if (T.reveal) { play(f.win[2], r, .1); play(f.win[3], r + .09, .1) } }
+  else if (o.sfx) {
     if (!o.calm) { if (!o.first) play(f.sweep, 0, .3); if (!o.last) play(f.sweep, T.q - .4, .4) }
     f.pop.forEach((b, i) => play(b, .72 + i * .14, .12));
     for (let s = 0; s < T.think; s++) { const hot = T.think - s <= 3; if (o.calm && !hot) continue; play(hot ? f.hot : f.tick, T.intro + s, hot ? .3 : .18); play(hot ? f.tockHot : f.tock, T.intro + s + .5, hot ? .17 : .07) }
@@ -28,7 +29,7 @@ async function mix(T, o) {
       if (o.ex) play(f.ex, r + 1.9, .12); if (o.trap) play(f.trap, r + (o.ex ? d1 : 1.9), .13); if (o.trick) { const t = r + (o.ex || o.trap ? d2 : 1.9); play(f.trick, t, .13); play(f.trick2, t + .1, .1) } }
     play(f.d1, T.q - 1.45, .13); play(f.d2, T.q - 1.35, .13);
   }
-  const spans = []; if (o.vq) { play(o.vq, .5, o.vvol); spans.push([.5, .5 + o.vq.duration]) } if (o.ve) { play(o.ve, r + 1.9, o.vvol); spans.push([r + 1.9, r + 1.9 + o.ve.duration]) }
+  const a0 = T.a0 ?? .5, e0 = r + (T.e0 ?? 1.9), spans = []; if (o.vq) { play(o.vq, a0, o.vvol); spans.push([a0, a0 + o.vq.duration]) } if (o.ve) { play(o.ve, e0, o.vvol); spans.push([e0, e0 + o.ve.duration]) }
   if (o.music) {
     const s = c.createBufferSource(), v = c.createGain(); s.buffer = o.music; s.loop = true; v.gain.value = o.mvol;
     for (const [a, b] of spans) { v.gain.setValueAtTime(o.mvol, Math.max(0, a - .25)); v.gain.linearRampToValueAtTime(o.mvol * .3, a); v.gain.setValueAtTime(o.mvol * .3, b); v.gain.linearRampToValueAtTime(o.mvol, b + .3) }
