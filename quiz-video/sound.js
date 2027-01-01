@@ -20,7 +20,7 @@ async function mix(T, o) {
   const play = (b, t, g, dst = c.destination) => { if (t >= T.q || t < 0) return; const s = c.createBufferSource(), v = c.createGain(); s.buffer = b; v.gain.value = g; s.connect(v).connect(dst); s.start(t) };
   const r = T.intro + T.think;
   if (o.sfx && o.line) { if (o.page && !o.first) play(f.sweep, 0, .2); for (let s = 0; s < T.think - .2; s++) play(f.tick, T.intro + s, .1); if (T.reveal) { play(f.win[2], r, .1); play(f.win[3], r + .09, .1) } }
-  else if (o.sfx && T.its) { if (!o.first) play(f.move, 0, .3); if (!T.think) T.its.forEach(t => play(f.pop[0], t, .05)); else { for (let s = 0; s < T.think; s++) { const hot = T.think - s <= 3; play(hot ? f.hot : f.tick, T.intro + s, hot ? .22 : .1) } f.win.forEach((b, i) => play(b, r + i * .085, .1)) } }
+  else if (o.sfx && T.its) { if (T.pm) play(f.move, T.pm, .3); else if (!o.first) play(f.move, 0, .3); if (!T.think) T.its.forEach(t => play(f.pop[0], t, .05)); else { for (let s = 0; s < T.think; s++) { const hot = T.think - s <= 3; play(hot ? f.hot : f.tick, T.intro + s, hot ? .22 : .1) } f.win.forEach((b, i) => play(b, r + i * .085, .1)) } }
   else if (o.sfx) {
     if (!o.calm) { if (!o.first) play(f.sweep, 0, .3); if (!o.last) play(f.sweep, T.q - .4, .4) }
     f.pop.forEach((b, i) => play(b, .72 + i * .14, .12));
